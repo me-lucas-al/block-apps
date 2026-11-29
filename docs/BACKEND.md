@@ -25,7 +25,7 @@ Uma única tabela DynamoDB (`<prefixo>-data`), cobrança por demanda, com recupe
 | --- | --- | --- | --- |
 | Regra | `USER#<userId>` | `RULE#<ruleId>` | `id`, `targetType` (`app`, `site` ou `keyword`), `target`, `mode`, `windows` |
 | Mudança pendente | `USER#<userId>` | `CHANGE#<ruleId>` | `ruleId`, `kind` (`update`, `delete` ou `selectionRemoval`), `mode`, `windows` (nulos em `delete` e `selectionRemoval`), `effectiveAt`, `dueBucket` (sempre `DUE`) |
-| Configuração | `USER#<userId>` | `SETTINGS` | `cooldownHours` |
+| Configuração | `USER#<userId>` | `SETTINGS` | `cooldownHours`, `ruleCount` (contador de regras, ver "Limite de regras") |
 | Dispositivo | `USER#<userId>` | `DEVICE#<deviceId>` | `deviceId`, `platform`, `incognitoAllowed`, `adminActive`, `lastSeen` |
 | Perfil de DNS | `USER#<userId>` | `DNS` | `token`, `tokenHash` (SHA-256 hex), `timeZone` (IANA), `createdAt` (criação do perfil, nunca muda), `tokenCreatedAt` (criação ou última rotação do token) |
 | Busca do token de DNS | `DNSTOKEN#<tokenHash>` | `DNSTOKEN` | `userId` (índice de busca: não vale sozinho, ver "Token de DNS") |
@@ -137,6 +137,17 @@ O painel só entra por e-mail, senha e TOTP: o client do painel no Cognito não 
 
 Só se vincula conta nativa confirmada, habilitada e com e-mail verificado; qualquer outra situação cria a conta do Google separada.
 
+## Limite de regras
+
+O limite global é `MAX_RULES_PER_USER` (padrão 200) e é rígido: quem passa dele recebe 422 (`rule-quota-exceeded`), mesmo com várias criações simultâneas. Não há cota por plano; ela segue como futuro.
+
+- **Contador atômico.** O item `SETTINGS` do usuário guarda `ruleCount`. `BlockRuleStore.insertWithinQuota` grava a regra e soma 1 ao contador numa só `TransactWriteCommand`: o `Put` da regra exige `attribute_not_exists(pk)` e o `Update` do contador exige `ruleCount < :maxRules`. Se o contador falha, vira `RuleQuotaExceededError` (422); se só a regra falha, vira 409 (regra já existe). A transação inteira desfaz, então a regra duplicada não consome vaga. Com os dois motivos juntos, vale o 422.
+- **Remoção.** Quando uma mudança vencida de `kind` `delete` é aplicada, a mesma transação que apaga a regra e a mudança pendente subtrai 1 do contador (`attribute_exists(ruleCount)`). Mudança pendente não libera vaga: a regra só sai do total quando a remoção vale de fato. São no máximo três itens, longe do limite de 100 da transação.
+- **Usuários antigos.** Quem tem regras gravadas antes do contador não tem `ruleCount`. `InitializeRuleCountUseCase` roda antes de cada criação e antes de aplicar uma remoção: se o contador não existe, conta as regras com `listRulesByUser` e grava com `attribute_not_exists(ruleCount)`. Quem perde a corrida de inicialização segue em frente, porque o valor já foi gravado. Criação e remoção só mexem no contador depois de ele existir (as duas condições falham se ele não existe), então nenhuma gravação cria um contador torto.
+- **Conflito de transação.** Duas transações no mesmo `SETTINGS` ao mesmo tempo podem cancelar uma delas com `TransactionConflict`. `sendTransactionRetryingConflicts` tenta de novo até 8 vezes com espera aleatória e, esgotadas as tentativas, responde 409 (`ConflictError`).
+- **Apagar o usuário.** `DynamoUserDataEraser` apaga a partição inteira, contador incluído. Um `SETTINGS` que só tem `ruleCount` não atrapalha o cooldown: sem `cooldownHours`, vale 24h. A escrita do cooldown usa `SET cooldownHours`, que preserva o contador.
+- `BlockRuleStore.insert` continua existindo para semear regras em testes e não mexe no contador. O fluxo da API usa só `insertWithinQuota`.
+
 ## Testes
 
 Os mesmos testes de API rodam contra um banco em memória e, quando `DYNAMODB_ENDPOINT` existe, contra o DynamoDB local:
@@ -198,5 +209,4 @@ As rotas `/admin` usam um Cognito falso em memória (`src/local/cognito`) com es
 - O cooldown do usuário vive no item `SETTINGS` e um administrador o define ao convidar ou em `PATCH /admin/users/:userId` (`cooldownHours`). Sem o item, vale 24h; valor inválido (fora de 0 a 168 horas, ou não inteiro) também volta para 24h.
 - Se o `schedulerHandler` falhar ao aplicar as mudanças de algum usuário, ele termina os demais e então lança `DueChangesApplicationError` (a mensagem traz a contagem e os 5 primeiros ids). A Lambda registra erro, o alarme `scheduler-errors` dispara e o próximo tick de 5 minutos tenta de novo; não há retry automático na Lambda.
 - Sem limite de quantidade de dispositivos por usuário.
-- A cota de regras (`MAX_RULES_PER_USER`) é conferida antes de gravar, sem trava atômica: N criações simultâneas do mesmo usuário, todas lendo a contagem antes de qualquer gravação, passam juntas e o excesso pode chegar a N-1 regras acima do limite. Um contador atômico fica para quando for preciso um limite rígido.
 - Alvos de site são reduzidos ao domínio (`https://www.Exemplo.com/x` vira `exemplo.com`); identificadores de app mantêm a caixa original.

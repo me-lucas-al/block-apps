@@ -10,6 +10,7 @@ import { SITE_RULE_SORT_PREFIX } from '../keys/siteRuleSortPrefix'
 import { RULE_SORT_PREFIX, ruleSortKey } from '../keys/sortKeys'
 import { queryAllPages } from '../queryAllPages'
 import type { TableContext } from '../TableContext'
+import { insertRuleWithinQuota } from './count/insertRuleWithinQuota'
 import { toBlockRule, toRuleItem } from './ruleItem'
 
 export class DynamoBlockRuleStore implements BlockRuleStore, SiteRuleReader {
@@ -54,6 +55,10 @@ export class DynamoBlockRuleStore implements BlockRuleStore, SiteRuleReader {
       if (isConditionalCheckFailure(error)) throw new ConflictError('rule already exists')
       throw error
     }
+  }
+
+  async insertWithinQuota(userId: string, rule: BlockRule, maxRules: number): Promise<void> {
+    await insertRuleWithinQuota(this.context, userId, rule, maxRules)
   }
 
   async updateSchedule(

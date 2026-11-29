@@ -1,4 +1,4 @@
-import { PutCommand } from '@aws-sdk/lib-dynamodb'
+import { PutCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
 import { createDynamoStores } from '../../../src/composition/createDynamoStores'
 import { DEFAULT_MAX_RULES_PER_USER } from '../../../src/rules/quota/readMaxRulesPerUser'
 import { DynamoBlockRuleStore } from '../../../src/storage/dynamodb/rules/DynamoBlockRuleStore'
@@ -16,17 +16,20 @@ export function buildDynamoBackendFactory(endpoint: string): BackendFactory {
     create: async (maxRulesPerUser = DEFAULT_MAX_RULES_PER_USER) => {
       const table = await createLocalTable(endpoint)
       const { client, tableName } = table.context
+      const ruleStore = new DynamoBlockRuleStore(table.context)
       return assembleBackend(
         createDynamoStores(table.context),
-        new DynamoBlockRuleStore(table.context),
+        ruleStore,
         new FakeClock(),
         maxRulesPerUser,
         {
           setCooldownHours: async (userId, cooldownHours) => {
             await client.send(
-              new PutCommand({
+              new UpdateCommand({
                 TableName: tableName,
-                Item: { pk: userPartitionKey(userId), sk: SETTINGS_SORT_KEY, cooldownHours },
+                Key: { pk: userPartitionKey(userId), sk: SETTINGS_SORT_KEY },
+                UpdateExpression: 'SET cooldownHours = :cooldownHours',
+                ExpressionAttributeValues: { ':cooldownHours': cooldownHours },
               }),
             )
           },
@@ -37,6 +40,9 @@ export function buildDynamoBackendFactory(endpoint: string): BackendFactory {
                 Item: { ...dnsTokenLookupKey(tokenHash), userId },
               }),
             )
+          },
+          plantRulesWithoutCounter: async (userId, rules) => {
+            for (const rule of rules) await ruleStore.insert(userId, rule)
           },
           dispose: table.dropTable,
         },

@@ -15,6 +15,9 @@ export const inMemoryBackendFactory: BackendFactory = {
       plantOrphanTokenLookup: async (userId, tokenHash) => {
         dnsStore.plantOrphanTokenLookup(userId, tokenHash)
       },
+      plantRulesWithoutCounter: async (userId, rules) => {
+        for (const rule of rules) await ruleDatabase.insert(userId, rule)
+      },
       dispose: async () => {},
     })
   },

@@ -1,8 +1,15 @@
-import { userPartitionKey } from '../../keys/partitionKeys'
-import { SETTINGS_SORT_KEY } from '../../keys/sortKeys'
+import { settingsKey } from '../../keys/settingsKey'
 
-function settingsKey(userId: string) {
-  return { pk: userPartitionKey(userId), sk: SETTINGS_SORT_KEY }
+export function buildRuleCountInitialization(tableName: string, userId: string, ruleCount: number) {
+  return {
+    Update: {
+      TableName: tableName,
+      Key: settingsKey(userId),
+      UpdateExpression: 'SET ruleCount = :ruleCount',
+      ConditionExpression: 'attribute_not_exists(ruleCount)',
+      ExpressionAttributeValues: { ':ruleCount': ruleCount },
+    },
+  }
 }
 
 export function buildRuleCountIncrement(tableName: string, userId: string, maxRules: number) {

@@ -1,10 +1,11 @@
-import { TransactWriteCommand } from '@aws-sdk/lib-dynamodb'
 import type { PendingRuleChange } from '@block-apps/core'
 import type { DueChangeApplier } from '../../../cooldown/contracts/DueChangeApplier'
 import { buildRuleChangeItem } from './buildRuleChangeItem'
 import { readFailedConditionIndexes } from '../conditions/readFailedConditionIndexes'
+import { sendTransactionRetryingConflicts } from '../conditions/sendTransactionRetryingConflicts'
 import { userPartitionKey } from '../keys/partitionKeys'
 import { changeSortKey, ruleSortKey } from '../keys/sortKeys'
+import { buildRuleCountDecrement } from '../rules/count/buildRuleCountItems'
 import type { TableContext } from '../TableContext'
 
 export class DynamoDueChangeApplier implements DueChangeApplier {
@@ -22,10 +23,14 @@ export class DynamoDueChangeApplier implements DueChangeApplier {
       },
     }
     const changeOnRule = buildRuleChangeItem(this.context.tableName, ruleKey, change)
+    const releaseQuotaSlot =
+      change.kind === 'delete' ? [buildRuleCountDecrement(this.context.tableName, userId)] : []
     try {
-      await this.context.client.send(
-        new TransactWriteCommand({ TransactItems: [changeOnRule, removePendingChange] }),
-      )
+      await sendTransactionRetryingConflicts(this.context, [
+        changeOnRule,
+        removePendingChange,
+        ...releaseQuotaSlot,
+      ])
       return true
     } catch (error: unknown) {
       if (readFailedConditionIndexes(error)) return false

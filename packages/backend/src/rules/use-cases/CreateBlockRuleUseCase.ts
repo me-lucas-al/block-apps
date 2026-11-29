@@ -3,7 +3,7 @@ import { ensureValidRuleContent, type RuleChangeContent } from '../../domain/rul
 import { normalizeRuleTarget } from '../../domain/rules/normalizeRuleTarget'
 import { requireAlwaysOnProtection } from '../../domain/rules/requireAlwaysOnProtection'
 import type { BlockRuleStore } from '../contracts/BlockRuleStore'
-import type { RuleQuotaGuard } from '../quota/RuleQuotaGuard'
+import type { InitializeRuleCountUseCase } from '../quota/InitializeRuleCountUseCase'
 
 export type NewBlockRuleInput = RuleChangeContent & {
   readonly targetType: TargetType
@@ -13,7 +13,8 @@ export type NewBlockRuleInput = RuleChangeContent & {
 export class CreateBlockRuleUseCase {
   constructor(
     private readonly blockRuleStore: BlockRuleStore,
-    private readonly ruleQuotaGuard: RuleQuotaGuard,
+    private readonly initializeRuleCount: InitializeRuleCountUseCase,
+    private readonly maxRulesPerUser: number,
   ) {}
 
   async createBlockRule(userId: string, input: NewBlockRuleInput): Promise<BlockRule> {
@@ -27,8 +28,8 @@ export class CreateBlockRuleUseCase {
       mode,
       windows,
     }
-    await this.ruleQuotaGuard.ensureRoomForNewRule(userId)
-    await this.blockRuleStore.insert(userId, rule)
+    await this.initializeRuleCount.initializeRuleCountIfMissing(userId)
+    await this.blockRuleStore.insertWithinQuota(userId, rule, this.maxRulesPerUser)
     return rule
   }
 }

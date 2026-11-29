@@ -1,3 +1,4 @@
+import type { BlockRule } from '@block-apps/core'
 import type { Hono } from 'hono'
 import type { DnsSettingsStore } from '../../src/dns/contracts/DnsSettingsStore'
 import type { DohUpstream } from '../../src/dns/contracts/DohUpstream'
@@ -17,6 +18,7 @@ export type TestBackend = {
   applyAllDueChanges(): Promise<number>
   setCooldownHours(userId: string, cooldownHours: number): Promise<void>
   plantOrphanTokenLookup(userId: string, tokenHash: string): Promise<void>
+  plantRulesWithoutCounter(userId: string, rules: BlockRule[]): Promise<void>
   dispose(): Promise<void>
 }
 

@@ -1,9 +1,10 @@
-import { GetCommand, UpdateCommand } from '@aws-sdk/lib-dynamodb'
+import { GetCommand } from '@aws-sdk/lib-dynamodb'
 import type { RuleCountStore } from '../../../../rules/contracts/RuleCountStore'
-import { isConditionalCheckFailure } from '../../conditions/isConditionalCheckFailure'
-import { userPartitionKey } from '../../keys/partitionKeys'
-import { SETTINGS_SORT_KEY } from '../../keys/sortKeys'
+import { readFailedConditionIndexes } from '../../conditions/readFailedConditionIndexes'
+import { sendTransactionRetryingConflicts } from '../../conditions/sendTransactionRetryingConflicts'
+import { settingsKey } from '../../keys/settingsKey'
 import type { TableContext } from '../../TableContext'
+import { buildRuleCountInitialization } from './buildRuleCountItems'
 
 export class DynamoRuleCountStore implements RuleCountStore {
   constructor(private readonly context: TableContext) {}
@@ -12,7 +13,7 @@ export class DynamoRuleCountStore implements RuleCountStore {
     const { Item } = await this.context.client.send(
       new GetCommand({
         TableName: this.context.tableName,
-        Key: { pk: userPartitionKey(userId), sk: SETTINGS_SORT_KEY },
+        Key: settingsKey(userId),
         ConsistentRead: true,
       }),
     )
@@ -21,18 +22,11 @@ export class DynamoRuleCountStore implements RuleCountStore {
   }
 
   async initializeRuleCount(userId: string, ruleCount: number): Promise<void> {
+    const initialization = buildRuleCountInitialization(this.context.tableName, userId, ruleCount)
     try {
-      await this.context.client.send(
-        new UpdateCommand({
-          TableName: this.context.tableName,
-          Key: { pk: userPartitionKey(userId), sk: SETTINGS_SORT_KEY },
-          UpdateExpression: 'SET ruleCount = :ruleCount',
-          ConditionExpression: 'attribute_not_exists(ruleCount)',
-          ExpressionAttributeValues: { ':ruleCount': ruleCount },
-        }),
-      )
+      await sendTransactionRetryingConflicts(this.context, [initialization])
     } catch (error: unknown) {
-      if (!isConditionalCheckFailure(error)) throw error
+      if (!readFailedConditionIndexes(error)) throw error
     }
   }
 }

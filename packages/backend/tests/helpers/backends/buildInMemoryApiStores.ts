@@ -13,7 +13,8 @@ export function buildInMemoryApiStores(): InMemoryApiStores {
   const dnsStore = new InMemoryDnsSettingsStore()
   const stores: ApiStores = {
     blockRuleStore: ruleDatabase,
-    pendingChangeStore: ruleDatabase,
+    ruleCountStore: ruleDatabase.ruleCounters,
+    pendingChangeStore: ruleDatabase.pendingChanges,
     dueChangeApplier: ruleDatabase,
     cooldownSettingsStore: ruleDatabase,
     deviceStore: ruleDatabase,

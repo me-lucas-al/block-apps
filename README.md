@@ -73,9 +73,9 @@ Três caminhos curtos, cada um percorre um fluxo inteiro, arquivo a arquivo. Lei
 1. `packages/backend/src/lambda/apiHandler.ts`: entrada da Lambda `api`. Monta stores, use cases e o app Hono.
 2. `packages/backend/src/http/app/createApiApp.ts`: exige o usuário autenticado em `/rules/*` (`requireAuthenticatedUser`) e monta as rotas.
 3. `packages/backend/src/http/routes/createRulesRoutes.ts`: o `POST /` lê o corpo (`parseNewRuleBody`) e chama o caso de uso.
-4. `packages/backend/src/rules/use-cases/CreateBlockRuleUseCase.ts`: normaliza o alvo, valida o conteúdo (e exige modo sempre ligado nas regras de proteção), confere a cota de regras e grava.
+4. `packages/backend/src/rules/use-cases/CreateBlockRuleUseCase.ts`: normaliza o alvo, valida o conteúdo (e exige modo sempre ligado nas regras de proteção) e grava a regra dentro da cota, com `insertWithinQuota`.
 5. `packages/backend/src/rules/contracts/BlockRuleStore.ts`: o contrato de armazenamento que o caso de uso conhece.
-6. `packages/backend/src/storage/dynamodb/rules/DynamoBlockRuleStore.ts`: a implementação em DynamoDB (`insert`).
+6. `packages/backend/src/storage/dynamodb/rules/DynamoBlockRuleStore.ts`: a implementação em DynamoDB (`insertWithinQuota`: a regra e o contador `ruleCount` entram na mesma transação).
 7. `packages/backend/src/composition/createApiUseCases.ts` e `createDynamoStores.ts`: onde o caso de uso e o store são ligados.
 8. `packages/backend/tests/api/rules.test.ts`: o teste da rota, contra banco em memória (e contra o DynamoDB local quando `DYNAMODB_ENDPOINT` existe).
 

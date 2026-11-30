@@ -32,10 +32,10 @@ infra/
   environments/dev/  main.tf, providers.tf, variables.tf, outputs.tf, versions.tf (e variáveis em arquivos separados)
 apps/
   extension/manifest/  gera o manifest.json por navegador
-  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,keywords/}, device/, popup/{components/{auth,rules,status},hooks,services}/, background/, blocked/
-  admin/src/         ports/, adapters/, components/{layout,users}/, hooks/, screens/, services/, users/
+  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,keywords/}, device/, popup/{components/{auth,rules,status},hooks,login,services}/, background/, blocked/
+  admin/src/         ports/, adapters/, components/{layout,users}/, hooks/, login/, screens/, services/, users/
   mobile/
-    src/             ports/{appchoice,blocker,device,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, rules/, errors/, sync/, services/, hooks/{device,rules,session}/, screens/{auth,home}/, components/{home,protection,rules,ui}/, device/, background/
+    src/             ports/{appchoice,blocker,device,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, rules/, errors/, sync/, services/, hooks/{device,rules,session}/, login/, screens/{auth,home}/, components/{home,protection,rules,ui}/, device/, background/
     modules/app-blocker/
       src/                     ponte TypeScript
       android/.../appblocker/  Kotlin: admin/, service/, system/, ui/, rules/{model,evaluation,exceptions,ownership,storage}/
@@ -55,7 +55,7 @@ O texto acima descreve a regra. O repositório ainda foge dela nestes pontos, re
 
 - **Testes de `packages/api` e `packages/backend`** ficam numa pasta `tests/` na raiz do pacote, não ao lado do código. Em Kotlin os testes seguem o padrão do Gradle (`android/src/test`) e em Swift o do SwiftPM (`BlockingCore/Tests`).
 - **Pastas com mais de 8 arquivos**, no momento desta escrita: `packages/api/src/auth/cognito`, `packages/backend/src/composition`, `packages/backend/src/storage/cognito`, `packages/backend/src/local`, `apps/mobile/src/rules`, `apps/admin/src/screens`, `apps/mobile` (raiz, quase só configuração), `infra/modules/api`, `infra/modules/auth` e `infra/environments/dev`. Nas pastas de testes: `packages/backend/tests/{helpers,helpers/dns,api,storage}` e `packages/api/tests/auth`. Para conferir: `git ls-files | sed -E 's#/[^/]+$##' | sort | uniq -c | sort -rn | head`.
-- **Arquivo acima de 100 linhas:** `packages/api/src/auth/cognito/CognitoAuthenticator.ts`, a fachada de login que delega aos colaboradores `Cognito*` da mesma pasta, e `infra/modules/api/variables.tf`. Também passam de 100 linhas os testes `searchApps.test.ts` (core), `CognitoSessionManager.test.ts` (api) e `rules.test.ts` (backend).
+- **Arquivo acima de 100 linhas:** `infra/modules/api/variables.tf`. Também passam de 100 linhas os testes `searchApps.test.ts` (core), `CognitoSessionManager.test.ts` (api) e `rules.test.ts` (backend).
 - **Comentários:** `apps/mobile/index.ts` mantém os comentários do modelo do Expo.
 - **`infra/environments/dev`** só tem o ambiente `dev`; produção é aplicada pelo `release.yml` no ambiente `production` do GitHub, com o mesmo diretório.
 

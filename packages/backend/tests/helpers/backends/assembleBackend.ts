@@ -3,7 +3,7 @@ import { createApiUseCases } from '../../../src/composition/createApiUseCases'
 import { assembleDohResolverApp } from '../../../src/composition/doh/assembleDohResolverApp'
 import type { SiteRuleReader } from '../../../src/dns/contracts/SiteRuleReader'
 import { ApplyAllDueChangesUseCase } from '../../../src/cooldown/use-cases/ApplyAllDueChangesUseCase'
-import { ApplyDueChangesForUserUseCase } from '../../../src/cooldown/use-cases/ApplyDueChangesForUserUseCase'
+import { createApplyDueChangesForUserUseCase } from '../../../src/composition/createApplyDueChangesForUserUseCase'
 import { createApiApp } from '../../../src/http/app/createApiApp'
 import { buildSequentialTokens } from '../buildSequentialTokens'
 import type { FakeClock } from '../FakeClock'
@@ -13,7 +13,7 @@ const TEST_DNS_HOST = 'dns.example.test'
 
 type BackendControls = Pick<
   TestBackend,
-  'setCooldownHours' | 'plantOrphanTokenLookup' | 'dispose'
+  'setCooldownHours' | 'plantOrphanTokenLookup' | 'plantRulesWithoutCounter' | 'dispose'
 >
 
 export function assembleBackend(
@@ -29,7 +29,7 @@ export function assembleBackend(
   })
   const applyAll = new ApplyAllDueChangesUseCase(
     stores.pendingChangeStore,
-    new ApplyDueChangesForUserUseCase(stores.pendingChangeStore, stores.dueChangeApplier, clock.now),
+    createApplyDueChangesForUserUseCase(stores, clock.now),
     clock.now,
   )
   return {

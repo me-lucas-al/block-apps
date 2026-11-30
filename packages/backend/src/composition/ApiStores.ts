@@ -5,9 +5,11 @@ import type { DnsSettingsStore } from '../dns/contracts/DnsSettingsStore'
 import type { DnsTokenLookup } from '../dns/contracts/DnsTokenLookup'
 import type { DeviceStore } from '../devices/contracts/DeviceStore'
 import type { BlockRuleStore } from '../rules/contracts/BlockRuleStore'
+import type { RuleCountStore } from '../rules/contracts/RuleCountStore'
 
 export type ApiStores = {
   readonly blockRuleStore: BlockRuleStore
+  readonly ruleCountStore: RuleCountStore
   readonly pendingChangeStore: PendingChangeStore
   readonly dueChangeApplier: DueChangeApplier
   readonly cooldownSettingsStore: CooldownSettingsStore

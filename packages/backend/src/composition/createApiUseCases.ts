@@ -1,5 +1,4 @@
 import { RuleChangeScheduler } from '../cooldown/scheduling/RuleChangeScheduler'
-import { ApplyDueChangesForUserUseCase } from '../cooldown/use-cases/ApplyDueChangesForUserUseCase'
 import { CancelPendingChangeUseCase } from '../cooldown/use-cases/CancelPendingChangeUseCase'
 import { ListPendingChangesUseCase } from '../cooldown/use-cases/ListPendingChangesUseCase'
 import { RequestRuleRemovalUseCase } from '../cooldown/use-cases/RequestRuleRemovalUseCase'
@@ -15,10 +14,11 @@ import { ReportDeviceStatusUseCase } from '../devices/use-cases/ReportDeviceStat
 import type { Clock } from '../domain/time/Clock'
 import type { ApiUseCases } from '../http/app/ApiUseCases'
 import { CreateBlockRuleUseCase } from '../rules/use-cases/CreateBlockRuleUseCase'
-import { RuleQuotaGuard } from '../rules/quota/RuleQuotaGuard'
+import { InitializeRuleCountUseCase } from '../rules/quota/InitializeRuleCountUseCase'
 import { ListBlockRulesUseCase } from '../rules/use-cases/ListBlockRulesUseCase'
 import { TightenRuleUseCase } from '../rules/use-cases/TightenRuleUseCase'
 import type { ApiStores } from './ApiStores'
+import { createApplyDueChangesForUserUseCase } from './createApplyDueChangesForUserUseCase'
 
 export type DnsOptions = {
   readonly generateToken?: DnsTokenGenerator
@@ -32,11 +32,7 @@ export function createApiUseCases(
   dnsOptions: DnsOptions = {},
 ): ApiUseCases {
   const generateToken = dnsOptions.generateToken ?? generateDnsToken
-  const applyDueChangesForUser = new ApplyDueChangesForUserUseCase(
-    stores.pendingChangeStore,
-    stores.dueChangeApplier,
-    clock,
-  )
+  const applyDueChangesForUser = createApplyDueChangesForUserUseCase(stores, clock)
   const ruleChangeScheduler = new RuleChangeScheduler(
     stores.blockRuleStore,
     stores.pendingChangeStore,
@@ -47,7 +43,8 @@ export function createApiUseCases(
   return {
     createBlockRule: new CreateBlockRuleUseCase(
       stores.blockRuleStore,
-      new RuleQuotaGuard(stores.blockRuleStore, maxRulesPerUser),
+      new InitializeRuleCountUseCase(stores.blockRuleStore, stores.ruleCountStore),
+      maxRulesPerUser,
     ),
     listBlockRules: new ListBlockRulesUseCase(stores.blockRuleStore),
     requestRuleUpdate: new RequestRuleUpdateUseCase(

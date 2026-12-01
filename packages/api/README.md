@@ -11,7 +11,7 @@ Camada de acesso a dados e de autenticação compartilhada pelos três clientes 
 ## Pastas principais (`src/`)
 
 - `auth/cognito/`: login por senha com SRP, desafios (nova senha, TOTP), fluxo OAuth do Google, renovação e revogação de tokens.
-- `auth/contracts/`: contratos de autenticação, sessão e armazenamento.
+- `auth/contracts/`: contratos de autenticação, sessão e armazenamento. `SignInResult` é o resultado de `signInWithPassword`: `signed_in`, `mfa_totp_required`, `mfa_setup_required` (com `secretCode`), `new_password_required`, `unconfirmed_user` e `password_reset_required`. As telas decidem o próximo passo por `kind`, e `assertUnreachableSignInResult` garante que todos os casos sejam tratados. Só erros de verdade (senha errada, rede) são lançados.
 - `auth/google/` e `auth/pkce/`: passos compartilhados do login com Google e o PKCE.
 - `auth/session/`: `LocalUserSession`, a sessão do usuário atual.
 - `http/client/`: `HttpApiClient` (renova o token em 401) e `ApiError`.

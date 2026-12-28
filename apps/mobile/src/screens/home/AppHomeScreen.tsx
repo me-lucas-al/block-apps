@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import { HomeHeader } from '../../components/home/HomeHeader'
+import { BrowserProtectionsCard } from '../../components/protection/browser/BrowserProtectionsCard'
 import { ProtectionStatus } from '../../components/protection/ProtectionStatus'
 import { BlockRuleItem } from '../../components/rules/BlockRuleItem'
 import { Button } from '../../components/ui/Button'
@@ -20,6 +21,7 @@ export function AppHomeScreen({ email }: AppHomeScreenProps) {
   const apps = useInstalledApps()
   const { labelFor } = useAppCatalog(apps)
   const [adding, setAdding] = useState(false)
+  const appAndKeywordRules = rules.filter((rule) => rule.targetType !== 'protection')
 
   if (adding) {
     return (
@@ -31,9 +33,16 @@ export function AppHomeScreen({ email }: AppHomeScreenProps) {
     <View style={styles.container}>
       <HomeHeader email={email} />
       <ProtectionStatus />
+      <BrowserProtectionsCard
+        rules={rules}
+        pendingChanges={pendingChanges}
+        onCreate={(rule) => void create(rule).catch(() => undefined)}
+        onRemove={(id) => void requestRemoval(id)}
+        onCancel={(id) => void cancelChange(id)}
+      />
       {error && <Text style={styles.error}>{error}</Text>}
       <FlatList
-        data={rules}
+        data={appAndKeywordRules}
         keyExtractor={(rule) => rule.id}
         ListEmptyComponent={<Text style={styles.empty}>Nenhum app ou palavra bloqueada ainda.</Text>}
         renderItem={({ item }) => (

@@ -33,7 +33,7 @@ describe('createPlatformAdapters', () => {
   it('builds the android adapters on android', () => {
     const adapters = createPlatformAdapters({ platformOs: 'android', nativeModule, currentOwnerId: async () => 'owner-sub' })
     expect(adapters.platform).toBe('android')
-    expect(adapters.listedTargetTypes).toEqual(['app', 'keyword'])
+    expect(adapters.listedTargetTypes).toEqual(['app', 'keyword', 'protection'])
     expect(adapters.groupSelection).toBeNull()
   })
 

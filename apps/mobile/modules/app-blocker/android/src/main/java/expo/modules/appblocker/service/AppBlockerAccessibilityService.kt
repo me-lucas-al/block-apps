@@ -4,32 +4,51 @@ import android.accessibilityservice.AccessibilityService
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
+import expo.modules.appblocker.browsing.screen.BrowserPageReader
+import expo.modules.appblocker.browsing.screen.BrowsingBlocker
+import expo.modules.appblocker.browsing.screen.BrowsingGuard
 import expo.modules.appblocker.rules.evaluation.BlockDecider
 import expo.modules.appblocker.rules.storage.RuleStore
+import expo.modules.appblocker.system.InstalledBrowsers
 import expo.modules.appblocker.ui.BlockActivity
 
 class AppBlockerAccessibilityService : AccessibilityService() {
+  private val installedBrowsers by lazy { InstalledBrowsers(this) }
   private var decider: BlockDecider? = null
+  private var browsingGuard: BrowsingGuard? = null
   private var foregroundPackage: String? = null
   private val recheckHandler = Handler(Looper.getMainLooper())
 
   private val recheckForegroundApp = object : Runnable {
     override fun run() {
-      blockForegroundAppIfNeeded()
+      installedBrowsers.refresh()
+      readPackageOnScreen()?.let(::enforceRulesOn)
       recheckHandler.postDelayed(this, RECHECK_INTERVAL_MILLIS)
     }
   }
 
   override fun onServiceConnected() {
-    decider = BlockDecider(RuleStore(this), packageName)
+    val store = RuleStore(this)
+    installedBrowsers.refresh()
+    decider = BlockDecider(store, packageName)
+    browsingGuard =
+      BrowsingGuard(store, installedBrowsers, BrowserPageReader(this), BrowsingBlocker(this))
     recheckHandler.removeCallbacks(recheckForegroundApp)
     recheckHandler.postDelayed(recheckForegroundApp, RECHECK_INTERVAL_MILLIS)
   }
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-    if (event?.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
-    foregroundPackage = event.packageName?.toString() ?: return
-    blockForegroundAppIfNeeded()
+    val eventPackage = event?.packageName?.toString() ?: return
+    when (event.eventType) {
+      AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
+        foregroundPackage = eventPackage
+        enforceRulesOn(eventPackage)
+      }
+      AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ->
+        browsingGuard?.inspectScreen(eventPackage)
+      AccessibilityEvent.TYPE_VIEW_CLICKED ->
+        browsingGuard?.inspectClick(eventPackage, readClickedLabel(event))
+    }
   }
 
   override fun onInterrupt() = Unit
@@ -39,13 +58,20 @@ class AppBlockerAccessibilityService : AccessibilityService() {
     super.onDestroy()
   }
 
-  private fun blockForegroundAppIfNeeded() {
-    val currentPackage = foregroundPackage ?: return
-    if (decider?.shouldBlock(currentPackage) != true) return
-
-    performGlobalAction(GLOBAL_ACTION_HOME)
-    startActivity(BlockActivity.createIntent(this, currentPackage))
+  private fun enforceRulesOn(currentPackage: String) {
+    if (decider?.shouldBlock(currentPackage) == true) {
+      performGlobalAction(GLOBAL_ACTION_HOME)
+      startActivity(BlockActivity.createIntent(this, currentPackage))
+      return
+    }
+    browsingGuard?.inspectScreen(currentPackage)
   }
+
+  private fun readPackageOnScreen(): String? =
+    rootInActiveWindow?.packageName?.toString() ?: foregroundPackage
+
+  private fun readClickedLabel(event: AccessibilityEvent): String =
+    (event.text + event.contentDescription).filterNotNull().joinToString(" ")
 
   private companion object {
     const val RECHECK_INTERVAL_MILLIS = 30_000L

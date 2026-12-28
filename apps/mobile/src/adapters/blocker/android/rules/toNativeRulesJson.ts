@@ -1,8 +1,13 @@
-import type { BlockRule } from '@block-apps/core'
+import { type BlockRule, isBrowserProtectionTarget } from '@block-apps/core'
+
+function isEnforcedOnAndroid(rule: BlockRule): boolean {
+  if (rule.targetType === 'protection') return isBrowserProtectionTarget(rule.target)
+  return rule.targetType === 'app' || rule.targetType === 'keyword'
+}
 
 export function toNativeRulesJson(rules: readonly BlockRule[]): string {
-  const appRules = rules
-    .filter((rule) => rule.targetType === 'app')
-    .map(({ id, target, mode, windows }) => ({ id, target, mode, windows }))
-  return JSON.stringify(appRules)
+  const enforcedRules = rules
+    .filter(isEnforcedOnAndroid)
+    .map(({ id, targetType, target, mode, windows }) => ({ id, targetType, target, mode, windows }))
+  return JSON.stringify(enforcedRules)
 }

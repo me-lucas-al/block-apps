@@ -55,7 +55,7 @@ flowchart TD
 | **Infraestrutura (`infra`)** | ✅ Pronto | 100% Terraform (auth, api, data, admin_site, lambda_function, bootstrap), inclusive a Lambda `dns`, as rotas abertas e os alarmes do resolvedor. O domínio e o certificado do `dns_host` ficam fora do Terraform ([docs/INFRA.md](docs/INFRA.md)) |
 | **Cliente de Dados (`packages/api`)** | ✅ Pronto | `HttpApiClient` com auto-refresh, `CognitoAuthenticator` com SRP e PKCE |
 | **Extensão Chrome/Edge (`apps/extension`)** | ✅ Pronto | Declarative Net Request, palavras de busca proibidas, Google PKCE, anti-anônimo |
-| **App Android (`apps/mobile`)** | ✅ Pronto | React Native + Módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin; palavras de busca só cadastradas (aplicação nativa pendente, veja `docs/ROADMAP.md`) |
+| **App Android (`apps/mobile`)** | ✅ Pronto | React Native + Módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin; palavras de busca, conteúdo adulto e aba anônima aplicados nos navegadores (falta validar em aparelho, veja `docs/ROADMAP.md`) |
 | **Painel Web (`apps/admin`)** | ✅ Pronto | Gestão de usuários, MFA TOTP obrigatório para admins |
 | **CI/CD (`.github/workflows`)** | ✅ Pronto | GitHub Actions com testes, typecheck, validação Terraform, build iOS e release |
 | **App iOS (`apps/mobile`)** | 🚧 Em validação | Módulo Swift, extensões, grupos de apps e modo estrito opcional escritos e compilados em CI; falta entitlement Family Controls e teste em aparelho ([docs/IOS.md](docs/IOS.md)) |

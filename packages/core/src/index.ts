@@ -35,6 +35,25 @@ export {
   PROTECTION_TARGETS,
   isProtectionTarget,
 } from './ios/protectionTargets'
+export {
+  ADULT_CONTENT_TARGET,
+  BROWSER_PROTECTION_TARGETS,
+  PRIVATE_BROWSING_TARGET,
+  isBrowserProtectionTarget,
+} from './protections/browserProtections'
+export type { BrowserProtectionTarget } from './protections/browserProtections'
+export {
+  ADULT_HOST_FRAGMENTS,
+  ADULT_HOSTS,
+  ADULT_TOP_LEVEL_DOMAINS,
+} from './protections/adult/adultHosts'
+export { ADULT_SEARCH_KEYWORDS } from './protections/adult/adultSearchKeywords'
+export { isAdultHost } from './protections/adult/isAdultHost'
+export { BROWSER_PROTECTION_TEXTS } from './protections/browserProtectionTexts'
+export { buildProtectionRule } from './protections/state/buildProtectionRule'
+export { isProtectionOn } from './protections/state/isProtectionOn'
+export { readProtectionState } from './protections/state/readProtectionState'
+export type { ProtectionState } from './protections/state/readProtectionState'
 export { normalizeSiteTarget } from './sites/normalizeSiteTarget'
 export { findBlockedKeyword } from './keywords/matching/findBlockedKeyword'
 export { matchesBlockedKeyword } from './keywords/matching/matchesBlockedKeyword'

@@ -2,6 +2,7 @@ import { ChromeDeviceIdStore } from '../adapters/chrome/storage/ChromeDeviceIdSt
 import { ChromeDynamicRulesPort } from '../adapters/chrome/browser/ChromeDynamicRulesPort'
 import { ChromeOpenTabsPort } from '../adapters/chrome/browser/ChromeOpenTabsPort'
 import { createIncognitoPort } from '../adapters/browser/createIncognitoPort'
+import { ChromePrivateWindowsPort } from '../adapters/chrome/browser/ChromePrivateWindowsPort'
 import { ChromeTabRedirectPort } from '../adapters/chrome/browser/ChromeTabRedirectPort'
 import { ChromeStorageRuleCache } from '../adapters/chrome/storage/ChromeStorageRuleCache'
 import { LocalSessionGate } from '../adapters/chrome/storage/LocalSessionGate'
@@ -10,6 +11,8 @@ import type { BrowserTarget } from '../shared/browser/browserTarget'
 import { BlockingSynchronizer } from '../blocking/BlockingSynchronizer'
 import { OpenTabsBlocker } from '../blocking/OpenTabsBlocker'
 import { RulesRefresher } from '../blocking/RulesRefresher'
+import { AdultSiteNavigationGuard } from '../blocking/adult/AdultSiteNavigationGuard'
+import { PrivateWindowsCloser } from '../blocking/private-browsing/PrivateWindowsCloser'
 import { SearchNavigationGuard } from '../blocking/keywords/SearchNavigationGuard'
 import { DeviceStatusReporter } from '../device/DeviceStatusReporter'
 
@@ -18,10 +21,18 @@ export function composeBackground(target: BrowserTarget) {
   const ruleCache = new ChromeStorageRuleCache()
   const sessionGate = new LocalSessionGate(services.session)
 
+  const openTabsPort = new ChromeOpenTabsPort()
+  const adultSiteGuard = new AdultSiteNavigationGuard({ ruleCache, openTabs: openTabsPort })
+  const privateWindowsCloser = new PrivateWindowsCloser({
+    ruleCache,
+    privateWindows: new ChromePrivateWindowsPort(),
+  })
+
   const synchronizer = new BlockingSynchronizer({
     ruleCache,
     dynamicRules: new ChromeDynamicRulesPort(),
-    openTabs: new OpenTabsBlocker(new ChromeOpenTabsPort()),
+    openTabs: new OpenTabsBlocker(openTabsPort),
+    privateWindows: privateWindowsCloser,
     now: () => new Date(),
   })
 
@@ -46,7 +57,15 @@ export function composeBackground(target: BrowserTarget) {
     sessionGate,
   })
 
-  return { synchronizer, refresher, reporter, searchGuard, authenticator: services.authenticator }
+  return {
+    synchronizer,
+    refresher,
+    reporter,
+    searchGuard,
+    adultSiteGuard,
+    privateWindowsCloser,
+    authenticator: services.authenticator,
+  }
 }
 
 export type BackgroundServices = ReturnType<typeof composeBackground>

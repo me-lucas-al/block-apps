@@ -6,10 +6,15 @@ export type OpenTabsEnforcer = {
   blockOpenTabs(blockedHosts: readonly string[]): Promise<void>
 }
 
+export type PrivateWindowsEnforcer = {
+  closeForbiddenWindows(): Promise<void>
+}
+
 export type BlockingSynchronizerDependencies = {
   readonly ruleCache: RuleCache
   readonly dynamicRules: DynamicRulesPort
   readonly openTabs: OpenTabsEnforcer
+  readonly privateWindows: PrivateWindowsEnforcer
   readonly now: () => Date
 }
 
@@ -25,7 +30,7 @@ export class BlockingSynchronizer {
   }
 
   private async applyCurrentRules(): Promise<void> {
-    const { ruleCache, dynamicRules, openTabs, now } = this.dependencies
+    const { ruleCache, dynamicRules, openTabs, privateWindows, now } = this.dependencies
     const rules = await ruleCache.load()
     const desiredRules = buildRedirectRules(rules, now())
     const existingIds = await dynamicRules.listIds()
@@ -33,5 +38,6 @@ export class BlockingSynchronizer {
 
     const blockedHosts = desiredRules.flatMap((rule) => rule.condition.requestDomains)
     await openTabs.blockOpenTabs(blockedHosts)
+    await privateWindows.closeForbiddenWindows()
   }
 }

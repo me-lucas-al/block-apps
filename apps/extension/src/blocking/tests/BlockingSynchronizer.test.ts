@@ -29,13 +29,15 @@ class FakeDynamicRules implements DynamicRulesPort {
 function createSynchronizer(rules: BlockRule[], dynamicRules: FakeDynamicRules) {
   const ruleCache: RuleCache = { load: async () => rules, save: async () => {} }
   const blockOpenTabs = vi.fn(async () => {})
+  const closeForbiddenWindows = vi.fn(async () => {})
   const synchronizer = new BlockingSynchronizer({
     ruleCache,
     dynamicRules,
     openTabs: { blockOpenTabs },
+    privateWindows: { closeForbiddenWindows },
     now: () => new Date(2026, 0, 5, 12, 0),
   })
-  return { synchronizer, blockOpenTabs }
+  return { synchronizer, blockOpenTabs, closeForbiddenWindows }
 }
 
 describe('BlockingSynchronizer', () => {
@@ -52,6 +54,12 @@ describe('BlockingSynchronizer', () => {
     const { synchronizer } = createSynchronizer([alwaysBlocked], dynamicRules)
     await Promise.all([synchronizer.sync(), synchronizer.sync()])
     expect(dynamicRules.calls[1]?.removed).toEqual([1])
+  })
+
+  it('closes forbidden private windows on every sync', async () => {
+    const { synchronizer, closeForbiddenWindows } = createSynchronizer([], new FakeDynamicRules())
+    await synchronizer.sync()
+    expect(closeForbiddenWindows).toHaveBeenCalledOnce()
   })
 
   it('blocks tabs that are already open on a blocked site', async () => {

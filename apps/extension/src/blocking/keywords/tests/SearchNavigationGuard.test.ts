@@ -34,6 +34,14 @@ describe('SearchNavigationGuard', () => {
     expect(await guardNavigation({ url: 'https://example.com/poker' })).toEqual([])
   })
 
+  it('redirects adult searches while the adult content protection is on', async () => {
+    const adultRule = keywordRule('adult-content', { targetType: 'protection' })
+    const url = 'https://www.google.com/search?q=v%C3%ADdeos+de+sexo'
+    expect(await guardNavigation({ url }, [adultRule])).toEqual([
+      { tabId: 7, blockedKeyword: 'videos de sexo' },
+    ])
+  })
+
   it('ignores subframe navigations', async () => {
     expect(await guardNavigation({ frameId: 3 })).toEqual([])
   })

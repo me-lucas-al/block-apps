@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
-import { emitFontLicensePlugin } from '../../packages/design/build/emitFontLicensePlugin.ts'
+import { emitFontLicensePlugin } from '../../packages/design/vite/emitFontLicensePlugin.ts'
 
 export default defineConfig({
   plugins: [react(), emitFontLicensePlugin()],

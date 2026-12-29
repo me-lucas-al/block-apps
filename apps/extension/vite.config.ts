@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
-import { emitFontLicensePlugin } from '../../packages/design/build/emitFontLicensePlugin'
+import { emitFontLicensePlugin } from '../../packages/design/vite/emitFontLicensePlugin'
 import { emitManifestPlugin } from './manifest/emitManifestPlugin'
 import { parseBrowserTarget } from './src/shared/browser/browserTarget'
 

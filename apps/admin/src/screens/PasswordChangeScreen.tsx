@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { ErrorNotice } from '../components/feedback/ErrorNotice'
+import { NewPasswordField } from '../components/forms/NewPasswordField'
+import { SubmitButton } from '../components/forms/SubmitButton'
+import { TextField } from '../components/forms/TextField'
+import { AuthCard } from '../components/layout/AuthCard'
+import { useFormSubmission } from '../hooks/useFormSubmission'
 import { useSignOut } from '../hooks/useSignOut'
 import { useServices } from '../services/ServicesContext'
-import { describeFailure } from '../users/adminErrorMessage'
-import { MINIMUM_PASSWORD_LENGTH } from '../users/minimumPasswordLength'
 
 type PasswordChangeScreenProps = {
   onPasswordChanged: () => Promise<void>
@@ -14,38 +17,21 @@ export function PasswordChangeScreen({ onPasswordChanged }: PasswordChangeScreen
   const signOut = useSignOut()
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
-
-  const submitNewPassword = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setErrorMessage(null)
-      await profileGateway.changePassword(currentPassword, newPassword)
-      await onPasswordChanged()
-    } catch (failure) {
-      setErrorMessage(describeFailure(failure))
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission(async () => {
+    await profileGateway.changePassword(currentPassword, newPassword)
+    await onPasswordChanged()
+  })
 
   return (
-    <main className="center">
-      <form className="card stack" onSubmit={submitNewPassword}>
-        <h1>Defina uma nova senha</h1>
-        <p className="hint">Informe a senha temporária e escolha uma nova para continuar.</p>
-        <label>
-          Senha atual
-          <input type="password" required maxLength={72} autoComplete="current-password"
-            value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-        </label>
-        <label>
-          Nova senha
-          <input type="password" required minLength={MINIMUM_PASSWORD_LENGTH} maxLength={72} autoComplete="new-password"
-            value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-        </label>
-        {errorMessage && <p className="error" role="alert">{errorMessage}</p>}
-        <button type="submit">Salvar e continuar</button>
-        <button type="button" className="secondary" onClick={() => void signOut()}>Sair</button>
+    <AuthCard title="Defina uma nova senha" explanation="Informe a senha temporária e escolha uma nova para continuar.">
+      <form className="stack" onSubmit={submitForm}>
+        <TextField label="Senha atual" type="password" required maxLength={72} autoComplete="current-password"
+          value={currentPassword} onTextChange={setCurrentPassword} />
+        <NewPasswordField password={newPassword} onPasswordChange={setNewPassword} />
+        <ErrorNotice message={error} />
+        <SubmitButton label="Salvar e continuar" submittingLabel="Salvando…" submitting={submitting} />
+        <button type="button" className="button button--text" onClick={() => void signOut()}>Sair</button>
       </form>
-    </main>
+    </AuthCard>
   )
 }

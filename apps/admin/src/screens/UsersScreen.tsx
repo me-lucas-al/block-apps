@@ -1,56 +1,48 @@
-import { useState } from 'react'
-import { UserForm } from '../components/users/UserForm'
-import { UserTable } from '../components/users/UserTable'
+import { ErrorNotice } from '../components/feedback/ErrorNotice'
+import { UserDialogs } from '../components/users/UserDialogs'
+import { UserListSkeleton } from '../components/users/UserListSkeleton'
+import { UserSearch } from '../components/users/UserSearch'
+import { useUserEditing } from '../hooks/useUserEditing'
 import { useUsers } from '../hooks/useUsers'
-import type { AdminUser } from '../ports/userTypes'
-import { EMPTY_USER_FORM, formFromUser, toCreateInput, toUpdateInput } from '../users/userForm'
-import type { UserFormState } from '../users/userForm'
-
-type Editing = { kind: 'create' } | { kind: 'edit'; user: AdminUser } | null
 
 type UsersScreenProps = {
   currentUserId: string
 }
 
 export function UsersScreen({ currentUserId }: UsersScreenProps) {
-  const { users, loading, error, create, update, remove } = useUsers()
-  const [editing, setEditing] = useState<Editing>(null)
-
-  const saveUserForm = async (form: UserFormState) => {
-    if (!editing) return
-    const saved =
-      editing.kind === 'create'
-        ? await create(toCreateInput(form))
-        : await update(editing.user.id, toUpdateInput(form, editing.user))
-    if (saved) setEditing(null)
-  }
+  const { users, loading, loadError, retryLoadingUsers, ...userChanges } = useUsers()
+  const userEditing = useUserEditing(userChanges)
+  const { confirmation, showDialog } = userEditing
 
   return (
     <section className="stack">
-      <header className="row between">
+      <header className="row row--between">
         <h1>Usuários</h1>
-        <button type="button" onClick={() => setEditing({ kind: 'create' })}>Novo usuário</button>
+        <button type="button" className="button" onClick={() => showDialog({ kind: 'create' })}>Novo usuário</button>
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
-      {editing && (
-        <UserForm
-          key={editing.kind === 'edit' ? editing.user.id : 'create'}
-          mode={editing.kind}
-          initial={editing.kind === 'edit' ? formFromUser(editing.user) : EMPTY_USER_FORM}
-          onSubmit={saveUserForm}
-          onCancel={() => setEditing(null)}
-        />
+      {confirmation && <p className="notice notice--success" role="status">{confirmation}</p>}
+      <ErrorNotice message={loadError} />
+      {loadError && !loading && (
+        <div>
+          <button type="button" className="button button--quiet" onClick={() => void retryLoadingUsers()}>Tentar de novo</button>
+        </div>
       )}
-      {loading ? (
-        <p className="hint">Carregando…</p>
-      ) : (
-        <UserTable
+      {loading && <UserListSkeleton />}
+      {!loading && !loadError && users.length === 0 && (
+        <div className="empty">
+          <strong>Nenhum usuário cadastrado</strong>
+          <span>Convide a primeira pessoa em “Novo usuário”.</span>
+        </div>
+      )}
+      {!loading && users.length > 0 && (
+        <UserSearch
           users={users}
           currentUserId={currentUserId}
-          onEdit={(user) => setEditing({ kind: 'edit', user })}
-          onRemove={(userId) => void remove(userId)}
+          onEdit={(user) => showDialog({ kind: 'edit', user })}
+          onAskRemoval={(user) => showDialog({ kind: 'remove', user })}
         />
       )}
+      <UserDialogs {...userEditing} />
     </section>
   )
 }

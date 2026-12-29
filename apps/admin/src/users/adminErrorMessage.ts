@@ -1,4 +1,4 @@
-import { ApiError } from '@block-apps/api'
+import { ApiError, describeAuthenticationFailure, SERVER_FAILURE_MESSAGE } from '@block-apps/api'
 
 export function describeFailure(failure: unknown): string {
   if (failure instanceof ApiError) {
@@ -23,10 +23,11 @@ export function describeFailure(failure: unknown): string {
       return 'Já existe um usuário com esse e-mail.'
     }
     if (failure.status === 400) return 'Confira os campos enviados.'
+    if (failure.status >= 500) return SERVER_FAILURE_MESSAGE
     return failure.message
   }
 
-  return failure instanceof Error ? failure.message : 'Erro inesperado'
+  return describeAuthenticationFailure(failure, 'Erro inesperado')
 }
 
 export function isMfaRequiredFailure(failure: unknown): boolean {

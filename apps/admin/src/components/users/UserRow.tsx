@@ -1,42 +1,45 @@
-import { useState } from 'react'
 import type { AdminUser } from '../../ports/userTypes'
+import { formatCreationDate } from '../../users/formatCreationDate'
 
 type UserRowProps = {
   user: AdminUser
   isSelf: boolean
   onEdit: (user: AdminUser) => void
-  onRemove: (userId: string) => void
+  onAskRemoval: (user: AdminUser) => void
 }
 
-function formatDate(value: string): string {
-  try {
-    return new Date(value).toLocaleDateString('pt-BR')
-  } catch {
-    return '—'
-  }
-}
-
-export function UserRow({ user, isSelf, onEdit, onRemove }: UserRowProps) {
-  const [confirming, setConfirming] = useState(false)
-
+export function UserRow({ user, isSelf, onEdit, onAskRemoval }: UserRowProps) {
   return (
-    <tr>
-      <td>{user.email}{isSelf && <span className="badge">você</span>}</td>
-      <td>{user.displayName ?? '—'}</td>
-      <td>{user.role === 'admin' ? 'Administrador' : 'Usuário comum'}</td>
-      <td>{user.cooldownHours} h</td>
-      <td>{formatDate(user.createdAt)}</td>
-      <td className="actions">
-        <button type="button" className="secondary" onClick={() => onEdit(user)}>Editar</button>
-        {isSelf ? null : confirming ? (
-          <>
-            <button type="button" className="danger" onClick={() => onRemove(user.id)}>Confirmar exclusão</button>
-            <button type="button" className="secondary" onClick={() => setConfirming(false)}>Não</button>
-          </>
-        ) : (
-          <button type="button" className="danger" onClick={() => setConfirming(true)}>Excluir</button>
+    <li className="user-row">
+      <div className="user-row__identity">
+        <div className="user-row__name">
+          <strong>{user.displayName ?? 'Sem nome'}</strong>
+          {isSelf && <span className="badge">Você</span>}
+          {user.role === 'admin' && <span className="badge badge--primary">Administrador</span>}
+          {user.mustChangePassword && <span className="badge badge--opening">Troca de senha pendente</span>}
+        </div>
+        <p className="user-row__email muted">{user.email}</p>
+      </div>
+      <dl className="user-row__facts">
+        <div className="user-row__fact">
+          <dt>Espera</dt>
+          <dd>{user.cooldownHours} h</dd>
+        </div>
+        <div className="user-row__fact">
+          <dt>Criado em</dt>
+          <dd>{formatCreationDate(user.createdAt)}</dd>
+        </div>
+      </dl>
+      <div className="user-row__actions">
+        <button type="button" className="button button--text" aria-label={`Editar ${user.email}`} onClick={() => onEdit(user)}>
+          Editar
+        </button>
+        {!isSelf && (
+          <button type="button" className="button button--danger-text" aria-label={`Excluir ${user.email}`} onClick={() => onAskRemoval(user)}>
+            Excluir
+          </button>
         )}
-      </td>
-    </tr>
+      </div>
+    </li>
   )
 }

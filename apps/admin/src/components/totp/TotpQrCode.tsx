@@ -28,9 +28,10 @@ export function TotpQrCode({ email, secret }: Props) {
   }, [email, secret])
 
   return (
-    <>
+    <div className="totp-setup">
       {qrImage && <img src={qrImage} alt="QR code para o app autenticador" width={192} height={192} />}
-      <p className="hint">Ou digite a chave: <code>{secret}</code></p>
-    </>
+      <p className="muted">Sem câmera? Digite esta chave no app autenticador:</p>
+      <code className="totp-setup__key">{secret}</code>
+    </div>
   )
 }

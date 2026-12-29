@@ -1,6 +1,11 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { ErrorNotice } from '../components/feedback/ErrorNotice'
+import { AuthenticatorCodeField } from '../components/forms/AuthenticatorCodeField'
+import { SubmitButton } from '../components/forms/SubmitButton'
+import { AuthCard } from '../components/layout/AuthCard'
 import { TotpQrCode } from '../components/totp/TotpQrCode'
+import { TOTP_SETUP_EXPLANATION, TOTP_SETUP_TITLE } from '../components/totp/totpSetupTexts'
+import { useFormSubmission } from '../hooks/useFormSubmission'
 import { useServices } from '../services/ServicesContext'
 
 type Props = {
@@ -13,43 +18,20 @@ type Props = {
 export function MfaSetupScreen({ email, secretCode, onCompleted, onCancel }: Props) {
   const { authenticator } = useServices()
   const [code, setCode] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const submitMfaSetupCode = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setError(null)
-      await authenticator.respondToMfaSetup?.(code.trim())
-      onCompleted()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Falha ao vincular autenticador.')
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission(async () => {
+    await authenticator.respondToMfaSetup?.(code.trim())
+    onCompleted()
+  })
 
   return (
-    <main className="center">
-      <form className="card stack" onSubmit={submitMfaSetupCode}>
-        <h1>Configuração obrigatória de MFA</h1>
-        <p className="hint">Administradores devem ter autenticação em duas etapas ativada.</p>
-        <p className="hint">Escaneie o QR com seu app autenticador e insira o código gerado para confirmar.</p>
+    <AuthCard title={TOTP_SETUP_TITLE} explanation={TOTP_SETUP_EXPLANATION}>
+      <form className="stack" onSubmit={submitForm}>
         <TotpQrCode email={email} secret={secretCode} />
-        <label>
-          Código de verificação
-          <input
-            type="text"
-            required
-            maxLength={6}
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit">Ativar MFA</button>
-        <button type="button" className="secondary" onClick={onCancel}>
-          Voltar ao login
-        </button>
+        <AuthenticatorCodeField code={code} onCodeChange={setCode} />
+        <ErrorNotice message={error} />
+        <SubmitButton label="Ativar verificação" submittingLabel="Ativando…" submitting={submitting} />
+        <button type="button" className="button button--text" onClick={onCancel}>Voltar ao login</button>
       </form>
-    </main>
+    </AuthCard>
   )
 }

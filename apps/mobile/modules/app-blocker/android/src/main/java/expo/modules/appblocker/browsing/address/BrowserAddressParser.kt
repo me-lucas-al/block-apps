@@ -5,15 +5,24 @@ import java.net.URLDecoder
 object BrowserAddressParser {
   private val SCHEME = Regex("^[a-z][a-z0-9+.-]*://", RegexOption.IGNORE_CASE)
   private val HOST_END = charArrayOf('/', '?', '#')
+  private val QUERY_START = charArrayOf('?', '#')
 
   fun parse(addressText: String): BrowserAddress {
     val address = addressText.trim().replace(SCHEME, "")
     val host = address.substringBeforeAny(HOST_END).substringBefore(':').lowercase()
-    if (!looksLikeHost(host)) return BrowserAddress(null, emptyMap(), typedSearch = addressText.trim())
-    return BrowserAddress(host.trimEnd('.'), readQueryParameters(address), typedSearch = null)
+    if (!looksLikeHost(host)) return BrowserAddress(null, "/", emptyMap(), typedSearch = addressText.trim())
+    return BrowserAddress(
+      host = host.trimEnd('.'),
+      path = readPath(address),
+      queryParameters = readQueryParameters(address),
+      typedSearch = null,
+    )
   }
 
   private fun looksLikeHost(host: String): Boolean = '.' in host && host.none(Char::isWhitespace)
+
+  private fun readPath(address: String): String =
+    "/" + address.substringBeforeAny(QUERY_START).substringAfter('/', "")
 
   private fun readQueryParameters(address: String): Map<String, List<String>> {
     val query = address.substringBefore('#').substringAfter('?', "")

@@ -46,6 +46,7 @@ export {
   ADULT_HOST_FRAGMENTS,
   ADULT_HOSTS,
   ADULT_TOP_LEVEL_DOMAINS,
+  ORDINARY_WORDS_WITH_ADULT_FRAGMENTS,
 } from './protections/adult/adultHosts'
 export { ADULT_SEARCH_KEYWORDS } from './protections/adult/adultSearchKeywords'
 export { isAdultHost } from './protections/adult/isAdultHost'
@@ -62,6 +63,7 @@ export {
   normalizeKeywordTarget,
 } from './keywords/matching/normalizeKeywordTarget'
 export { extractSearchQuery } from './keywords/search-engines/extractSearchQuery'
+export { SEARCH_ENGINES } from './keywords/search-engines/searchEngines'
 export { SEARCH_ENGINE_HOST_FRAGMENTS } from './keywords/search-engines/searchEngineHostFragments'
 export type {
   AdminUser,

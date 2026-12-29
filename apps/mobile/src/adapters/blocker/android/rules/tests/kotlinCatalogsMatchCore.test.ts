@@ -4,7 +4,8 @@ import {
   ADULT_SEARCH_KEYWORDS,
   ADULT_TOP_LEVEL_DOMAINS,
   BROWSER_PROTECTION_TARGETS,
-  SEARCH_ENGINE_HOST_FRAGMENTS,
+  ORDINARY_WORDS_WITH_ADULT_FRAGMENTS,
+  SEARCH_ENGINES,
 } from '@block-apps/core'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -28,12 +29,17 @@ function readKotlinList(kotlinSource: string, listName: string): string[] {
   return readTexts(listBody, /"([^"]+)"/g)
 }
 
+function withoutEscapedSlashes(pattern: RegExp): string {
+  return pattern.source.replaceAll('\\/', '/')
+}
+
 describe('Kotlin browsing catalogs', () => {
   it('lists the same adult hosts as core', () => {
     const adultHosts = readKotlin('adult/AdultHosts.kt')
     expect(readKotlinList(adultHosts, 'HOSTS')).toEqual(ADULT_HOSTS)
     expect(readKotlinList(adultHosts, 'TOP_LEVEL_DOMAINS')).toEqual(ADULT_TOP_LEVEL_DOMAINS)
     expect(readKotlinList(adultHosts, 'FRAGMENTS')).toEqual(ADULT_HOST_FRAGMENTS)
+    expect(readKotlinList(adultHosts, 'ORDINARY_WORDS')).toEqual(ORDINARY_WORDS_WITH_ADULT_FRAGMENTS)
   })
 
   it('lists the same adult search keywords as core', () => {
@@ -42,8 +48,16 @@ describe('Kotlin browsing catalogs', () => {
   })
 
   it('knows the same search engines as core', () => {
-    const searchEngines = readTexts(readKotlin('search/SearchEngines.kt'), /"([^"]+)" to listOf/g)
-    expect(searchEngines).toEqual(SEARCH_ENGINE_HOST_FRAGMENTS)
+    const searchEngines = readKotlin('search/SearchEngines.kt')
+    expect(readTexts(searchEngines, /hostPattern = Regex\("""(.+)"""\)/g)).toEqual(
+      SEARCH_ENGINES.map(({ hostPattern }) => withoutEscapedSlashes(hostPattern)),
+    )
+    expect(readTexts(searchEngines, /pathPattern = Regex\("""(.+)"""\)/g)).toEqual(
+      SEARCH_ENGINES.map(({ pathPattern }) => withoutEscapedSlashes(pathPattern)),
+    )
+    expect(readTexts(searchEngines, /queryParameters = listOf\(([^)]+)\)/g)).toEqual(
+      SEARCH_ENGINES.map(({ queryParameters }) => queryParameters.map((name) => `"${name}"`).join(', ')),
+    )
   })
 
   it('uses the same protection targets as core', () => {

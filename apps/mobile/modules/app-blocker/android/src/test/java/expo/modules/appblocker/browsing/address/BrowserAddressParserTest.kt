@@ -9,12 +9,18 @@ class BrowserAddressParserTest {
   fun readsHostAndDecodedParametersWithoutAScheme() {
     val address = BrowserAddressParser.parse("google.com/search?q=v%C3%ADdeo+novo&hl=pt#top")
     assertEquals("google.com", address.host)
+    assertEquals("/search", address.path)
     assertEquals(listOf("vídeo novo"), address.queryParameters["q"])
   }
 
   @Test
   fun removesSchemePortAndTrailingDot() {
     assertEquals("example.com", BrowserAddressParser.parse("HTTPS://Example.com.:8080/a").host)
+  }
+
+  @Test
+  fun readsTheRootPathWhenTheAddressHasNone() {
+    assertEquals("/", BrowserAddressParser.parse("example.com?next=/a").path)
   }
 
   @Test

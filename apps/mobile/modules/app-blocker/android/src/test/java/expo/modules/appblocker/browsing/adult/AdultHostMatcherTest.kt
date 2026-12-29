@@ -7,13 +7,13 @@ import org.junit.Test
 class AdultHostMatcherTest {
   @Test
   fun matchesListedHostsSubdomainsAndAdultDomains() {
-    listOf("xvideos.com", "m.cam4.com", "example.xxx", "meuporno.net")
+    listOf("xvideos.com", "m.cam4.com", "example.xxx", "meuporno.net", "pornic.xvideos.com")
       .forEach { assertTrue(it, AdultHostMatcher.isAdult(it)) }
   }
 
   @Test
   fun allowsOrdinaryHosts() {
-    listOf("google.com", "sussex.ac.uk", "notcam4.com")
+    listOf("google.com", "sussex.ac.uk", "notcam4.com", "www.pornic.fr", "ville-pornichet.fr", "quitporn.org")
       .forEach { assertFalse(it, AdultHostMatcher.isAdult(it)) }
   }
 }

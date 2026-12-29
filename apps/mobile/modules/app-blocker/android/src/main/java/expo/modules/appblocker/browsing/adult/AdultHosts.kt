@@ -53,4 +53,10 @@ object AdultHosts {
     "xnxx",
     "xvideos",
   )
+
+  val ORDINARY_WORDS = listOf(
+    "antiporn",
+    "pornic",
+    "quitporn",
+  )
 }

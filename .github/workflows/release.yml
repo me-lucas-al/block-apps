@@ -133,10 +133,19 @@ jobs:
         with:
           terraform_version: 1.11.0
           terraform_wrapper: false
+      - name: Require production secrets
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          for variable_name in TF_STATE_BUCKET CLOUDFLARE_API_TOKEN TF_VAR_cloudflare_zone_id TF_VAR_root_domain TF_VAR_initial_admin_email TF_VAR_alarm_email TF_VAR_hosted_domain_prefix; do
+            test -n "${!variable_name}" || { echo "Missing production setting: $variable_name"; exit 1; }
+          done
       - name: Terraform init
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
         run: |
           terraform -chdir=infra/environments/production init -input=false \
-            -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
             -backend-config="region=sa-east-1" \
             -backend-config="key=block-apps/production/terraform.tfstate" \
             -backend-config="use_lockfile=true"
@@ -146,7 +155,7 @@ jobs:
         run: |
           set -o pipefail
           terraform -chdir=infra/environments/production show -json release.tfplan |
-            jq -r '.resource_changes[] | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | "\(.change.actions | join("+")) \(.address)"'
+            jq -r '(.resource_changes // [])[] | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | "\(.change.actions | join("+")) \(.address)"'
       - name: Terraform apply
         run: terraform -chdir=infra/environments/production apply -input=false -no-color release.tfplan > /dev/null
       - name: Read admin site outputs

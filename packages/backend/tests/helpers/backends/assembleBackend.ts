@@ -35,6 +35,7 @@ export function assembleBackend(
   return {
     app: createApiApp(useCases),
     clock,
+    deletedAccountStore: stores.deletedAccountStore,
     dnsSettingsStore: stores.dnsSettingsStore,
     dnsTokenLookup: stores.dnsTokenLookup,
     createDnsResolver: (upstream) =>

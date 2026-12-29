@@ -1,3 +1,4 @@
+import { DynamoDeletedAccountStore } from '../storage/dynamodb/accounts/DynamoDeletedAccountStore'
 import { DynamoDueChangeApplier } from '../storage/dynamodb/changes/DynamoDueChangeApplier'
 import { DynamoPendingChangeStore } from '../storage/dynamodb/changes/DynamoPendingChangeStore'
 import { DynamoDeviceStore } from '../storage/dynamodb/devices/DynamoDeviceStore'
@@ -19,5 +20,6 @@ export function createDynamoStores(context: TableContext): ApiStores {
     deviceStore: new DynamoDeviceStore(context),
     dnsSettingsStore: new DynamoDnsSettingsStore(context),
     dnsTokenLookup: new DynamoDnsTokenLookup(context),
+    deletedAccountStore: new DynamoDeletedAccountStore(context),
   }
 }

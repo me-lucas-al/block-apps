@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { ApiEnv } from '../http/app/ApiEnv'
 import { isAllowedLocalOrigin } from './isAllowedLocalOrigin'
+import type { LocalApps } from './LocalApps'
 import { requireLocalHost } from './requireLocalHost'
 
 export type LocalRouterOptions = {
@@ -9,13 +10,12 @@ export type LocalRouterOptions = {
   readonly allowedHosts: readonly string[]
 }
 
+const ACCOUNT_PATH = /^\/(account$|deleted-accounts\/)/
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]']
 
 export function createLocalRouter(
-  apiApp: Hono<ApiEnv>,
-  adminApp: Hono<ApiEnv>,
+  { apiApp, adminApp, accountApp, dnsApp }: LocalApps,
   options: LocalRouterOptions,
-  dnsApp?: Hono,
 ) {
   const acceptedHosts = new Set([...LOOPBACK_HOSTNAMES, ...options.allowedHosts])
   const router = new Hono<ApiEnv>()
@@ -29,9 +29,10 @@ export function createLocalRouter(
   )
   router.all('*', (context) => {
     const pathname = new URL(context.req.url).pathname
-    if (dnsApp && pathname.startsWith('/dns-query/')) {
+    if (pathname.startsWith('/dns-query/')) {
       return dnsApp.fetch(context.req.raw, context.env)
     }
+    if (ACCOUNT_PATH.test(pathname)) return accountApp.fetch(context.req.raw, context.env)
     const targetApp = pathname.startsWith('/admin') ? adminApp : apiApp
     return targetApp.fetch(context.req.raw, context.env)
   })

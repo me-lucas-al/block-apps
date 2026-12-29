@@ -1,4 +1,5 @@
 import { CognitoIdentityProviderClient } from '@aws-sdk/client-cognito-identity-provider'
+import { DynamoDeletedAccountStore } from '../storage/dynamodb/accounts/DynamoDeletedAccountStore'
 import { DynamoCooldownSettingsStore } from '../storage/dynamodb/settings/DynamoCooldownSettingsStore'
 import { DynamoCooldownSettingsWriter } from '../storage/dynamodb/settings/DynamoCooldownSettingsWriter'
 import { DynamoUserDataEraser } from '../storage/dynamodb/users/DynamoUserDataEraser'
@@ -21,5 +22,6 @@ export function createCognitoAdminCollaborators(): AdminCollaborators {
     userDataEraser: new DynamoUserDataEraser(table),
     cooldownSettingsStore: new DynamoCooldownSettingsStore(table),
     cooldownSettingsWriter: new DynamoCooldownSettingsWriter(table),
+    deletedAccountStore: new DynamoDeletedAccountStore(table),
   })
 }

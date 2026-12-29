@@ -35,6 +35,16 @@ describe('local router', () => {
     expect((await requestWithDevToken('/admin/users', userToken)).status).toBe(403)
   })
 
+  it('lets a development user delete the account', async () => {
+    const reply = await requestWithDevToken('/account', userToken, { method: 'DELETE' })
+    expect(reply.status).toBe(204)
+  })
+
+  it('reports account deletions without a token', async () => {
+    const reply = await requestWithDevToken(`/deleted-accounts/${DEV_USER_ID}`, null)
+    expect(await reply.json()).toEqual({ deleted: false })
+  })
+
   it('routes /dns-query requests without an auth token', async () => {
     const encodedQuery = Buffer.from(buildDnsQuery('exemplo.com')).toString('base64url')
     const path = `/dns-query/${buildWellFormedDnsToken(7)}?dns=${encodedQuery}`

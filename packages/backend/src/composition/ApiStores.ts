@@ -1,3 +1,4 @@
+import type { DeletedAccountStore } from '../accounts/contracts/DeletedAccountStore'
 import type { CooldownSettingsStore } from '../cooldown/contracts/CooldownSettingsStore'
 import type { DueChangeApplier } from '../cooldown/contracts/DueChangeApplier'
 import type { PendingChangeStore } from '../cooldown/contracts/PendingChangeStore'
@@ -16,4 +17,5 @@ export type ApiStores = {
   readonly deviceStore: DeviceStore
   readonly dnsSettingsStore: DnsSettingsStore
   readonly dnsTokenLookup: DnsTokenLookup
+  readonly deletedAccountStore: DeletedAccountStore
 }

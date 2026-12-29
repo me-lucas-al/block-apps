@@ -14,6 +14,7 @@ describe('delete user', () => {
     expect((await deleteUser(USER_ONE, backend)).status).toBe(204)
     expect(backend.cognito.users.has(USER_ONE)).toBe(false)
     expect(backend.settings.erasedUserIds).toEqual([USER_ONE])
+    expect(await backend.deletedAccounts.isAccountDeleted(USER_ONE)).toBe(true)
   })
 
   it('erases by sub and removes by username for a federated account', async () => {

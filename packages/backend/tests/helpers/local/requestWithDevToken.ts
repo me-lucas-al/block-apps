@@ -1,7 +1,9 @@
 import { assembleCognitoAdminCollaborators } from '../../../src/composition/assembleCognitoAdminCollaborators'
+import { createAccountUseCases } from '../../../src/composition/createAccountUseCases'
 import { createAdminUseCases } from '../../../src/composition/createAdminUseCases'
 import { createApiUseCases } from '../../../src/composition/createApiUseCases'
 import { assembleDohResolverApp } from '../../../src/composition/doh/assembleDohResolverApp'
+import { createAccountApp } from '../../../src/http/app/createAccountApp'
 import { createAdminApp } from '../../../src/http/app/createAdminApp'
 import { createApiApp } from '../../../src/http/app/createApiApp'
 import { buildLocalBindings, LOCAL_ADMIN_CLIENT_ID } from '../../../src/local/buildLocalBindings'
@@ -23,6 +25,7 @@ function buildLocalTestRouter() {
     userDataEraser: settings,
     cooldownSettingsStore: settings,
     cooldownSettingsWriter: settings,
+    deletedAccountStore: stores.deletedAccountStore,
   })
   const adminApp = createAdminApp(
     { adminGroupName: 'admin', adminClientId: LOCAL_ADMIN_CLIENT_ID },
@@ -36,7 +39,11 @@ function buildLocalTestRouter() {
     () => new Date(),
   )
   const options = { allowedOrigins: ['http://painel.local'], allowedHosts: [] }
-  return createLocalRouter(createApiApp(apiUseCases), adminApp, options, dnsApp)
+  const accountApp = createAccountApp(createAccountUseCases(adminCollaborators))
+  return createLocalRouter(
+    { apiApp: createApiApp(apiUseCases), adminApp, accountApp, dnsApp },
+    options,
+  )
 }
 
 export function requestWithDevToken(

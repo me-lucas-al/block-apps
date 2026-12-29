@@ -9,8 +9,8 @@ O repositório é público: use `<dominio>` aqui, e nunca coloque domínio real,
 | Frente | Situação |
 | --- | --- |
 | Backend, site, hospedagem e fluxo de publicação | Código pronto na `main` |
-| Visual novo do painel e da extensão ([#126](https://github.com/me-lucas-al/block-apps/pull/126)) e ícones ([#127](https://github.com/me-lucas-al/block-apps/pull/127)) | PRs prontas, esperando a aprovação do dono |
-| Visual novo no site e no app Android | Começa depois da aprovação |
+| Visual novo do painel e da extensão ([#126](https://github.com/me-lucas-al/block-apps/pull/126)) e ícones ([#127](https://github.com/me-lucas-al/block-apps/pull/127)) | Na `main` |
+| Visual novo no site e no app Android | Falta fazer |
 | Produção na AWS | Nada foi aplicado ainda |
 | Lojas | Textos prontos em [STORES.md](STORES.md); faltam contas, imagens e testes |
 
@@ -18,10 +18,11 @@ Nada foi testado em celular real, com a extensão instalada, nem com o login rea
 
 ## 1. Decisões do dono
 
-- [ ] Aprovar o visual e o símbolo (PRs #126 e #127).
-- [ ] Confirmar se "Permitir em horários" abre preenchido com segunda a sexta, das 18h às 20h. Sugestão: manter.
-- [ ] Revisar a política de privacidade e os termos (`/privacidade` e `/termos` no site) e definir quem aparece como responsável pelos dados.
-- [ ] Decidir os itens **[DONO]** do [STORES.md](STORES.md): categorias, público-alvo, licença no Firefox, registro de IP e permissões do Android que podem sair.
+- [x] Aprovar o visual e o símbolo (PRs #126 e #127).
+- [x] "Permitir em horários" abre com um horário em branco.
+- [ ] Revisar a política de privacidade e os termos (`/privacidade` e `/termos` no site). O responsável pelos dados já aparece na política.
+- [x] Público-alvo (18 anos ou mais), licença no Firefox (todos os direitos reservados) e permissões do Android que saem.
+- [ ] Decidir os outros itens **[DONO]** do [STORES.md](STORES.md): categorias e registro de IP.
 
 ## 2. Publicar na AWS
 
@@ -51,16 +52,16 @@ Depois, com o plano revisado e aprovado pelo dono antes de cada `apply`:
 - [ ] **Google Play Console** e pelo menos 12 testadores. É o prazo mais longo: o teste fechado exige 14 dias seguidos.
 - [ ] **Microsoft Edge Add-ons**: pedir ao suporte a revisão do cadastro bloqueado.
 - [ ] **Google Cloud**: criar o cliente OAuth e publicar a tela de consentimento, depois que a AWS estiver no ar.
-- [ ] **E-mail de suporte** no domínio raiz, como `suporte@<dominio>`. Endereços em `@blockapps.<dominio>` não recebem mensagens.
-- [ ] **Expo/EAS**: ligar o projeto e gerar o primeiro APK (seção 5 do [LAUNCH.md](LAUNCH.md)).
+- [ ] **E-mail de suporte** no domínio raiz, `suporte@<dominio>`, com encaminhamento da Cloudflare. O domínio não tem registros MX em 29/12/2026. Endereços em `@blockapps.<dominio>` não recebem mensagens.
+- [ ] **Expo/EAS**: projeto criado; falta gerar o primeiro APK (seção 5 do [LAUNCH.md](LAUNCH.md)).
 - [ ] Capturas de tela, vídeo do uso da acessibilidade e conta de teste para os revisores das lojas.
 
 ## 4. Código
 
-- [ ] Fazer o merge das PRs #126 e #127 depois da aprovação do visual.
+- [x] Fazer o merge das PRs #126 e #127.
 - [ ] Aplicar o visual novo em `apps/web`.
 - [ ] Aplicar o visual novo em `apps/mobile`, com tema escuro, botões maiores, campos com rótulo e a exclusão de conta fora do topo da tela.
-- [ ] **Painel, antes de publicar:** corrigir a abertura do cadastro da verificação em duas etapas. `HttpProfileGateway` ignora a resposta 403 da API, então a tela de cadastro não abre. Como a produção exige essa verificação, o primeiro administrador ficaria sem conseguir gerenciar usuários.
+- [x] **Painel:** a tela de cadastro da verificação em duas etapas abre quando a API a exige. Falta conferir com o login real.
 - [ ] Atualizar as instruções de `/excluir-conta` no site, porque o visual novo da extensão muda o lugar do botão.
 - [ ] Modo Instagram: fica para uma atualização depois do lançamento.
 
@@ -84,7 +85,7 @@ Depois, com o plano revisado e aprovado pelo dono antes de cada `apply`:
 
 ## Por onde começar
 
-1. Aprovar o visual e criar a conta do Google Play. Dá para fazer os dois hoje, e nenhum depende da AWS.
+1. Criar a conta do Google Play. Não depende da AWS.
 2. Token da Cloudflare, `terraform.tfvars` e `aws login`, para liberar o `plan` real.
 3. Com a AWS no ar: EAS, Google Cloud e testes reais.
 4. Lojas.

@@ -1,13 +1,14 @@
-import type { RuleSchedule, TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type RuleSchedule, type TimeWindow } from '@block-apps/core'
 import { describe, expect, it } from 'vitest'
 import { buildRuleFromDraft } from '../buildRuleFromDraft'
 import { buildScheduleUpdate } from '../buildScheduleUpdate'
-import { DEFAULT_WINDOW, startScheduleFromRule } from '../initialSchedule'
+import { startScheduleFromRule } from '../initialSchedule'
 
-const ALWAYS: RuleSchedule = { mode: 'always', windows: [DEFAULT_WINDOW] }
+const EVENING_WINDOW: TimeWindow = { days: [1, 2, 3, 4, 5], start: '18:00', end: '20:00' }
+const ALWAYS: RuleSchedule = { mode: 'always', windows: [EVENING_WINDOW] }
 
 function scheduleWith(changes: Partial<TimeWindow>): RuleSchedule {
-  return { mode: 'schedule', windows: [{ ...DEFAULT_WINDOW, ...changes }] }
+  return { mode: 'schedule', windows: [{ ...EVENING_WINDOW, ...changes }] }
 }
 
 describe('buildRuleFromDraft', () => {
@@ -61,7 +62,15 @@ describe('buildScheduleUpdate', () => {
 })
 
 describe('startScheduleFromRule', () => {
-  it('suggests a window when the rule has none', () => {
-    expect(startScheduleFromRule({ mode: 'always', windows: [] })).toEqual(ALWAYS)
+  it('opens one blank window when the rule has none', () => {
+    expect(startScheduleFromRule({ mode: 'always', windows: [] })).toEqual({
+      mode: 'always',
+      windows: [BLANK_WINDOW],
+    })
+  })
+
+  it('refuses to save a window that was left blank', () => {
+    const untouchedSchedule: RuleSchedule = { mode: 'schedule', windows: [BLANK_WINDOW] }
+    expect(() => buildScheduleUpdate(untouchedSchedule)).toThrow()
   })
 })

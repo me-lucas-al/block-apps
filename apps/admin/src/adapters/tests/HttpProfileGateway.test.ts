@@ -1,3 +1,4 @@
+import { ApiError } from '@block-apps/api'
 import { describe, expect, it, vi } from 'vitest'
 import type { Authenticator, HttpAdminUsersGateway, UserSession } from '@block-apps/api'
 import type { AdminUser } from '@block-apps/core'
@@ -57,6 +58,24 @@ describe('HttpProfileGateway', () => {
       role: 'admin',
       mustChangePassword: true,
     })
+  })
+
+  function loadProfileWhenListingFails(failure: Error) {
+    const failingAdminUsers = {
+      ...mockAdminUsers,
+      listUsers: vi.fn().mockRejectedValue(failure),
+    } as unknown as HttpAdminUsersGateway
+    return new HttpProfileGateway(mockSession, failingAdminUsers, mockAuthenticator).loadMyProfile()
+  }
+
+  it('reports the missing two-step verification so the enrollment screen opens', async () => {
+    const mfaRequired = new ApiError(403, 'admin TOTP MFA required')
+    await expect(loadProfileWhenListingFails(mfaRequired)).rejects.toBe(mfaRequired)
+  })
+
+  it('keeps the token profile when the user list is unavailable', async () => {
+    const profile = await loadProfileWhenListingFails(new ApiError(500, 'unavailable'))
+    expect(profile).toMatchObject({ id: 'user-admin', displayName: 'Admin Name' })
   })
 
   it('returns null if token missing', async () => {

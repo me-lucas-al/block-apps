@@ -1,6 +1,5 @@
-import type { TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type TimeWindow } from '@block-apps/core'
 import { WindowRow } from './WindowRow'
-import { DEFAULT_WINDOW } from './defaultWindow'
 
 type WindowEditorProps = {
   windows: readonly TimeWindow[]
@@ -26,7 +25,7 @@ export function WindowEditor({ windows, onChange }: WindowEditorProps) {
         />
       ))}
       <button type="button" className="button button--quiet"
-        onClick={() => onChange([...windows, DEFAULT_WINDOW])}>
+        onClick={() => onChange([...windows, BLANK_WINDOW])}>
         Adicionar horário
       </button>
     </div>

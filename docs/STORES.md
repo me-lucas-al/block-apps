@@ -22,7 +22,7 @@ Material para colar na Google Play, Chrome Web Store, Edge Add-ons e Firefox (AM
 | Campo | Resposta |
 | --- | --- |
 | Nome | Block Apps |
-| Categoria | Produtividade (**[DONO]** confirmar) |
+| Categoria | Produtividade (sugestão; confirme no envio) |
 | Preço e anúncios | Gratuito, sem anúncios, sem compras |
 | E-mail | `<email-de-suporte>` |
 | Site | `https://blockapps.<dominio>` |
@@ -129,7 +129,7 @@ O QUE VOCÊ PRECISA SABER
 | --- | --- | --- |
 | Chrome | Fluxo de trabalho e planejamento, ou a mais próxima (**[DONO]**) | Site, suporte e privacidade |
 | Edge | Produtividade (**[DONO]**) | "Mature content": não. Termos de busca: bloquear sites; foco; produtividade; bloqueador de sites |
-| Firefox | A mais próxima de produtividade (**[DONO]**) | Listado; anexar o código-fonte ([README da extensão](../apps/extension/README.md)); **[DONO]** licença |
+| Firefox | A mais próxima de produtividade (**[DONO]**) | Listado; anexar o código-fonte ([README da extensão](../apps/extension/README.md)); licença: todos os direitos reservados |
 
 ## 4. Permissões
 
@@ -166,9 +166,9 @@ Fontes: `modules/app-blocker/android/src/main/AndroidManifest.xml`, o manifesto 
 | `INTERNET`, `ACCESS_NETWORK_STATE` | Entrar na conta e sincronizar regras |
 | `RECEIVE_BOOT_COMPLETED`, `WAKE_LOCK`, `FOREGROUND_SERVICE` | Vêm das bibliotecas de tarefa em segundo plano, usadas para sincronizar regras (`src/background/`) |
 | `USE_BIOMETRIC`, `USE_FINGERPRINT` | Vêm do `expo-secure-store`, que guarda a sessão. O app não pede biometria |
-| `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` | Vêm do modelo do Expo; o código do app não as usa |
+| `SYSTEM_ALERT_WINDOW`, `VIBRATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` | Vêm do modelo do Expo, não são usadas e saem do pacote final |
 
-**[DONO] decidir:** retirar as quatro últimas com `android.blockedPermissions` em `app.json`. `SYSTEM_ALERT_WINDOW` chama atenção na revisão. Teste em aparelho depois, porque o serviço abre a tela de bloqueio em segundo plano.
+As quatro últimas são retiradas por `android.blockedPermissions` em `app.json`, porque `SYSTEM_ALERT_WINDOW` chama atenção na revisão. **Falta testar em aparelho**: o serviço abre a tela de bloqueio em segundo plano.
 
 ## 5. Declaração da API de Acessibilidade
 
@@ -263,7 +263,7 @@ As três certificações podem ser marcadas: os dados não são vendidos, não t
 | Compras digitais? | Não |
 | Navegador ou buscador? | Não |
 
-A classificação sai do questionário; não a prometa na ficha. **[DONO]** público-alvo: a sugestão é 18 anos ou mais, porque incluir crianças ativa a política para famílias e o app não foi feito para elas.
+A classificação sai do questionário; não a prometa na ficha. Público-alvo decidido: 18 anos ou mais, porque incluir crianças ativa a política para famílias e o app não foi feito para elas.
 
 ## 9. Imagens **[DONO]**
 

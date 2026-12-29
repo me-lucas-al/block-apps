@@ -1,6 +1,7 @@
 import type { Authenticator, HttpAdminUsersGateway, UserSession } from '@block-apps/api'
 import type { MyProfile, ProfileGateway } from '../ports/ProfileGateway'
 import type { UserRole } from '../ports/userTypes'
+import { isMfaRequiredFailure } from '../users/adminErrorMessage'
 import { decodeJwtPayload } from './decodeJwtPayload'
 
 export class HttpProfileGateway implements ProfileGateway {
@@ -40,7 +41,8 @@ export class HttpProfileGateway implements ProfileGateway {
         role: found.role,
         mustChangePassword: found.mustChangePassword,
       }
-    } catch {
+    } catch (failure) {
+      if (isMfaRequiredFailure(failure)) throw failure
       return base
     }
   }

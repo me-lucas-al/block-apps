@@ -45,6 +45,10 @@ describe('PublicPage', () => {
     expect(renderPublicPage(routeName)).toContain(`dateTime="${effectiveDate}"`)
   })
 
+  it('names who is responsible for the data', () => {
+    expect(renderPublicPage('privacy')).toContain('responsável pelos dados pessoais')
+  })
+
   it('leads to the deletion in the account settings', () => {
     expect(renderPublicPage('accountDeletion')).toContain('href="/conta/configuracoes"')
   })

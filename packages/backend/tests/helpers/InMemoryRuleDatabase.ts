@@ -2,7 +2,7 @@ import type { BlockRule, PendingRuleChange, RuleSchedule } from '@block-apps/cor
 import type { CooldownSettingsStore } from '../../src/cooldown/contracts/CooldownSettingsStore'
 import type { DueChangeApplier } from '../../src/cooldown/contracts/DueChangeApplier'
 import type { SiteRuleReader } from '../../src/dns/contracts/SiteRuleReader'
-import type { DeviceStatus, DeviceStore } from '../../src/devices/contracts/DeviceStore'
+import type { DeviceStatus, DeviceStore, ReportedDevice } from '../../src/devices/contracts/DeviceStore'
 import { ConflictError } from '../../src/domain/errors/ConflictError'
 import { RuleQuotaExceededError } from '../../src/domain/errors/RuleQuotaExceededError'
 import type { BlockRuleStore } from '../../src/rules/contracts/BlockRuleStore'
@@ -21,7 +21,7 @@ export class InMemoryRuleDatabase
     this.rules.has(userScopedKey(userId, ruleId)),
   )
   readonly ruleCounters = new InMemoryRuleCounters()
-  readonly devices = new Map<string, DeviceStatus & { lastSeen: string }>()
+  private readonly devices = new Map<string, StoredEntry<ReportedDevice>>()
   private readonly cooldownHoursByUser = new Map<string, number>()
 
   setCooldownHours(userId: string, cooldownHours: number): void {
@@ -83,6 +83,13 @@ export class InMemoryRuleDatabase
   }
 
   async saveStatus(userId: string, status: DeviceStatus, reportedAt: string): Promise<void> {
-    this.devices.set(userScopedKey(userId, status.deviceId), { ...status, lastSeen: reportedAt })
+    this.devices.set(userScopedKey(userId, status.deviceId), {
+      userId,
+      content: { ...status, lastSeen: reportedAt },
+    })
+  }
+
+  async listDevicesByUser(userId: string): Promise<ReportedDevice[]> {
+    return [...this.devices.values()].filter((entry) => entry.userId === userId).map((entry) => entry.content)
   }
 }

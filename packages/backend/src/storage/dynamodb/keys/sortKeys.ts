@@ -1,5 +1,6 @@
 export const RULE_SORT_PREFIX = 'RULE#'
 export const CHANGE_SORT_PREFIX = 'CHANGE#'
+export const DEVICE_SORT_PREFIX = 'DEVICE#'
 export const SETTINGS_SORT_KEY = 'SETTINGS'
 export const DNS_SORT_KEY = 'DNS'
 export const DNS_TOKEN_SORT_KEY = 'DNSTOKEN'
@@ -13,5 +14,5 @@ export function changeSortKey(ruleId: string): string {
 }
 
 export function deviceSortKey(deviceId: string): string {
-  return `DEVICE#${deviceId}`
+  return `${DEVICE_SORT_PREFIX}${deviceId}`
 }

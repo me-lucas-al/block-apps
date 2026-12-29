@@ -10,6 +10,7 @@ import { EnsureDnsProfileUseCase } from '../dns/use-cases/EnsureDnsProfileUseCas
 import { RotateDnsTokenUseCase } from '../dns/use-cases/RotateDnsTokenUseCase'
 import { BuildDnsProfileUseCase } from '../dns/use-cases/BuildDnsProfileUseCase'
 import { generateDnsToken, type DnsTokenGenerator } from '../dns/token/generateDnsToken'
+import { ListDevicesUseCase } from '../devices/use-cases/ListDevicesUseCase'
 import { ReportDeviceStatusUseCase } from '../devices/use-cases/ReportDeviceStatusUseCase'
 import type { Clock } from '../domain/time/Clock'
 import type { ApiUseCases } from '../http/app/ApiUseCases'
@@ -57,6 +58,7 @@ export function createApiUseCases(
     listPendingChanges: new ListPendingChangesUseCase(stores.pendingChangeStore),
     applyDueChangesForUser,
     cancelPendingChange: new CancelPendingChangeUseCase(stores.pendingChangeStore),
+    listDevices: new ListDevicesUseCase(stores.deviceStore),
     reportDeviceStatus: new ReportDeviceStatusUseCase(stores.deviceStore, clock),
     ensureDnsProfile: new EnsureDnsProfileUseCase(
       stores.dnsSettingsStore,

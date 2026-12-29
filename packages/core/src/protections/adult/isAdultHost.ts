@@ -13,16 +13,13 @@ function hasAdultTopLevelDomain(host: string): boolean {
   return ADULT_TOP_LEVEL_DOMAINS.some((topLevelDomain) => host.endsWith(`.${topLevelDomain}`))
 }
 
-function removeOrdinaryWords(host: string): string {
-  return ORDINARY_WORDS_WITH_ADULT_FRAGMENTS.reduce(
-    (remainingHost, ordinaryWord) => remainingHost.replaceAll(ordinaryWord, ' '),
-    host,
-  )
+function isAdultWord(word: string): boolean {
+  if (ORDINARY_WORDS_WITH_ADULT_FRAGMENTS.includes(word)) return false
+  return ADULT_HOST_FRAGMENTS.some((fragment) => word.includes(fragment))
 }
 
 function hasAdultFragment(host: string): boolean {
-  const suspiciousText = removeOrdinaryWords(host)
-  return ADULT_HOST_FRAGMENTS.some((fragment) => suspiciousText.includes(fragment))
+  return host.split(/[.-]/).some(isAdultWord)
 }
 
 export function isAdultHost(hostname: string): boolean {

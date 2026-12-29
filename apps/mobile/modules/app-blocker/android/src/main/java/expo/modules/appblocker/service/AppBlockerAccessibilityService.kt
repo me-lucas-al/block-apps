@@ -7,6 +7,7 @@ import android.view.accessibility.AccessibilityEvent
 import expo.modules.appblocker.browsing.screen.BrowserPageReader
 import expo.modules.appblocker.browsing.screen.BrowsingBlocker
 import expo.modules.appblocker.browsing.screen.BrowsingGuard
+import expo.modules.appblocker.failures.AccessibilityFailures
 import expo.modules.appblocker.rules.evaluation.BlockDecider
 import expo.modules.appblocker.rules.storage.RuleStore
 import expo.modules.appblocker.system.InstalledBrowsers

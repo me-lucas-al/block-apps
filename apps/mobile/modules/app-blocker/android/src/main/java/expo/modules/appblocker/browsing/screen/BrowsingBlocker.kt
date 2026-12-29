@@ -7,7 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import expo.modules.appblocker.browsing.decision.BrowsingBlockReason
-import expo.modules.appblocker.service.AccessibilityFailures
+import expo.modules.appblocker.failures.AccessibilityFailures
 import expo.modules.appblocker.ui.BlockActivity
 
 class BrowsingBlocker(private val service: AccessibilityService) {

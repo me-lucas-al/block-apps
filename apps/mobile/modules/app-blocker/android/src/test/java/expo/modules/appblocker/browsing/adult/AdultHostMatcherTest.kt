@@ -7,7 +7,7 @@ import org.junit.Test
 class AdultHostMatcherTest {
   @Test
   fun matchesListedHostsSubdomainsAndAdultDomains() {
-    listOf("xvideos.com", "m.cam4.com", "example.xxx", "meuporno.net", "pornic.xvideos.com")
+    listOf("xvideos.com", "m.cam4.com", "example.xxx", "meuporno.net", "pornic.xvideos.com", "pornichub.com", "quitpornhub.com")
       .forEach { assertTrue(it, AdultHostMatcher.isAdult(it)) }
   }
 

@@ -1,4 +1,4 @@
-package expo.modules.appblocker.service
+package expo.modules.appblocker.failures
 
 import android.util.Log
 

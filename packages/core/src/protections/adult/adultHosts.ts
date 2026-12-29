@@ -49,5 +49,6 @@ export const ADULT_HOST_FRAGMENTS: readonly string[] = [
 export const ORDINARY_WORDS_WITH_ADULT_FRAGMENTS: readonly string[] = [
   'antiporn',
   'pornic',
+  'pornichet',
   'quitporn',
 ]

@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  define: { global: 'globalThis' },
   server: { port: 5173, host: true },
   preview: { port: 4173, host: true },
 })

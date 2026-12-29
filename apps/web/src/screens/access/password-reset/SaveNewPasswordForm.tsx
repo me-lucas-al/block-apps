@@ -1,10 +1,10 @@
-import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
 import { CodeField } from '../../../components/forms/fields/CodeField'
 import { NewPasswordField } from '../../../components/forms/fields/NewPasswordField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describeResetFailure } from '../../../login/failures/describeResetFailure'
 import { useServices } from '../../../services/ServicesContext'
 
 type SaveNewPasswordFormProps = {
@@ -17,7 +17,7 @@ export function SaveNewPasswordForm(props: SaveNewPasswordFormProps) {
   const { authenticator } = useServices()
   const [code, setCode] = useState('')
   const [newPassword, setNewPassword] = useState('')
-  const { submitting, errorMessage, submitWith } = useFormSubmission(describePasswordResetFailure)
+  const { submitting, errorMessage, submitWith } = useFormSubmission(describeResetFailure)
 
   const saveNewPassword = async () => {
     await authenticator.confirmPasswordReset(props.email, code.trim(), newPassword)

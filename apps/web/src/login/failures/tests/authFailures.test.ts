@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { describeAuthFailure, EMAIL_ALREADY_REGISTERED } from '../describeAuthFailure'
 import { CHALLENGE_FAILURE, describeChallengeFailure } from '../describeChallengeFailure'
+import { describeResetFailure, RESET_FAILURE } from '../describeResetFailure'
 import { describeSignInFailure, SIGN_IN_FAILURE, WRONG_CREDENTIALS } from '../describeSignInFailure'
 
 function buildCognitoFailure(name: string, message = 'English text from Cognito'): Error {
@@ -11,15 +12,11 @@ describe('auth failure messages', () => {
   it.each([
     ['NotAuthorizedException', 'Incorrect username or password.'],
     ['NotAuthorizedException', 'English text from Cognito'],
+    ['NotAuthorizedException', 'Password attempts exceeded'],
+    ['NotAuthorizedException', 'User is disabled.'],
     ['UserNotFoundException', 'User does not exist.'],
   ])('gives the same answer to %s (%s), without telling whether the account exists', (name, message) => {
     expect(describeSignInFailure(buildCognitoFailure(name, message))).toBe(WRONG_CREDENTIALS)
-  })
-
-  it('tells that there were too many attempts', () => {
-    const lockedOut = buildCognitoFailure('NotAuthorizedException', 'Password attempts exceeded')
-
-    expect(describeSignInFailure(lockedOut)).toContain('Muitas tentativas')
   })
 
   it('explains an incorrect code', () => {
@@ -44,5 +41,6 @@ describe('auth failure messages', () => {
     expect(describeSignInFailure(buildCognitoFailure('SomethingNew'))).toBe(SIGN_IN_FAILURE)
     expect(describeAuthFailure(new Error('No active authentication challenge'), 'fallback')).toBe('fallback')
     expect(describeAuthFailure('not an error', 'fallback')).toBe('fallback')
+    expect(describeResetFailure(new SyntaxError('Unexpected token <'))).toBe(RESET_FAILURE)
   })
 })

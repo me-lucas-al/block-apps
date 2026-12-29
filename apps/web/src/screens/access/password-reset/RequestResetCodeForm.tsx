@@ -1,9 +1,9 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
 import { TextField } from '../../../components/forms/TextField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
-import { describePasswordResetFailure } from '../../../login/failures/describePasswordResetFailure'
 import { useServices } from '../../../services/ServicesContext'
 
 type RequestResetCodeFormProps = {

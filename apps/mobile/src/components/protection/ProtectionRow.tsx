@@ -1,6 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '../../theme'
-import { Button } from '../ui/Button'
+import { Text, View } from 'react-native'
+import { useCardStyles } from '../../theme/useCardStyles'
+import { useTextStyles } from '../../theme/useTextStyles'
+import { Button } from '../ui/button/Button'
+import { StatusBadge } from '../ui/status/StatusBadge'
 
 type ProtectionRowProps = {
   title: string
@@ -10,30 +12,21 @@ type ProtectionRowProps = {
   onAction: () => void
 }
 
-export function ProtectionRow({
-  title,
-  description,
-  active,
-  actionLabel,
-  onAction,
-}: ProtectionRowProps) {
+export function ProtectionRow(props: ProtectionRowProps) {
+  const { title, description, active, actionLabel, onAction } = props
+  const cardStyles = useCardStyles()
+  const textStyles = useTextStyles()
+
   return (
-    <View style={styles.row}>
-      <View style={styles.texts}>
-        <Text style={styles.title}>
-          {active ? '✓ ' : '✗ '}
-          {title}
-        </Text>
-        <Text style={styles.description}>{description}</Text>
+    <View style={cardStyles.row}>
+      <View style={cardStyles.rowTexts}>
+        <Text style={textStyles.itemTitle}>{title}</Text>
+        <Text style={textStyles.muted}>{description}</Text>
+        <StatusBadge tone={active ? 'active' : 'pending'} label={active ? 'Funcionando' : 'Falta ativar'} />
       </View>
-      {!active && <Button label={actionLabel} onPress={onAction} />}
+      {!active && (
+        <Button label={actionLabel} accessibilityLabel={`${actionLabel}: ${title}`} onPress={onAction} />
+      )}
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  texts: { flex: 1, gap: 2 },
-  title: { fontWeight: '600', color: colors.text },
-  description: { color: colors.muted, fontSize: 12 },
-})

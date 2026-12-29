@@ -78,7 +78,7 @@ O app é gratuito e não tem anúncios. Você pode excluir a conta no próprio a
 | Proteção contra desinstalação | `KT/admin/DeviceAdminGateway.kt` |
 | Nada lido na tela é guardado ou enviado | `KT/browsing/screen/`, `KT/service/AppBlockerAccessibilityService.kt`; o log só leva o tipo da falha (`KT/failures/AccessibilityFailures.kt`) |
 | Funciona sem internet | `KT/rules/storage/RuleStore.kt` |
-| Exclusão no app | `apps/mobile/src/components/home/HomeHeader.tsx` |
+| Exclusão no app | `apps/mobile/src/screens/account/AccountScreen.tsx` |
 | Limites de aba anônima, idioma e app do Google | `docs/ROADMAP.md`, item 5 |
 
 **Não prometa no Android:** bloqueio de sites escolhidos pelo usuário. Regras `site` não são aplicadas no aparelho (`apps/mobile/src/adapters/blocker/android/rules/toNativeRulesJson.ts`), só na extensão.
@@ -298,11 +298,11 @@ Fontes: [Play](https://support.google.com/googleplay/android-developer/answer/98
 Conta de teste: <email-de-teste> / <senha-de-teste>
 1. Entre com e-mail e senha.
 2. Em "Serviço de acessibilidade", toque em "Ativar", leia o aviso, aceite e ative o Block Apps nas configurações do Android.
-3. Toque em "Bloquear app ou palavra", escolha um app, deixe em "Sempre" e toque em "Bloquear".
+3. Toque em "Bloquear app ou palavra", escolha um app, deixe em "Bloquear sempre" e toque em "Bloquear".
 4. Abra o app escolhido: aparece a tela "Bloqueado".
 5. Crie um bloqueio de palavra e pesquise por ela no Google Chrome: a pesquisa é bloqueada.
 6. "Proteção contra desinstalação" é opcional. Para desinstalar depois de ativá-la, desative o Block Apps nos apps de administrador do dispositivo, nas configurações do Android.
-7. Para excluir a conta, toque em "Excluir conta" na tela inicial.
+7. Para excluir a conta, toque em "Conta" no topo da tela inicial e depois em "Excluir conta".
 Nesta conta a espera para remover bloqueios é zero; o padrão é 24 horas. A remoção pode levar alguns minutos para chegar ao aparelho.
 ```
 

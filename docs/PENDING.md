@@ -11,7 +11,7 @@ O repositório é público: use `<dominio>` aqui, e nunca coloque domínio real,
 | Backend, site e painel | Publicados em produção |
 | Visual novo do painel e da extensão ([#126](https://github.com/me-lucas-al/block-apps/pull/126)) e ícones ([#127](https://github.com/me-lucas-al/block-apps/pull/127)) | Na `main` |
 | Visual novo no site | Pronto, falta publicar |
-| Visual novo no app Android | Em andamento |
+| Visual novo no app Android | Código pronto; falta ver em aparelho |
 | Chamadas autenticadas em produção | O navegador não consegue fazê-las até o deploy da [#132](https://github.com/me-lucas-al/block-apps/pull/132) |
 | Lojas | Textos prontos em [STORES.md](STORES.md); faltam contas, imagens e testes |
 
@@ -47,7 +47,7 @@ Nada foi testado em celular real, com a extensão instalada, nem com o login rea
 
 - [x] Fazer o merge das PRs #126 e #127.
 - [x] Aplicar o visual novo em `apps/web`.
-- [ ] Aplicar o visual novo em `apps/mobile`, com tema escuro, botões maiores, campos com rótulo e a exclusão de conta fora do topo da tela.
+- [x] Aplicar o visual novo em `apps/mobile`, com tema escuro, botões maiores, campos com rótulo e a exclusão de conta na tela "Conta".
 - [x] **Painel:** a tela de cadastro da verificação em duas etapas abre quando a API a exige. Falta conferir com o login real.
 - [x] Atualizar as instruções de `/excluir-conta` no site. O passo do Android já descreve o menu "Conta" do visual novo do app: publique os dois juntos.
 - [ ] Modo Instagram: fica para uma atualização depois do lançamento.
@@ -55,6 +55,7 @@ Nada foi testado em celular real, com a extensão instalada, nem com o login rea
 ## 5. Testes reais
 
 - [ ] **Android:** tela de consentimento, bloqueio de apps, sites adultos, palavras de busca e aba anônima, no Chrome e no Samsung Internet. Confirmar que a aba proibida sai da frente e que nenhum app comum é bloqueado por engano.
+- [ ] **Visual do app Android em aparelho:** tema claro e escuro, teclado sobre os campos, seletor de hora, barras do sistema, fonte grande, TalkBack e a tela de bloqueio.
 - [ ] **Extensão no Chrome, no Edge e no Firefox:** bloqueio de sites, conteúdo adulto e janelas anônimas, e login com Google.
 - [ ] **Login** por senha e Google, cadastro e recuperação de senha no site, no app e na extensão. No painel, login por senha com verificação em duas etapas.
 - [ ] **Sair da conta** no painel, no app e na extensão (issue [#34](https://github.com/me-lucas-al/block-apps/issues/34)).

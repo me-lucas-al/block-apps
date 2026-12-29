@@ -2,46 +2,43 @@ import { useState } from 'react'
 import { launchMobileGoogleAuth } from '../adapters/auth/mobileGoogleAuth'
 import { useServices } from '../services/ServicesContext'
 import { describeNextLoginStep, type LoginStep } from './describeNextLoginStep'
+import { useFormSubmission } from './useFormSubmission'
 
 const LOGIN_STEP: LoginStep = { step: 'login', notice: null }
+const MISSING_CREDENTIALS_NOTICE = 'Preencha o e-mail e a senha.'
 
 export function useLoginFlow() {
   const { authenticator } = useServices()
   const [loginStep, setLoginStep] = useState<LoginStep>(LOGIN_STEP)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const { submitting, error, setError, submitForm } = useFormSubmission(
+    'Não foi possível entrar. Tente de novo.',
+  )
+  const credentialsAreMissing = !email.trim() || !password
 
   const submitLoginForm = async () => {
-    setError(null)
-    try {
+    if (credentialsAreMissing) return setError(MISSING_CREDENTIALS_NOTICE)
+    await submitForm(async () => {
       const signInResult = await authenticator.signInWithPassword(email.trim(), password)
       const nextStep = describeNextLoginStep(signInResult)
       if (nextStep.step === 'login') setError(nextStep.notice)
       else setLoginStep(nextStep)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Erro ao entrar')
-    }
+    })
   }
 
   const startAccountSignUp = async () => {
-    setError(null)
-    try {
+    if (credentialsAreMissing) return setError(MISSING_CREDENTIALS_NOTICE)
+    await submitForm(async () => {
       await authenticator.signUpWithPassword(email.trim(), password)
       setLoginStep({ step: 'confirm_signup' })
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Erro ao cadastrar')
-    }
+    }, 'Não foi possível criar a conta. Tente de novo.')
   }
 
-  const startGoogleSignIn = async () => {
-    setError(null)
-    try {
+  const startGoogleSignIn = () =>
+    submitForm(async () => {
       await launchMobileGoogleAuth(authenticator)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Erro no login Google')
-    }
-  }
+    }, 'Não foi possível entrar com o Google.')
 
   const returnToLogin = () => setLoginStep(LOGIN_STEP)
   const openPasswordReset = () => setLoginStep({ step: 'forgot_password' })
@@ -51,6 +48,7 @@ export function useLoginFlow() {
     email,
     password,
     error,
+    submitting,
     setEmail,
     setPassword,
     submitLoginForm,

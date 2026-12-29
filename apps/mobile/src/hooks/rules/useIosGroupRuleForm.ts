@@ -1,10 +1,11 @@
 import type { NewBlockRule } from '@block-apps/api'
-import type { BlockMode, TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type BlockMode, type TimeWindow } from '@block-apps/core'
 import { useState } from 'react'
 import { describeAppFailure } from '../../errors/describeAppFailure'
 import { buildIosGroupRule } from '../../rules/buildIosGroupRule'
 import { hasChosenApps } from '../../rules/hasChosenApps'
 import { ruleErrorMessage } from '../../rules/ruleErrorMessage'
+import { useSingleSubmission } from '../forms/useSingleSubmission'
 import type { GroupSelectionPort } from '../../ports/groupselection/GroupSelectionPort'
 
 type IosGroupRuleFormDependencies = {
@@ -17,9 +18,11 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
   const { groupSelection, createGroupRule, closeForm } = dependencies
   const [groupName, setGroupName] = useState('')
   const [mode, setMode] = useState<BlockMode>('always')
-  const [windows, setWindows] = useState<TimeWindow[]>([])
+  const [windows, setWindows] = useState<TimeWindow[]>([BLANK_WINDOW])
   const [appsChosen, setAppsChosen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const { submitting, submitOnce } = useSingleSubmission()
 
   const buildDraft = () => buildIosGroupRule({ groupName, mode, windows })
 
@@ -38,7 +41,7 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
     }
   }
 
-  const submitGroupRule = async () => {
+  const sendGroupRule = async () => {
     const draft = buildDraft()
     if (draft.error) return setError(ruleErrorMessage(draft.error))
     if (!(await hasChosenApps(groupSelection, draft.ruleId))) {
@@ -66,6 +69,7 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
     setMode,
     setWindows,
     chooseAppsForGroup,
-    submitGroupRule,
+    submitting,
+    submitGroupRule: () => submitOnce(sendGroupRule),
   }
 }

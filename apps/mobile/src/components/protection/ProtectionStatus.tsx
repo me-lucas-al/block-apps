@@ -1,16 +1,18 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { View } from 'react-native'
 import { isDisclosedCheck } from '../../disclosure/isDisclosedCheck'
 import { describeAppFailure } from '../../errors/describeAppFailure'
 import type { ProtectionCheck } from '../../ports/protection/ProtectionPort'
 import { useProtectionStatus } from '../../hooks/device/useProtectionStatus'
-import { colors } from '../../theme'
+import { useCardStyles } from '../../theme/useCardStyles'
 import { useOpenDisclosure } from '../disclosure/OpenDisclosureContext'
+import { Notice } from '../ui/Notice'
 import { ProtectionRow } from './ProtectionRow'
 
 export function ProtectionStatus() {
   const checks = useProtectionStatus()
   const openDisclosure = useOpenDisclosure()
+  const cardStyles = useCardStyles()
   const [actionFailure, setActionFailure] = useState<string | null>(null)
 
   const performCheckAction = async (check: ProtectionCheck) => {
@@ -29,7 +31,7 @@ export function ProtectionStatus() {
   if (checks.every((check) => check.active)) return null
 
   return (
-    <View style={styles.card}>
+    <View style={cardStyles.card}>
       {checks.map((check) => (
         <ProtectionRow
           key={check.id}
@@ -40,19 +42,7 @@ export function ProtectionStatus() {
           onAction={() => void performCheckAction(check)}
         />
       ))}
-      {actionFailure && <Text style={styles.failure}>{actionFailure}</Text>}
+      <Notice tone="danger" message={actionFailure} />
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  failure: { color: colors.danger, fontSize: 12 },
-  card: {
-    gap: 12,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: colors.warningBackground,
-    borderWidth: 1,
-    borderColor: colors.warningBorder,
-  },
-})

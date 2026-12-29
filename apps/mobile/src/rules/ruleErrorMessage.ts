@@ -22,7 +22,7 @@ const MESSAGES: Record<RuleFormError, string> = {
   'not-owner': 'Este aparelho está protegido por outra conta. Entre com a conta original.',
   'no-windows': 'Adicione ao menos um horário permitido.',
   'no-days': 'Selecione ao menos um dia em cada horário.',
-  'invalid-time': 'Use o formato HH:mm, por exemplo 18:30.',
+  'invalid-time': 'Escolha a hora em que o acesso abre e a hora em que fecha.',
   'empty-window': 'O horário de início e o de fim não podem ser iguais.',
 }
 

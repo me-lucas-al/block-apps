@@ -1,46 +1,38 @@
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { Button } from '../../components/ui/Button'
-import { TextField } from '../../components/ui/TextField'
+import { AuthForm } from '../../components/auth/AuthForm'
+import { CodeField } from '../../components/auth/CodeField'
+import { useFormSubmission } from '../../login/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
-import { colors } from '../../theme'
 
-type Props = {
+type ConfirmSignUpStepProps = {
   readonly email: string
-  readonly onConfirmed: () => void
-  readonly onCancel: () => void
+  readonly onCompleted: () => void
+  readonly onBack: () => void
 }
 
-export function ConfirmSignUpStep({ email, onConfirmed, onCancel }: Props) {
+export function ConfirmSignUpStep({ email, onCompleted, onBack }: ConfirmSignUpStepProps) {
   const { authenticator } = useServices()
   const [code, setCode] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const { submitting, error, submitForm } = useFormSubmission('Não foi possível confirmar a conta.')
 
-  const handleSubmit = async () => {
-    try {
-      setError(null)
+  const confirmSignUp = () =>
+    void submitForm(async () => {
       await authenticator.confirmSignUp?.(email, code.trim())
-      onConfirmed()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Falha ao confirmar')
-    }
-  }
+      onCompleted()
+    })
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Confirmar conta</Text>
-      <Text style={styles.subtitle}>Digite o código enviado para {email}</Text>
-      <TextField placeholder="Código de 6 dígitos" value={code} onChangeText={setCode} />
-      {error && <Text style={styles.error}>{error}</Text>}
-      <Button label="Confirmar" onPress={() => void handleSubmit()} />
-      <Button label="Voltar" variant="secondary" onPress={onCancel} />
-    </View>
+    <AuthForm
+      title="Confirmar conta"
+      explanation={`Enviamos um código para ${email}.`}
+      submitLabel="Confirmar"
+      submittingLabel="Confirmando…"
+      submitting={submitting}
+      error={error}
+      onSubmit={confirmSignUp}
+      onBack={onBack}
+    >
+      <CodeField label="Código de 6 dígitos" code={code} onCodeChange={setCode} onSubmit={confirmSignUp} />
+    </AuthForm>
   )
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', gap: 12, padding: 20 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
-  subtitle: { color: colors.muted, fontSize: 14 },
-  error: { color: colors.danger },
-})

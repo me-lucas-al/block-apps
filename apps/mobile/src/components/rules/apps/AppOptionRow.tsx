@@ -1,6 +1,9 @@
 import type { AppOption } from '@block-apps/core'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors } from '../../../theme'
+import { fontSize, radius, spacing } from '@block-apps/design'
+import { Pressable, Text, View } from 'react-native'
+import { MINIMUM_CONTROL_HEIGHT } from '../../../theme/controlSizes'
+import { createThemedStyles } from '../../../theme/createThemedStyles'
+import { useTextStyles } from '../../../theme/useTextStyles'
 
 type AppOptionRowProps = {
   option: AppOption
@@ -14,34 +17,52 @@ function describeOption(option: AppOption): string {
 }
 
 export function AppOptionRow({ option, selected, onSelect }: AppOptionRowProps) {
+  const styles = useAppOptionStyles()
+  const textStyles = useTextStyles()
+
   return (
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       onPress={() => onSelect(option.packageName)}
-      style={[styles.row, selected && styles.selected]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed, selected && styles.selected]}
     >
-      <View style={styles.texts}>
-        <Text style={styles.label}>{option.label}</Text>
-        <Text style={styles.package}>{option.packageName}</Text>
+      <View style={[styles.radio, selected && styles.radioSelected]}>
+        {selected && <View style={styles.radioDot} />}
       </View>
-      <Text style={styles.status}>{describeOption(option)}</Text>
+      <View style={styles.texts}>
+        <Text style={textStyles.itemTitle}>{option.label}</Text>
+        <Text style={styles.detail}>{option.packageName}</Text>
+        <Text style={styles.detail}>{describeOption(option)}</Text>
+      </View>
     </Pressable>
   )
 }
 
-const styles = StyleSheet.create({
+const useAppOptionStyles = createThemedStyles((colors) => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 8,
+    gap: spacing.md,
+    minHeight: MINIMUM_CONTROL_HEIGHT,
+    padding: spacing.sm,
+    borderWidth: 1,
+    borderColor: 'transparent',
+    borderRadius: radius.control,
   },
-  selected: { backgroundColor: colors.surface },
+  pressed: { backgroundColor: colors.sunken },
+  selected: { borderColor: colors.primary, backgroundColor: colors.surface },
+  radio: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.controlLine,
+    borderRadius: 10,
+  },
+  radioSelected: { borderColor: colors.primary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   texts: { flex: 1 },
-  label: { color: colors.text, fontWeight: '600' },
-  package: { color: colors.muted, fontSize: 11 },
-  status: { color: colors.muted, fontSize: 11 },
-})
+  detail: { fontSize: fontSize.caption, color: colors.mutedInk },
+}))

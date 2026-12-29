@@ -68,6 +68,14 @@ Para mudar um valor: edite `packages/design/src` e rode `pnpm --filter @block-ap
 
 A marca é `@block-apps/design/mark.svg`.
 
+## Aplicativo (React Native)
+
+- `createThemedStyles` (`apps/mobile/src/theme`) monta os estilos claro e escuro e devolve um hook que segue o `useColorScheme()`. Não use cor fixa em componente.
+- Botão, campo e opção têm no mínimo 48 px de altura; os dias da semana, 44 px.
+- `Button` tem três variantes: `primary`, `secondary` (com borda) e `danger` (só texto). Não há botão vermelho cheio: o passo final da ação destrutiva é um `Alert` do sistema.
+- Estado é ícone com texto (`StatusBadge`), nunca só cor.
+- A tela de bloqueio é nativa (`BlockScreenBuilder.kt`). As cores ficam em `res/values/colors.xml`, e `nativeColorsMatchDesign.test.ts` falha se elas divergirem de `shutColors`.
+
 ## Textos
 
 - Português do Brasil, frases curtas, verbo no botão: "Bloquear site", não "Salvar".

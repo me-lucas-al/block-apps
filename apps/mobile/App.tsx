@@ -1,7 +1,8 @@
 import 'react-native-url-polyfill/auto'
 import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
-import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native'
+import { ActivityIndicator } from 'react-native'
+import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context'
 import { DisclosureGate } from './src/components/disclosure/DisclosureGate'
 import { useBackgroundRulesSync } from './src/hooks/session/useBackgroundRulesSync'
 import { useReleaseRulesWhenSignedOut } from './src/hooks/session/useReleaseRulesWhenSignedOut'
@@ -12,16 +13,26 @@ import { HomeScreen } from './src/screens/HomeScreen'
 import { LoginScreen } from './src/screens/LoginScreen'
 import { ServicesProvider } from './src/services/ServicesContext'
 import { createServices } from './src/services/createServices'
-import { colors } from './src/theme'
+import { useThemeColors } from './src/theme/useThemeColors'
 
 function Root() {
   const { email, loading } = useSessionEmail()
   const { syncFailure } = useSyncWhenAppIsActive(email)
   const { authorizationFailure } = useRequestAuthorizationOnFirstOpen(email)
+  const colors = useThemeColors()
   useBackgroundRulesSync(email, loading)
   useReleaseRulesWhenSignedOut(email, loading)
 
-  if (loading) return <ActivityIndicator style={styles.loading} />
+  if (loading) {
+    return (
+      <ActivityIndicator
+        accessibilityLabel="Abrindo o Block Apps…"
+        color={colors.primary}
+        size="large"
+        style={{ flex: 1 }}
+      />
+    )
+  }
   return (
     <DisclosureGate>
       {email ? (
@@ -35,18 +46,16 @@ function Root() {
 
 export default function App() {
   const services = useMemo(() => createServices(), [])
+  const colors = useThemeColors()
 
   return (
     <ServicesProvider services={services}>
-      <SafeAreaView style={styles.container}>
-        <Root />
-        <StatusBar style="auto" />
-      </SafeAreaView>
+      <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
+          <Root />
+          <StatusBar style="auto" />
+        </SafeAreaView>
+      </SafeAreaProvider>
     </ServicesProvider>
   )
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  loading: { flex: 1 },
-})

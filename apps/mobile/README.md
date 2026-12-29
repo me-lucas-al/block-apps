@@ -13,8 +13,10 @@ Aplicativo React Native (Expo) com uma interface só e código nativo por plataf
 - `ports/`: contratos neutros de plataforma (`blocker`, `protection`, `appchoice`, `groupselection`, `strictmode`, `device`, `disclosure`).
 - `adapters/`: implementações. `blocker/android/` e `blocker/ios/` falam com o módulo nativo; `auth/`, `secure-store/` e `createMobileServices.ts` montam sessão, Cognito e repositórios HTTP.
 - `services/`: `createServices.ts` junta tudo e `ServicesContext` entrega às telas.
-- `hooks/`: estado das telas (`session/`, `rules/`, `device/`, `disclosure/`).
-- `components/` e `screens/`: interface (`screens/auth`, `screens/home`).
+- `hooks/`: estado das telas (`session/`, `rules/`, `device/`, `disclosure/`, `navigation/`).
+- `components/` e `screens/`: interface (`screens/auth`, `screens/home`, `screens/account`).
+- `theme/`: estilos claro e escuro a partir de `@block-apps/design`. Regras em [docs/DESIGN.md](../../docs/DESIGN.md).
+- `schedule/`: conversão de hora e seletor nativo (`@react-native-community/datetimepicker`).
 - `sync/` e `background/`: sincronização de regras, ao abrir o app e em tarefa de segundo plano.
 - `disclosure/`: consentimento para a API de Acessibilidade (só Android). A tela `DisclosureScreen` aparece antes de abrir as configurações de acessibilidade e, com o serviço já ligado, sempre que o app abre ou volta sem aceite da versão atual. O texto fica em `adapters/blocker/android/accessibilityDisclosure.ts`: se mudar o que é lido ou para quê, atualize o texto e aumente `version` para pedir o aceite de novo.
 - `rules/`, `strictmode/`, `errors/`, `device/`: montagem de regras, modo estrito do iOS, mensagens de erro e identidade do aparelho.

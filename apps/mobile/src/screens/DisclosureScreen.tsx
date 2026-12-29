@@ -1,8 +1,12 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { spacing } from '@block-apps/design'
+import { ScrollView, Text, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DisclosureSectionBlock } from '../components/disclosure/DisclosureSectionBlock'
-import { Button } from '../components/ui/Button'
+import { Button } from '../components/ui/button/Button'
+import { Notice } from '../components/ui/Notice'
 import type { ProtectionDisclosure } from '../ports/protection/ProtectionPort'
-import { colors, spacing } from '../theme'
+import { createThemedStyles } from '../theme/createThemedStyles'
+import { useTextStyles } from '../theme/useTextStyles'
 
 type DisclosureScreenProps = {
   disclosure: ProtectionDisclosure
@@ -14,40 +18,34 @@ type DisclosureScreenProps = {
 
 export function DisclosureScreen(props: DisclosureScreenProps) {
   const { disclosure, accepting, failure, onAccept, onDecline } = props
+  const styles = useDisclosureStyles()
+  const textStyles = useTextStyles()
+  const insets = useSafeAreaInsets()
+  const safeAreaPadding = {
+    paddingTop: insets.top + spacing.xl,
+    paddingBottom: insets.bottom + spacing.xl,
+  }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text accessibilityRole="header" style={styles.title}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, safeAreaPadding]}>
+      <Text accessibilityRole="header" style={textStyles.screenTitle}>
         {disclosure.title}
       </Text>
-      <Text style={styles.introduction}>{disclosure.introduction}</Text>
+      <Text style={textStyles.body}>{disclosure.introduction}</Text>
       {disclosure.sections.map((section) => (
         <DisclosureSectionBlock key={section.heading} section={section} />
       ))}
-      {failure && (
-        <Text accessibilityRole="alert" accessibilityLiveRegion="assertive" style={styles.failure}>
-          {failure}
-        </Text>
-      )}
+      <Notice tone="danger" message={failure} />
       <View style={styles.actions}>
-        <Button size="large" label="Concordar e continuar" disabled={accepting} onPress={onAccept} />
-        <Button
-          size="large"
-          label="Agora não"
-          variant="secondary"
-          disabled={accepting}
-          onPress={onDecline}
-        />
+        <Button label="Concordar e continuar" disabled={accepting} onPress={onAccept} />
+        <Button label="Agora não" variant="secondary" disabled={accepting} onPress={onDecline} />
       </View>
     </ScrollView>
   )
 }
 
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: { gap: spacing.large, paddingHorizontal: spacing.large, paddingVertical: 56 },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
-  introduction: { fontSize: 16, lineHeight: 24, color: colors.text },
-  failure: { fontSize: 16, color: colors.danger },
-  actions: { gap: spacing.medium },
-})
+const useDisclosureStyles = createThemedStyles((colors) => ({
+  screen: { flex: 1, backgroundColor: colors.canvas },
+  content: { gap: spacing.xl, paddingHorizontal: spacing.lg },
+  actions: { gap: spacing.md },
+}))

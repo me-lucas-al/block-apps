@@ -2,11 +2,12 @@ import {
   BROWSER_PROTECTION_TEXTS,
   type BrowserProtectionTarget,
   type ProtectionState,
-  describePendingChange,
 } from '@block-apps/core'
-import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '../../../theme'
-import { Button } from '../../ui/Button'
+import { Text, View } from 'react-native'
+import { useCardStyles } from '../../../theme/useCardStyles'
+import { useTextStyles } from '../../../theme/useTextStyles'
+import { Button } from '../../ui/button/Button'
+import { BrowserProtectionBadge } from './BrowserProtectionBadge'
 
 type BrowserProtectionRowProps = {
   target: BrowserProtectionTarget
@@ -19,30 +20,35 @@ type BrowserProtectionRowProps = {
 export function BrowserProtectionRow(props: BrowserProtectionRowProps) {
   const { target, state, onTurnOn, onRequestTurnOff, onCancelTurnOff } = props
   const { title, description } = BROWSER_PROTECTION_TEXTS[target]
+  const cardStyles = useCardStyles()
+  const textStyles = useTextStyles()
 
   return (
-    <View style={styles.row}>
-      <View style={styles.texts}>
-        <Text style={styles.title}>{title}</Text>
-        <Text style={styles.description}>{description}</Text>
-        {state.status === 'turningOff' && (
-          <Text style={styles.description}>{describePendingChange(state.removal, new Date())}</Text>
-        )}
+    <View style={cardStyles.row}>
+      <View style={cardStyles.rowTexts}>
+        <Text style={textStyles.itemTitle}>{title}</Text>
+        <Text style={textStyles.muted}>{description}</Text>
+        <BrowserProtectionBadge state={state} />
       </View>
-      {state.status === 'off' && <Button label="Ligar" onPress={onTurnOn} />}
+      {state.status === 'off' && (
+        <Button label="Ligar" accessibilityLabel={`Ligar: ${title}`} onPress={onTurnOn} />
+      )}
       {state.status === 'on' && (
-        <Button label="Desligar" variant="secondary" onPress={() => onRequestTurnOff(state.ruleId)} />
+        <Button
+          label="Desligar"
+          accessibilityLabel={`Desligar: ${title}`}
+          variant="secondary"
+          onPress={() => onRequestTurnOff(state.ruleId)}
+        />
       )}
       {state.status === 'turningOff' && (
-        <Button label="Cancelar" variant="secondary" onPress={() => onCancelTurnOff(state.ruleId)} />
+        <Button
+          label="Manter ligada"
+          accessibilityLabel={`Manter ligada: ${title}`}
+          variant="secondary"
+          onPress={() => onCancelTurnOff(state.ruleId)}
+        />
       )}
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  texts: { flex: 1, gap: 2 },
-  title: { fontWeight: '600', color: colors.text },
-  description: { color: colors.muted, fontSize: 12 },
-})

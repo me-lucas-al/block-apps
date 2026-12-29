@@ -1,0 +1,1 @@
+export const MINIMUM_CONTROL_HEIGHT = 48

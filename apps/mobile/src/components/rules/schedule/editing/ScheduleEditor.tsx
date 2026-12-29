@@ -1,7 +1,8 @@
 import { BLANK_WINDOW, type TimeWindow } from '@block-apps/core'
+import { spacing } from '@block-apps/design'
 import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '../../../theme'
-import { Button } from '../../ui/Button'
+import { useTextStyles } from '../../../../theme/useTextStyles'
+import { Button } from '../../../ui/button/Button'
 import { WindowCard } from './WindowCard'
 
 type ScheduleEditorProps = {
@@ -10,6 +11,7 @@ type ScheduleEditorProps = {
 }
 
 export function ScheduleEditor({ windows, onChange }: ScheduleEditorProps) {
+  const textStyles = useTextStyles()
   const replaceAt = (index: number, window: TimeWindow) =>
     onChange(windows.map((current, i) => (i === index ? window : current)))
 
@@ -17,11 +19,14 @@ export function ScheduleEditor({ windows, onChange }: ScheduleEditorProps) {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.hint}>Horários em que o app é permitido:</Text>
+      <Text style={textStyles.muted}>
+        O acesso abre só nestes horários. No resto do tempo, fica bloqueado.
+      </Text>
       {windows.map((window, index) => (
         <WindowCard
           key={index}
           window={window}
+          position={index + 1}
           onChange={(updated) => replaceAt(index, updated)}
           onRemove={() => removeAt(index)}
         />
@@ -36,6 +41,5 @@ export function ScheduleEditor({ windows, onChange }: ScheduleEditorProps) {
 }
 
 const styles = StyleSheet.create({
-  container: { gap: 10 },
-  hint: { color: colors.muted },
+  container: { gap: spacing.md },
 })

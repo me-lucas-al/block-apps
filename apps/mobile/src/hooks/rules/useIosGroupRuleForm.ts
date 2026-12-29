@@ -1,5 +1,5 @@
 import type { NewBlockRule } from '@block-apps/api'
-import type { BlockMode, TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type BlockMode, type TimeWindow } from '@block-apps/core'
 import { useState } from 'react'
 import { describeAppFailure } from '../../errors/describeAppFailure'
 import { buildIosGroupRule } from '../../rules/buildIosGroupRule'
@@ -17,7 +17,7 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
   const { groupSelection, createGroupRule, closeForm } = dependencies
   const [groupName, setGroupName] = useState('')
   const [mode, setMode] = useState<BlockMode>('always')
-  const [windows, setWindows] = useState<TimeWindow[]>([])
+  const [windows, setWindows] = useState<TimeWindow[]>([BLANK_WINDOW])
   const [appsChosen, setAppsChosen] = useState(false)
   const [error, setError] = useState<string | null>(null)
 

@@ -18,16 +18,22 @@ data "aws_iam_policy_document" "shared_services" {
   }
 
   statement {
-    sid    = "GlobalServices"
+    sid    = "ProductionBudget"
     effect = "Allow"
     actions = [
-      "budgets:ModifyBudget",
-      "budgets:ViewBudget",
       "budgets:ListTagsForResource",
+      "budgets:ModifyBudget",
       "budgets:TagResource",
       "budgets:UntagResource",
-      "cloudfront:*",
+      "budgets:ViewBudget",
     ]
+    resources = ["arn:aws:budgets::${local.account_id}:budget/${local.name_prefix}-*"]
+  }
+
+  statement {
+    sid       = "CloudFrontHasNoRegion"
+    effect    = "Allow"
+    actions   = ["cloudfront:*"]
     resources = ["*"]
   }
 

@@ -12,10 +12,26 @@ describe('describeAuthenticationFailure', () => {
     ['Incorrect username or password.', 'E-mail ou senha incorretos.'],
     ['Password attempts exceeded', 'Muitas tentativas. Espere alguns minutos e tente de novo.'],
     ['User is disabled.', 'Esta conta está desativada.'],
+    [
+      'Temporary password has expired and must be reset by an administrator.',
+      'A senha temporária venceu. Peça a um administrador para enviar outra.',
+    ],
     ['Invalid session for the user.', 'Sua sessão expirou. Entre novamente.'],
   ])('translates the rejected credentials message "%s"', (cognitoMessage, expectedMessage) => {
     const failure = cognitoFailure('NotAuthorizedException', cognitoMessage)
     expect(describeAuthenticationFailure(failure, FALLBACK)).toBe(expectedMessage)
+  })
+
+  it('uses the fallback for rejections it does not know', () => {
+    const failure = cognitoFailure('NotAuthorizedException', 'something new')
+    expect(describeAuthenticationFailure(failure, FALLBACK)).toBe(FALLBACK)
+  })
+
+  it('lets the caller name the wrong credential', () => {
+    const failure = cognitoFailure('NotAuthorizedException', 'Incorrect username or password.')
+    expect(describeAuthenticationFailure(failure, FALLBACK, 'Senha atual incorreta.')).toBe(
+      'Senha atual incorreta.',
+    )
   })
 
   it('does not reveal that an e-mail has no account', () => {

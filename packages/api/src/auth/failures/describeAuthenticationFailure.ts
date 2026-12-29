@@ -16,14 +16,22 @@ const MESSAGES_BY_ERROR_NAME: Readonly<Record<string, string>> = {
   LimitExceededException: TOO_MANY_ATTEMPTS_MESSAGE,
   TooManyRequestsException: TOO_MANY_ATTEMPTS_MESSAGE,
   TooManyFailedAttemptsException: TOO_MANY_ATTEMPTS_MESSAGE,
+  InvalidParameterException: 'Confira os dados digitados e tente de novo.',
+  CodeDeliveryFailureException: 'Não foi possível enviar o código. Tente de novo em instantes.',
   NetworkError: CONNECTION_FAILURE_MESSAGE,
 }
 
-export function describeAuthenticationFailure(failure: unknown, fallbackMessage: string): string {
+export function describeAuthenticationFailure(
+  failure: unknown,
+  fallbackMessage: string,
+  wrongCredentialsMessage: string = WRONG_CREDENTIALS_MESSAGE,
+): string {
   if (isConnectionFailure(failure)) return CONNECTION_FAILURE_MESSAGE
   const errorName = readCognitoErrorName(failure)
   const failureMessage = failure instanceof Error ? failure.message : ''
-  if (errorName === 'NotAuthorizedException') return describeRejectedCredentials(failureMessage)
+  if (errorName === 'NotAuthorizedException') {
+    return describeRejectedCredentials(failureMessage, wrongCredentialsMessage) ?? fallbackMessage
+  }
   const knownMessage = errorName ? MESSAGES_BY_ERROR_NAME[errorName] : undefined
   if (knownMessage) return knownMessage
   if (errorName?.endsWith('Exception')) return fallbackMessage

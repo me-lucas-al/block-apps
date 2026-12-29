@@ -1,10 +1,24 @@
 export const WRONG_CREDENTIALS_MESSAGE = 'E-mail ou senha incorretos.'
 
-export function describeRejectedCredentials(cognitoMessage: string): string {
-  if (/incorrect username or password/i.test(cognitoMessage)) return WRONG_CREDENTIALS_MESSAGE
-  if (/attempts exceeded/i.test(cognitoMessage)) {
-    return 'Muitas tentativas. Espere alguns minutos e tente de novo.'
-  }
-  if (/disabled/i.test(cognitoMessage)) return 'Esta conta está desativada.'
-  return 'Sua sessão expirou. Entre novamente.'
+type RejectionExplanation = { readonly pattern: RegExp; readonly explanation: string }
+
+const REJECTION_EXPLANATIONS: readonly RejectionExplanation[] = [
+  {
+    pattern: /attempts exceeded/i,
+    explanation: 'Muitas tentativas. Espere alguns minutos e tente de novo.',
+  },
+  {
+    pattern: /temporary password/i,
+    explanation: 'A senha temporária venceu. Peça a um administrador para enviar outra.',
+  },
+  { pattern: /disabled/i, explanation: 'Esta conta está desativada.' },
+  { pattern: /session|token/i, explanation: 'Sua sessão expirou. Entre novamente.' },
+]
+
+export function describeRejectedCredentials(
+  cognitoMessage: string,
+  wrongCredentialsMessage: string,
+): string | undefined {
+  if (/incorrect username or password/i.test(cognitoMessage)) return wrongCredentialsMessage
+  return REJECTION_EXPLANATIONS.find(({ pattern }) => pattern.test(cognitoMessage))?.explanation
 }

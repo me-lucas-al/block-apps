@@ -1,0 +1,21 @@
+import { readOAuthCallback, type Authenticator } from '@block-apps/api'
+import type { PendingGoogleSignInStore } from '../../ports/PendingGoogleSignInStore'
+import { MissingPendingGoogleSignInError } from './MissingPendingGoogleSignInError'
+
+export type CompleteGoogleSignInDependencies = {
+  readonly authenticator: Pick<Authenticator, 'exchangeOAuthCode'>
+  readonly pendingSignInStore: PendingGoogleSignInStore
+  readonly redirectUri: string
+}
+
+export class CompleteGoogleSignInUseCase {
+  constructor(private readonly dependencies: CompleteGoogleSignInDependencies) {}
+
+  async completeGoogleSignIn(callbackUrl: string): Promise<void> {
+    const { authenticator, pendingSignInStore, redirectUri } = this.dependencies
+    const pendingSignIn = pendingSignInStore.takePendingSignIn()
+    if (!pendingSignIn) throw new MissingPendingGoogleSignInError()
+    const code = readOAuthCallback(callbackUrl, pendingSignIn.state)
+    await authenticator.exchangeOAuthCode({ code, verifier: pendingSignIn.verifier, redirectUri })
+  }
+}

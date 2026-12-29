@@ -1,0 +1,60 @@
+import { AccessForm } from '../../components/forms/AccessForm'
+import { TextField } from '../../components/forms/TextField'
+import { PageLink } from '../../components/layout/PageLink'
+import { useFormSubmission } from '../../hooks/useFormSubmission'
+import { describeSignInFailure } from '../../login/failures/describeSignInFailure'
+import type { Credentials } from '../../login/useAccessFlow'
+import { PATHS } from '../../routing/routes'
+import { GoogleSignInButton } from './GoogleSignInButton'
+
+type LoginFormProps = {
+  readonly credentials: Credentials
+  readonly successNotice: string | null
+  readonly blockingNotice: string | null
+  readonly onSignIn: () => Promise<void>
+  readonly onForgotPassword: () => void
+}
+
+export function LoginForm(props: LoginFormProps) {
+  const { email, password, setEmail, setPassword } = props.credentials
+  const { submitting, errorMessage, submitWith } = useFormSubmission(describeSignInFailure)
+
+  return (
+    <div className="access">
+      <AccessForm
+        title="Entrar"
+        submitLabel="Entrar"
+        submitting={submitting}
+        errorMessage={errorMessage ?? props.blockingNotice}
+        onSubmit={submitWith(props.onSignIn)}
+      >
+        <div role="status">
+          {props.successNotice && <p className="form-success">{props.successNotice}</p>}
+        </div>
+        <TextField
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="username"
+          value={email}
+          onTextChange={setEmail}
+        />
+        <TextField
+          label="Senha"
+          type="password"
+          required
+          autoComplete="current-password"
+          value={password}
+          onTextChange={setPassword}
+        />
+      </AccessForm>
+      <GoogleSignInButton />
+      <div className="access-links">
+        <button type="button" className="text-button" onClick={props.onForgotPassword}>
+          Esqueci a senha
+        </button>
+        <PageLink path={PATHS.signUp}>Criar conta</PageLink>
+      </div>
+    </div>
+  )
+}

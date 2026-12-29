@@ -15,5 +15,5 @@ output "distribution_domain_name" {
 
 output "site_url" {
   description = "URL HTTPS pública do painel via CloudFront."
-  value       = "https://${aws_cloudfront_distribution.site.domain_name}"
+  value       = "https://${var.custom_domain == null ? aws_cloudfront_distribution.site.domain_name : var.custom_domain.host}"
 }

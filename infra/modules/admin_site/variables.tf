@@ -20,6 +20,15 @@ variable "hosted_domain_prefix" {
   type        = string
 }
 
+variable "custom_domain" {
+  description = "Domínio próprio do painel e o certificado de us-east-1 que o cobre. Nulo usa o endereço do CloudFront."
+  type = object({
+    host            = string
+    certificate_arn = string
+  })
+  default = null
+}
+
 variable "tags" {
   description = "Tags aplicadas aos recursos."
   type        = map(string)

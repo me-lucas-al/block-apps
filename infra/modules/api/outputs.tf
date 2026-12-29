@@ -1,6 +1,6 @@
 output "api_url" {
   description = "URL base da API."
-  value       = aws_apigatewayv2_api.main.api_endpoint
+  value       = var.custom_domain == null ? aws_apigatewayv2_api.main.api_endpoint : "https://${var.custom_domain.host}"
 }
 
 output "api_function_name" {

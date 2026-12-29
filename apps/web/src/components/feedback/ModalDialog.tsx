@@ -25,7 +25,10 @@ export function ModalDialog({ title, locked = false, onDismiss, children }: Moda
   }
 
   const dismissWhenClosedByBrowser = () => {
-    if (dialogRef.current && !dialogRef.current.open) onDismiss()
+    const dialog = dialogRef.current
+    if (!dialog || dialog.open) return
+    if (locked) dialog.showModal()
+    else onDismiss()
   }
 
   return (

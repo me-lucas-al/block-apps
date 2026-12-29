@@ -1,0 +1,23 @@
+.rule-list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.rule-list > li + li { border-top: 1px solid var(--color-line); }
+.rule-list .skeleton { margin: var(--space-md); }
+
+.rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-sm) var(--space-md) var(--space-lg);
+}
+
+.rule__description { color: var(--color-muted-ink); font-size: var(--text-caption); }
+.rule__schedule { grid-column: 1 / -1; display: grid; gap: var(--space-xs); padding-right: var(--space-sm); }
+.rule .badge { margin-top: var(--space-xs); }
+.rule .button { max-width: 8rem; }
+
+.rule--protection { padding-block: var(--space-md); }

@@ -11,8 +11,10 @@ import { WebSessionStorage } from '../adapters/WebSessionStorage'
 import { CompleteGoogleSignInUseCase } from '../login/google/CompleteGoogleSignInUseCase'
 import { StartGoogleSignInUseCase } from '../login/google/StartGoogleSignInUseCase'
 import { PATHS } from '../routing/routes'
+import { type AccountServices, createAccountServices } from './createAccountServices'
+import { createRuleServices, type RuleServices } from './createRuleServices'
 
-export type Services = {
+export type Services = RuleServices & AccountServices & {
   readonly userSession: UserSession
   readonly authenticator: Required<Authenticator>
   readonly apiClient: HttpApiClient
@@ -48,6 +50,8 @@ export function createServices(config: AccountConfig): Services {
     userSession,
     authenticator,
     apiClient,
+    ...createRuleServices(apiClient),
+    ...createAccountServices(apiClient, authenticator, userSession),
     googleSignInAvailable: config.cognitoHostedDomain !== null,
     startGoogleSignIn: new StartGoogleSignInUseCase({
       ...googleSignIn,

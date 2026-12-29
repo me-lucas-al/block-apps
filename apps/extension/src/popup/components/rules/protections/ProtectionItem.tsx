@@ -18,27 +18,28 @@ export function ProtectionItem(props: ProtectionItemProps) {
   const { title, description } = BROWSER_PROTECTION_TEXTS[target]
 
   return (
-    <li className="rule">
+    <li className="rule rule--protection">
       <div>
         <strong>{title}</strong>
-        <p className="hint">{description}</p>
+        <p className="rule__description">{description}</p>
+        {state.status === 'on' && <span className="badge badge--primary">Ligada</span>}
         {state.status === 'turningOff' && (
-          <p className="hint">{describePendingChange(state.removal, new Date())}</p>
+          <span className="badge badge--opening">{describePendingChange(state.removal, new Date())}</span>
         )}
       </div>
       {state.status === 'off' && (
-        <button type="button" onClick={() => onTurnOn(target)}>
+        <button type="button" className="button" aria-label={`Ligar: ${title}`} onClick={() => onTurnOn(target)}>
           Ligar
         </button>
       )}
       {state.status === 'on' && (
-        <button type="button" className="secondary" onClick={() => onRequestTurnOff(state.ruleId)}>
+        <button type="button" className="button button--quiet" aria-label={`Desligar: ${title}`} onClick={() => onRequestTurnOff(state.ruleId)}>
           Desligar
         </button>
       )}
       {state.status === 'turningOff' && (
-        <button type="button" className="secondary" onClick={() => onCancelTurnOff(state.removal.id)}>
-          Cancelar
+        <button type="button" className="button button--text" aria-label={`Manter ligada: ${title}`} onClick={() => onCancelTurnOff(state.removal.id)}>
+          Manter ligada
         </button>
       )}
     </li>

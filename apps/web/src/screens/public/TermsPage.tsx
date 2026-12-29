@@ -3,13 +3,15 @@ import { PageLink } from '../../components/layout/PageLink'
 import { SupportContact } from '../../components/layout/SupportContact'
 import { PATHS } from '../../routing/routes'
 
+const EFFECTIVE_DATE = { iso: '2026-12-28', text: '28 de dezembro de 2026' }
+
 type TermsPageProps = {
   readonly supportEmail: string | null
 }
 
 export function TermsPage({ supportEmail }: TermsPageProps) {
   return (
-    <LegalDocument title="Termos de uso">
+    <LegalDocument title="Termos de uso" effectiveDate={EFFECTIVE_DATE}>
       <p>Ao criar uma conta ou usar o app Android, a extensão ou este site, você aceita estes termos.</p>
       <h2>O serviço</h2>
       <p>

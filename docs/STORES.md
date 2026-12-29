@@ -123,7 +123,7 @@ O QUE VOCÊ PRECISA SABER
 | Conteúdo adulto | `src/blocking/adult/AdultSiteNavigationGuard.ts` |
 | Janelas anônimas | `src/blocking/private-browsing/PrivateWindowsCloser.ts` |
 | Endereço comparado só no navegador | `src/blocking/keywords/SearchNavigationGuard.ts`; o envio se resume a regras e estado (`src/device/DeviceStatusReporter.ts`) |
-| Exclusão na extensão | `src/popup/components/account/DeleteAccountButton.tsx` |
+| Exclusão na extensão | `src/popup/components/account/DeleteAccountSection.tsx` |
 
 | Loja | Categoria | Outros campos |
 | --- | --- | --- |

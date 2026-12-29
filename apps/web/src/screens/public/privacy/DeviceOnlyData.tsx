@@ -10,9 +10,13 @@ export function DeviceOnlyData() {
       </ul>
       <p>
         No Android, o Block Apps usa o serviço de acessibilidade para saber qual app está aberto e, nos
-        navegadores, ler a barra de endereço e identificar abas anônimas. A extensão confere os endereços
-        que você abre. Nos dois casos, a comparação com as suas regras é feita no próprio aparelho, e o que
-        foi lido não é guardado nem enviado.
+        navegadores, ler a barra de endereço e identificar abas anônimas. Com o bloqueio de abas anônimas
+        ligado, o app também lê, nos navegadores, o texto e a descrição do item em que você toca, só para
+        reconhecer o comando de abrir uma dessas abas.
+      </p>
+      <p>
+        A extensão confere os endereços que você abre. No app e na extensão, a comparação é feita no próprio
+        aparelho, e o que foi lido não é guardado nem enviado.
       </p>
     </>
   )

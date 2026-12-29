@@ -1,41 +1,33 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { useFormSubmission } from '../../hooks/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
+import { AuthForm } from './AuthForm'
+import { CodeField } from './fields/CodeField'
 
 type Props = {
   readonly onCompleted: () => void
+  readonly onCancel: () => void
 }
 
-export function TotpForm({ onCompleted }: Props) {
+export function TotpForm({ onCompleted, onCancel }: Props) {
   const { authenticator } = useServices()
   const [totpCode, setTotpCode] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setError(null)
-      await authenticator.respondToMfaCode?.(totpCode.trim())
-      onCompleted()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Código inválido')
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission('Código inválido.', async () => {
+    await authenticator.respondToMfaCode?.(totpCode.trim())
+    onCompleted()
+  })
 
   return (
-    <form className="stack" onSubmit={handleSubmit}>
-      <h2>Autenticação em duas etapas</h2>
-      <p>Digite o código gerado no seu aplicativo autenticador.</p>
-      <input
-        type="text"
-        placeholder="Código de 6 dígitos"
-        value={totpCode}
-        required
-        maxLength={6}
-        onChange={(e) => setTotpCode(e.target.value)}
-      />
-      {error && <p className="error">{error}</p>}
-      <button type="submit">Confirmar código</button>
-    </form>
+    <AuthForm
+      title="Confirme que é você"
+      explanation="Digite o código que aparece no seu app autenticador."
+      submitLabel="Confirmar código"
+      submitting={submitting}
+      error={error}
+      onSubmit={submitForm}
+      onCancel={onCancel}
+    >
+      <CodeField label="Código de 6 dígitos" code={totpCode} onCodeChange={setTotpCode} />
+    </AuthForm>
   )
 }

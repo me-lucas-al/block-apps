@@ -1,3 +1,4 @@
+import { AuthCard } from '../components/layout/AuthCard'
 import { useSignOut } from '../hooks/useSignOut'
 
 type ForbiddenScreenProps = {
@@ -8,15 +9,12 @@ export function ForbiddenScreen({ email }: ForbiddenScreenProps) {
   const signOut = useSignOut()
 
   return (
-    <main className="center">
-      <div className="card stack">
-        <h1>Acesso restrito</h1>
-        <p>
-          A conta <strong>{email}</strong> não é de administrador. Use o aplicativo ou a extensão
-          do Block Apps para gerenciar seus bloqueios.
-        </p>
-        <button type="button" onClick={() => void signOut()}>Sair</button>
-      </div>
-    </main>
+    <AuthCard title="Acesso restrito">
+      <p>
+        A conta <strong>{email}</strong> não é de administrador. Use o aplicativo ou a extensão
+        do Block Apps para gerenciar seus bloqueios.
+      </p>
+      <button type="button" className="button" onClick={() => void signOut()}>Sair</button>
+    </AuthCard>
   )
 }

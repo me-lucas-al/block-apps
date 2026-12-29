@@ -1,4 +1,5 @@
 import { isBlockedNow, type BlockRule, type DayOfWeek } from '@block-apps/core'
+import { DAYS_FROM_MONDAY } from './daysFromMonday'
 
 export type DaySchedule = {
   readonly day: DayOfWeek
@@ -6,15 +7,6 @@ export type DaySchedule = {
   readonly blockedHours: readonly boolean[]
 }
 
-const DAYS_FROM_MONDAY: ReadonlyArray<readonly [DayOfWeek, string]> = [
-  [1, 'seg'],
-  [2, 'ter'],
-  [3, 'qua'],
-  [4, 'qui'],
-  [5, 'sex'],
-  [6, 'sáb'],
-  [0, 'dom'],
-]
 const HOURS_OF_DAY = Array.from({ length: 24 }, (_, hour) => hour)
 
 function buildMomentInWeek(day: DayOfWeek, hour: number): Date {
@@ -23,7 +15,7 @@ function buildMomentInWeek(day: DayOfWeek, hour: number): Date {
 }
 
 export function buildWeekSchedule(rule: BlockRule): readonly DaySchedule[] {
-  return DAYS_FROM_MONDAY.map(([day, label]) => ({
+  return DAYS_FROM_MONDAY.map(({ day, label }) => ({
     day,
     label,
     blockedHours: HOURS_OF_DAY.map((hour) => isBlockedNow(rule, buildMomentInWeek(day, hour))),

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LoadingScreen } from './components/feedback/LoadingScreen'
 import { AppShell, type Page } from './components/layout/AppShell'
 import { useMyProfile } from './hooks/useMyProfile'
 import { useSessionEmail } from './hooks/useSessionEmail'
@@ -14,9 +15,11 @@ function SignedInArea({ email }: { email: string }) {
   const { profile, loading, error, mfaRequired, reloadMyProfile } = useMyProfile(email)
   const [page, setPage] = useState<Page>('users')
 
-  if (loading) return <p className="hint center">Carregando…</p>
+  if (loading) return <LoadingScreen />
   if (mfaRequired) return <TotpEnrollmentScreen email={email} onEnrolled={reloadMyProfile} />
-  if (error || !profile) return <ProfileErrorScreen message={error ?? 'Perfil não encontrado.'} />
+  if (error || !profile) {
+    return <ProfileErrorScreen message={error ?? 'Perfil não encontrado.'} onRetry={reloadMyProfile} />
+  }
   if (profile.mustChangePassword) return <PasswordChangeScreen onPasswordChanged={reloadMyProfile} />
   if (profile.role !== 'admin') return <ForbiddenScreen email={profile.email} />
 
@@ -34,7 +37,7 @@ function SignedInArea({ email }: { email: string }) {
 export function App() {
   const { email, loading } = useSessionEmail()
 
-  if (loading) return <p className="hint center">Carregando…</p>
+  if (loading) return <LoadingScreen />
   if (!email) return <LoginScreen />
   return <SignedInArea email={email} />
 }

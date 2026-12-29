@@ -203,6 +203,7 @@ Carregue `apps/extension/dist-firefox/manifest.json` em `about:debugging#/runtim
 - [Guia de Desenvolvimento Local](docs/LOCAL.md)
 - [iOS (Screen Time API)](docs/IOS.md)
 - [Pedido do entitlement Family Controls](docs/IOS_ENTITLEMENT_REQUEST.md)
+- [Design: identidade, tokens e componentes](docs/DESIGN.md)
 - [Convenções de Código](docs/CONVENTIONS.md)
 - [Roadmap do Projeto](docs/ROADMAP.md)
 

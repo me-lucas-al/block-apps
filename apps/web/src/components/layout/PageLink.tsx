@@ -5,10 +5,11 @@ import { navigateTo } from '../../routing/navigation'
 type PageLinkProps = {
   readonly path: string
   readonly className?: string
+  readonly currentPage?: boolean
   readonly children: ReactNode
 }
 
-export function PageLink({ path, className, children }: PageLinkProps) {
+export function PageLink({ path, className, currentPage = false, children }: PageLinkProps) {
   const openPageWithoutReload = (event: MouseEvent) => {
     if (!isPlainLeftClick(event)) return
     event.preventDefault()
@@ -16,7 +17,12 @@ export function PageLink({ path, className, children }: PageLinkProps) {
   }
 
   return (
-    <a href={path} className={className} onClick={openPageWithoutReload}>
+    <a
+      href={path}
+      className={className}
+      aria-current={currentPage ? 'page' : undefined}
+      onClick={openPageWithoutReload}
+    >
       {children}
     </a>
   )

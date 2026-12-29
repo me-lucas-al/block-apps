@@ -1,34 +1,37 @@
-import { DeleteAccountButton } from './components/account/DeleteAccountButton'
 import { LoginForm } from './components/auth/LoginForm'
+import { AccountMenu } from './components/layout/AccountMenu'
+import { BrandName } from './components/layout/BrandName'
 import { RulesPanel } from './components/rules/list/RulesPanel'
 import { HostAccessWarning } from './components/status/HostAccessWarning'
 import { IncognitoWarning } from './components/status/IncognitoWarning'
 import { useRefreshRulesWhenSignedIn } from './hooks/useRefreshRulesWhenSignedIn'
 import { useSessionEmail } from './hooks/useSessionEmail'
 import { useSessionSync } from './hooks/useSessionSync'
-import { useSignOut } from './hooks/useSignOut'
 
 export function App() {
-  const signOut = useSignOut()
   useSessionSync()
   const { email, loading } = useSessionEmail()
   useRefreshRulesWhenSignedIn(email)
 
-  if (loading) return <p className="hint">Carregando…</p>
-  if (!email) return <LoginForm />
+  if (loading) return <p className="popup muted" role="status">Carregando…</p>
+  if (!email) {
+    return (
+      <main className="popup">
+        <BrandName />
+        <LoginForm />
+      </main>
+    )
+  }
 
   return (
-    <main className="stack">
-      <header className="row between">
-        <span className="hint">{email}</span>
-        <button type="button" className="secondary" onClick={() => void signOut()}>
-          Sair
-        </button>
+    <main className="popup">
+      <header className="popup__header">
+        <BrandName />
+        <AccountMenu email={email} />
       </header>
       <HostAccessWarning />
       <IncognitoWarning />
       <RulesPanel />
-      <DeleteAccountButton />
     </main>
   )
 }

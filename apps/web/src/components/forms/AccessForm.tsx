@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react'
+import { FormErrorMessage } from './FormErrorMessage'
 import { FormHeading } from './FormHeading'
 
 type AccessFormProps = {
@@ -18,9 +19,7 @@ export function AccessForm(props: AccessFormProps) {
       <FormHeading title={props.title} />
       {props.introduction && <p>{props.introduction}</p>}
       {props.children}
-      <div role="alert">
-        {props.errorMessage && <p className="form-error">{props.errorMessage}</p>}
-      </div>
+      <FormErrorMessage errorMessage={props.errorMessage} />
       <button type="submit" className="button" aria-disabled={props.submitting}>
         {props.submitLabel}
       </button>

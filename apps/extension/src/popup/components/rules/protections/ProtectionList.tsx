@@ -11,7 +11,7 @@ import { ProtectionItem } from './ProtectionItem'
 type ProtectionListProps = {
   rules: readonly BlockRule[]
   pendingChanges: readonly PendingRuleChange[]
-  onCreate: (rule: NewBlockRule) => Promise<void>
+  onCreate: (rule: NewBlockRule) => Promise<boolean>
   onRemove: (ruleId: string) => void
   onCancel: (changeId: string) => void
 }
@@ -20,7 +20,7 @@ export function ProtectionList(props: ProtectionListProps) {
   const { rules, pendingChanges, onCreate, onRemove, onCancel } = props
 
   return (
-    <ul className="rules">
+    <ul className="rule-list">
       {BROWSER_PROTECTION_TARGETS.map((target) => (
         <ProtectionItem
           key={target}

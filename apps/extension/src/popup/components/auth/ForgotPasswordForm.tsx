@@ -1,6 +1,10 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { useFormSubmission } from '../../hooks/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
+import { TextField } from '../layout/TextField'
+import { AuthForm } from './AuthForm'
+import { ResetPasswordForm } from './ResetPasswordForm'
 
 type Props = {
   readonly initialEmail: string
@@ -11,57 +15,27 @@ type Props = {
 export function ForgotPasswordForm({ initialEmail, onCancel, onCompleted }: Props) {
   const { authenticator } = useServices()
   const [email, setEmail] = useState(initialEmail)
-  const [code, setCode] = useState('')
-  const [newPassword, setNewPassword] = useState('')
   const [codeSent, setCodeSent] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const handleRequestCode = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setError(null)
-      await authenticator.requestPasswordReset?.(email.trim())
-      setCodeSent(true)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Falha ao solicitar código')
-    }
-  }
-
-  const handleConfirmReset = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setError(null)
-      await authenticator.confirmPasswordReset?.(email.trim(), code.trim(), newPassword)
-      onCompleted()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Falha ao redefinir senha')
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission('Falha ao solicitar código.', async () => {
+    await authenticator.requestPasswordReset?.(email.trim())
+    setCodeSent(true)
+  }, describePasswordResetFailure)
 
   if (codeSent) {
-    return (
-      <form className="stack" onSubmit={handleConfirmReset}>
-        <h2>Redefinir senha</h2>
-        <input type="text" placeholder="Código recebido" value={code} required onChange={(e) => setCode(e.target.value)} />
-        <input type="password" placeholder="Nova senha" value={newPassword} required minLength={8} onChange={(e) => setNewPassword(e.target.value)} />
-        {error && <p className="error">{error}</p>}
-        <div className="row">
-          <button type="submit">Salvar senha</button>
-          <button type="button" className="secondary" onClick={onCancel}>Voltar</button>
-        </div>
-      </form>
-    )
+    return <ResetPasswordForm email={email.trim()} onCancel={onCancel} onCompleted={onCompleted} />
   }
 
   return (
-    <form className="stack" onSubmit={handleRequestCode}>
-      <h2>Esqueci a senha</h2>
-      <input type="email" placeholder="E-mail" value={email} required onChange={(e) => setEmail(e.target.value)} />
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        <button type="submit">Enviar código</button>
-        <button type="button" className="secondary" onClick={onCancel}>Voltar</button>
-      </div>
-    </form>
+    <AuthForm
+      title="Recuperar senha"
+      explanation="Enviaremos um código para o seu e-mail."
+      submitLabel="Enviar código"
+      submitting={submitting}
+      error={error}
+      onSubmit={submitForm}
+      onCancel={onCancel}
+    >
+      <TextField label="E-mail" type="email" autoComplete="username" required value={email} onTextChange={setEmail} />
+    </AuthForm>
   )
 }

@@ -16,6 +16,7 @@ describe('PublicPage', () => {
     ['privacy', 'Política de privacidade'],
     ['terms', 'Termos de uso'],
     ['accountDeletion', 'Como excluir a conta'],
+    ['accountDeleted', 'Conta excluída'],
     ['notFound', 'Página não encontrada'],
   ] as const)('shows %s without any configuration', (routeName, expectedText) => {
     const markup = renderPublicPage(routeName)
@@ -37,7 +38,18 @@ describe('PublicPage', () => {
     expect(renderPublicPage(routeName, publicLinks)).toContain('mailto:suporte@example.com')
   })
 
-  it.each(['privacy', 'terms'] as const)('dates the document %s', (routeName) => {
-    expect(renderPublicPage(routeName)).toContain('dateTime="2026-12-28"')
+  it.each([
+    ['privacy', '2026-12-29'],
+    ['terms', '2026-12-28'],
+  ] as const)('dates the document %s', (routeName, effectiveDate) => {
+    expect(renderPublicPage(routeName)).toContain(`dateTime="${effectiveDate}"`)
+  })
+
+  it('leads to the deletion in the account settings', () => {
+    expect(renderPublicPage('accountDeletion')).toContain('href="/conta/configuracoes"')
+  })
+
+  it('discloses the reading of the touched element in browsers', () => {
+    expect(renderPublicPage('privacy')).toContain('item em que você toca')
   })
 })

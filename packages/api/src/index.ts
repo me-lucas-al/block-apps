@@ -20,7 +20,10 @@ export {
   ACCOUNT_DELETION_CONFIRMATION,
   describeAccountDeletionFailure,
 } from './account/accountDeletionTexts'
+export { isGoogleOnlyIdToken } from './auth/session/isGoogleOnlyIdToken'
 export { buildTotpUri } from './auth/buildTotpUri'
+export { describePasswordResetFailure } from './auth/failures/describePasswordResetFailure'
+export { describeAuthenticationFailure } from './auth/failures/describeAuthenticationFailure'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'
 export {
   describeNextLoginStep,
@@ -44,7 +47,7 @@ export type { PkceCrypto } from './auth/pkce/PkceCrypto'
 export { WebPkceCrypto } from './auth/pkce/WebPkceCrypto'
 export { requireConfigValue } from './config/requireConfigValue'
 export { ApiError } from './http/client/ApiError'
-export { describeApiFailure } from './http/describeApiFailure'
+export { describeApiFailure, SERVER_FAILURE_MESSAGE } from './http/describeApiFailure'
 export { HttpApiClient, type HttpApiConfig } from './http/client/HttpApiClient'
 export type { ServerClock } from './http/client/ServerClockRecorder'
 export type {
@@ -56,6 +59,8 @@ export type {
   DevicePlatform,
   DeviceRepository,
   DeviceStatus,
+  ReportedDevice,
+  ReportedDeviceReader,
 } from './repositories/contracts/DeviceRepository'
 export type { PendingRuleChangeRepository } from './repositories/contracts/PendingRuleChangeRepository'
 export type { AccountGateway } from './repositories/contracts/AccountGateway'

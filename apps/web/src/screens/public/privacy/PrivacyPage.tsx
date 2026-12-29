@@ -5,13 +5,15 @@ import { DataRetention } from './DataRetention'
 import { DataSharing } from './DataSharing'
 import { DeviceOnlyData } from './DeviceOnlyData'
 
+const EFFECTIVE_DATE = { iso: '2026-12-29', text: '29 de dezembro de 2026' }
+
 type PrivacyPageProps = {
   readonly supportEmail: string | null
 }
 
 export function PrivacyPage({ supportEmail }: PrivacyPageProps) {
   return (
-    <LegalDocument title="Política de privacidade">
+    <LegalDocument title="Política de privacidade" effectiveDate={EFFECTIVE_DATE}>
       <p>
         Esta política vale para o app Android, a extensão de navegador e este site. O Block Apps guarda o
         necessário para levar suas regras a todos os seus aparelhos. Não vende dados, não mostra anúncios e
@@ -24,7 +26,7 @@ export function PrivacyPage({ supportEmail }: PrivacyPageProps) {
       <h2>Seus direitos</h2>
       <p>
         A Lei Geral de Proteção de Dados (LGPD) garante, entre outros direitos, acesso, correção e exclusão
-        dos seus dados. A exclusão da conta está no app e na extensão, sem precisar de pedido.
+        dos seus dados. A exclusão da conta está no app, na extensão e neste site, sem precisar de pedido.
       </p>
       <SupportContact supportEmail={supportEmail} purpose="Para os outros pedidos e dúvidas de privacidade" />
       <h2>Mudanças nesta política</h2>

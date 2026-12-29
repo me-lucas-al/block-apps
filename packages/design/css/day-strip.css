@@ -1,0 +1,9 @@
+.day-strip {
+  display: block;
+  width: 100%;
+  height: 0.625rem;
+  border-radius: var(--radius-pill);
+}
+
+.day-strip__shut { fill: var(--color-blocked); }
+.day-strip__open { fill: var(--color-opening); }

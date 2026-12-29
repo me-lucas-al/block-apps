@@ -10,7 +10,8 @@ O repositório é público: use `<dominio>` aqui, e nunca coloque domínio real,
 | --- | --- |
 | Backend, site, hospedagem e fluxo de publicação | Código pronto na `main` |
 | Visual novo do painel e da extensão ([#126](https://github.com/me-lucas-al/block-apps/pull/126)) e ícones ([#127](https://github.com/me-lucas-al/block-apps/pull/127)) | Na `main` |
-| Visual novo no site e no app Android | Falta fazer |
+| Visual novo no site | Pronto |
+| Visual novo no app Android | Falta fazer |
 | Produção na AWS | Nada foi aplicado ainda |
 | Lojas | Textos prontos em [STORES.md](STORES.md); faltam contas, imagens e testes |
 
@@ -59,10 +60,10 @@ Depois, com o plano revisado e aprovado pelo dono antes de cada `apply`:
 ## 4. Código
 
 - [x] Fazer o merge das PRs #126 e #127.
-- [ ] Aplicar o visual novo em `apps/web`.
+- [x] Aplicar o visual novo em `apps/web`.
 - [ ] Aplicar o visual novo em `apps/mobile`, com tema escuro, botões maiores, campos com rótulo e a exclusão de conta fora do topo da tela.
 - [x] **Painel:** a tela de cadastro da verificação em duas etapas abre quando a API a exige. Falta conferir com o login real.
-- [ ] Atualizar as instruções de `/excluir-conta` no site, porque o visual novo da extensão muda o lugar do botão.
+- [x] Atualizar as instruções de `/excluir-conta` no site. O passo do Android já descreve o menu "Conta" do visual novo do app: publique os dois juntos.
 - [ ] Modo Instagram: fica para uma atualização depois do lançamento.
 
 ## 5. Testes reais

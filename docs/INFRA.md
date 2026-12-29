@@ -10,7 +10,10 @@ infra/
   modules/lambda_function uma função Lambda com a própria role, logs e tracing
   modules/api             Lambdas (api, admin, account, dns, scheduler), API Gateway HTTP, alarmes e scheduler
   modules/admin_site      hospedagem do painel administrativo (S3 privado + CloudFront com OAC e CSP)
-  environments/dev        junta os módulos (produção terá o seu próprio diretório)
+  modules/certificate     certificado ACM validado por DNS na Cloudflare
+  modules/email           domínio remetente no SES, com DKIM, SPF e DMARC na Cloudflare
+  environments/dev        ambiente de desenvolvimento
+  environments/production ambiente de produção, com domínio próprio e estado separado
 ```
 
 ## Pré-requisitos
@@ -56,6 +59,35 @@ No CI (`terraform` em `.github/workflows/ci.yml`), também rodam `tflint --recur
 3. O primeiro administrador recebe por **e-mail** o convite do Cognito, com a senha temporária (válida por 3 dias, troca obrigatória no primeiro acesso). Nenhuma senha passa pelo estado do Terraform nem pelo terminal.
 
 `backend.hcl`, `terraform.tfvars`, planos e estado **não** vão para o git (estão no `.gitignore`).
+
+## Ambiente de produção
+
+Fica na mesma conta AWS do `dev`, com estado (`block-apps/production/terraform.tfstate`) e nomes de recursos separados. A proteção contra exclusão está sempre ligada. Endereços, a partir de `root_domain`:
+
+| Uso | Endereço |
+| --- | --- |
+| Site (ainda não publicado) e remetente de e-mail | `blockapps.<dominio>` |
+| Painel | `admin.blockapps.<dominio>` |
+| API | `api.blockapps.<dominio>` |
+
+O repositório é público: o domínio, a zona e os e-mails ficam só em `terraform.tfvars` ou em variáveis `TF_VAR_*`.
+
+1. Na Cloudflare, crie um token de API com a permissão **Zone > DNS > Edit** restrita à zona do domínio e coloque-o na sessão: `$env:CLOUDFLARE_API_TOKEN = '...'`.
+2. Prepare e aplique:
+
+   ```powershell
+   pnpm --filter @block-apps/backend package
+   cd infra/environments/production
+   Copy-Item backend.hcl.example backend.hcl             # mesmo bucket do dev
+   Copy-Item terraform.tfvars.example terraform.tfvars   # domínio, zona e e-mails
+   terraform init -backend-config=backend.hcl
+   terraform plan -out plan.tfplan
+   terraform apply plan.tfplan
+   ```
+
+3. Peça a saída do sandbox do SES em `sa-east-1`, a única região que o Cognito de São Paulo usa ([regras da AWS](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-email.html)). Só depois da aprovação ligue `send_email_with_ses = true`. Até lá o Cognito usa o remetente padrão, com cerca de 50 e-mails por dia.
+
+Os registros da Cloudflare ficam sem proxy (`proxied = false`): o certificado é da AWS, e o proxy quebraria a validação e o TLS da API.
 
 ## Depois do primeiro acesso do administrador
 

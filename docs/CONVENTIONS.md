@@ -57,7 +57,7 @@ O texto acima descreve a regra. O repositório ainda foge dela nestes pontos, re
 - **Pastas com mais de 8 arquivos**, no momento desta escrita: `packages/api/src/auth/cognito`, `packages/backend/src/composition`, `packages/backend/src/storage/cognito`, `packages/backend/src/local`, `apps/mobile/src/rules`, `apps/admin/src/screens`, `apps/mobile` (raiz, quase só configuração), `infra/modules/api`, `infra/modules/auth` e `infra/environments/dev`. Nas pastas de testes: `packages/backend/tests/{helpers,helpers/dns,api,storage}` e `packages/api/tests/auth`. Para conferir: `git ls-files | sed -E 's#/[^/]+$##' | sort | uniq -c | sort -rn | head`.
 - **Arquivo acima de 100 linhas:** `infra/modules/api/variables.tf`. Também passam de 100 linhas os testes `searchApps.test.ts` (core), `CognitoSessionManager.test.ts` (api) e `rules.test.ts` (backend).
 - **Comentários:** `apps/mobile/index.ts` mantém os comentários do modelo do Expo.
-- **`infra/environments/dev`** só tem o ambiente `dev`; produção é aplicada pelo `release.yml` no ambiente `production` do GitHub, com o mesmo diretório.
+- **`release.yml`** ainda aplica `infra/environments/dev`; falta apontá-lo para `infra/environments/production`.
 
 ## Extensão: um código, dois navegadores
 

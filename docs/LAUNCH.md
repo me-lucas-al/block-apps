@@ -54,12 +54,12 @@ Apple Developer só é necessária quando o iPhone entrar no plano (ver [IOS.md]
 
 ## 2. AWS, GitHub e domínio
 
-- [ ] Criar `infra/environments/production` com estado próprio e `protect_from_deletion = true`.
+- [ ] Criar `infra/environments/production` com estado próprio e proteção contra exclusão. (Código pronto; falta aplicar.)
 - [ ] Criar por Terraform o provedor OIDC e a role do GitHub Actions, restrita a este repositório.
 - [ ] Apontar o `release.yml` para `production`; hoje ele aplica em `infra/environments/dev`.
 - [ ] Passar as variáveis do SES no `release.yml`.
-- [ ] Verificar `<dominio>` no SES e pedir a saída do sandbox, para enviar a qualquer endereço.
-- [ ] Criar certificados ACM e registros DNS. Certificado de CloudFront fica em `us-east-1`.
+- [ ] Verificar `blockapps.<dominio>` no SES (código pronto; falta aplicar) e pedir a saída do sandbox, para enviar a qualquer endereço.
+- [ ] Criar certificados ACM e registros DNS (código pronto; falta aplicar). Certificado de CloudFront fica em `us-east-1`.
 - [ ] Criar o environment `production` no GitHub com revisor obrigatório e só a branch `main`.
 - [ ] Cadastrar variáveis e secrets listados em [INFRA.md](INFRA.md).
 - [ ] Ligar o alerta de orçamento (`budget_limit_usd`).

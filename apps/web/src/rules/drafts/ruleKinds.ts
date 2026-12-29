@@ -18,7 +18,7 @@ export const RULE_KIND_TEXTS: Readonly<Record<RuleKind, RuleKindText>> = {
     appliesTo: 'Vale no navegador do computador, com a extensão.',
   },
   keyword: {
-    label: 'Palavra de busca',
+    label: 'Palavra',
     groupTitle: 'Palavras de busca',
     appliesTo: 'Vale na extensão e, no Android, no Chrome e no Samsung Internet.',
   },

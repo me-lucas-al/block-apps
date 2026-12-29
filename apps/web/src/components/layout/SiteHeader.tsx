@@ -1,4 +1,5 @@
 import { PATHS } from '../../routing/routes'
+import { BrandLink } from './BrandLink'
 import { PageLink } from './PageLink'
 
 type SiteHeaderProps = {
@@ -8,17 +9,16 @@ type SiteHeaderProps = {
 export function SiteHeader({ showSignIn }: SiteHeaderProps) {
   return (
     <header className="site-header">
-      <PageLink path={PATHS.home} className="brand">
-        <span className="brand-mark" aria-hidden="true" />
-        Block Apps
-      </PageLink>
-      {showSignIn && (
-        <nav aria-label="Conta">
-          <PageLink path={PATHS.signIn} className="nav-link">
-            Entrar
-          </PageLink>
-        </nav>
-      )}
+      <div className="site-header__content">
+        <BrandLink />
+        {showSignIn && (
+          <nav aria-label="Conta">
+            <PageLink path={PATHS.signIn} className="button button--quiet">
+              Entrar
+            </PageLink>
+          </nav>
+        )}
+      </div>
     </header>
   )
 }

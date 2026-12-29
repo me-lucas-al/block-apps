@@ -8,9 +8,9 @@ type DeviceLastSeenProps = {
 export function DeviceLastSeen({ lastSeen, now }: DeviceLastSeenProps) {
   const description = describeLastSeen(lastSeen, now)
 
-  if (!description) return <p className="account-note">Último acesso não informado</p>
+  if (!description) return <p className="muted">Último acesso não informado</p>
   return (
-    <p className="account-note">
+    <p className="muted">
       Último acesso {description.relative} (<time dateTime={lastSeen}>{description.absolute}</time>)
     </p>
   )

@@ -1,8 +1,9 @@
 import { useRef } from 'react'
+import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
+import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { useReportedDevices } from '../../../hooks/session/useReportedDevices'
 import { summarizeDevices } from '../../../devices/summarizeDevices'
 import { DeviceList } from './DeviceList'
-import { DeviceListFailure } from './DeviceListFailure'
 import { NoDevicesNotice } from './NoDevicesNotice'
 
 type DevicesScreenProps = {
@@ -13,28 +14,27 @@ export function DevicesScreen({ onSessionLost }: DevicesScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const { deviceList, reloadDevices } = useReportedDevices(onSessionLost)
 
-  const reloadDevicesKeepingFocus = () => {
+  const reloadDevicesKeepingFocus = async () => {
     headingRef.current?.focus()
-    void reloadDevices()
+    await reloadDevices()
   }
 
   return (
-    <section className="account-page">
-      <h1 ref={headingRef} tabIndex={-1}>
-        Aparelhos
-      </h1>
-      <div role="status">
-        {deviceList.status === 'loading' && <p>Carregando aparelhos…</p>}
-        {deviceList.status === 'loaded' && <p>{summarizeDevices(deviceList.devices)}</p>}
-      </div>
-      <div role="alert">
+    <section className="stack">
+      <header className="page-heading">
+        <h1 ref={headingRef} tabIndex={-1}>
+          Aparelhos
+        </h1>
+        <p role="status" className="muted">
+          {deviceList.status === 'loaded' && summarizeDevices(deviceList.devices)}
+        </p>
+      </header>
+      <div role="alert" className="live-region">
         {deviceList.status === 'failed' && (
-          <DeviceListFailure
-            failureMessage={deviceList.failureMessage}
-            onRetry={reloadDevicesKeepingFocus}
-          />
+          <LoadFailure failureMessage={deviceList.failureMessage} onRetry={reloadDevicesKeepingFocus} />
         )}
       </div>
+      {deviceList.status === 'loading' && <ListSkeleton loadingText="Carregando aparelhos…" />}
       {deviceList.status === 'loaded' && deviceList.devices.length === 0 && <NoDevicesNotice />}
       {deviceList.status === 'loaded' && deviceList.devices.length > 0 && (
         <DeviceList devices={deviceList.devices} />

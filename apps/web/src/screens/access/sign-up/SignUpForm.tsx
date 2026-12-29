@@ -1,6 +1,6 @@
 import { AccessForm } from '../../../components/forms/AccessForm'
-import { NewPasswordField } from '../../../components/forms/NewPasswordField'
-import { TextField } from '../../../components/forms/TextField'
+import { NewPasswordField } from '../../../components/forms/fields/NewPasswordField'
+import { TextField } from '../../../components/forms/fields/TextField'
 import { PageLink } from '../../../components/layout/PageLink'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
@@ -21,11 +21,12 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
   const { submitting, errorMessage, submitWith } = useFormSubmission(describeSignUpFailure)
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Criar conta"
         introduction="A mesma conta vale no app Android, na extensão e aqui."
         submitLabel="Criar conta"
+        submittingLabel="Criando conta…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(onSignUp)}
@@ -43,14 +44,16 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
           password={credentials.password}
           onPasswordChange={credentials.setPassword}
         />
-        <p className="field-hint">
+        <p className="field__hint">
           Ao criar a conta, você aceita os <PageLink path={PATHS.terms}>termos de uso</PageLink> e a{' '}
           <PageLink path={PATHS.privacy}>política de privacidade</PageLink>.
         </p>
       </AccessForm>
       <GoogleSignInButton />
-      <div className="access-links">
-        <PageLink path={PATHS.signIn}>Já tenho conta</PageLink>
+      <div className="access__links row">
+        <PageLink path={PATHS.signIn} className="button button--text">
+          Já tenho conta
+        </PageLink>
       </div>
     </div>
   )

@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react'
 
 type FormHeadingProps = {
   readonly title: string
-  readonly headingTag?: 'h1' | 'h3'
 }
 
-export function FormHeading({ title, headingTag: HeadingTag = 'h1' }: FormHeadingProps) {
+export function FormHeading({ title }: FormHeadingProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   useEffect(() => {
@@ -13,8 +12,8 @@ export function FormHeading({ title, headingTag: HeadingTag = 'h1' }: FormHeadin
   }, [])
 
   return (
-    <HeadingTag ref={headingRef} tabIndex={-1}>
+    <h1 ref={headingRef} tabIndex={-1}>
       {title}
-    </HeadingTag>
+    </h1>
   )
 }

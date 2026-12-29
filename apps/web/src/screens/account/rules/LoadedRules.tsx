@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NewRuleForm } from '../../../components/rules/form/NewRuleForm'
+import { NewRuleDialog } from '../../../components/rules/form/NewRuleDialog'
 import { RuleList } from '../../../components/rules/list/RuleList'
 import { ProtectionSection } from '../../../components/rules/protections/ProtectionSection'
 import { useOutdatedRulesReload } from '../../../hooks/rules/useOutdatedRulesReload'
@@ -26,24 +26,23 @@ export function LoadedRules({ overview, reloadRules, changeRulesThenReload }: Lo
   useOutdatedRulesReload(overview.pendingChanges, lastTick, reloadRules)
   useLostFocusRecovery(ruleChanges.notice, newRuleButtonRef)
 
-  const openNewRuleForm = () => {
+  const openNewRuleDialog = () => {
     ruleChanges.dismissNotice()
     setCreatingRule(true)
   }
 
   return (
     <>
-      {creatingRule ? (
-        <NewRuleForm onCreateRule={ruleChanges.createRule} onClose={() => setCreatingRule(false)} />
-      ) : (
-        <button
-          ref={newRuleButtonRef}
-          type="button"
-          className="button new-rule-button"
-          onClick={openNewRuleForm}
-        >
-          Nova regra
-        </button>
+      <button
+        ref={newRuleButtonRef}
+        type="button"
+        className="button rules-screen__new-rule"
+        onClick={openNewRuleDialog}
+      >
+        Nova regra
+      </button>
+      {creatingRule && (
+        <NewRuleDialog onCreateRule={ruleChanges.createRule} onClose={() => setCreatingRule(false)} />
       )}
       <RuleList overview={overview} now={now} ruleChanges={ruleChanges} />
       <ProtectionSection overview={overview} now={now} ruleChanges={ruleChanges} />

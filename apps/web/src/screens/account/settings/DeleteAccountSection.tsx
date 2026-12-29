@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { DeletedDataSummary } from '../../../components/account/DeletedDataSummary'
-import { ConfirmAccountDeletionForm } from './ConfirmAccountDeletionForm'
-
-type DeletionStep = 'explaining' | 'confirming' | 'cancelled'
+import { useFocusReturn } from '../../../hooks/interaction/useFocusReturn'
+import { DeleteAccountDialog } from './DeleteAccountDialog'
 
 type DeleteAccountSectionProps = {
   readonly email: string
@@ -10,27 +9,29 @@ type DeleteAccountSectionProps = {
 }
 
 export function DeleteAccountSection({ email, onSessionLost }: DeleteAccountSectionProps) {
-  const [step, setStep] = useState<DeletionStep>('explaining')
+  const [confirming, setConfirming] = useState(false)
+  const deleteButtonRef = useFocusReturn<HTMLButtonElement>(confirming)
 
   return (
-    <section className="account-block account-deletion">
+    <section className="card stack">
       <h2>Excluir conta</h2>
-      <DeletedDataSummary headingTag="h3" />
-      {step === 'confirming' ? (
-        <ConfirmAccountDeletionForm
+      <div className="prose">
+        <DeletedDataSummary headingTag="h3" />
+      </div>
+      <button
+        ref={deleteButtonRef}
+        type="button"
+        className="button button--danger-text account-deletion__button"
+        onClick={() => setConfirming(true)}
+      >
+        Excluir conta
+      </button>
+      {confirming && (
+        <DeleteAccountDialog
           email={email}
           onSessionLost={onSessionLost}
-          onCancel={() => setStep('cancelled')}
+          onDismiss={() => setConfirming(false)}
         />
-      ) : (
-        <button
-          type="button"
-          className="button button-danger-quiet"
-          autoFocus={step === 'cancelled'}
-          onClick={() => setStep('confirming')}
-        >
-          Excluir conta
-        </button>
       )}
     </section>
   )

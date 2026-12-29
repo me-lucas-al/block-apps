@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
-import { TextField } from '../../../components/forms/TextField'
+import { TextField } from '../../../components/forms/fields/TextField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
-import { describePasswordResetFailure } from '../../../login/failures/describePasswordResetFailure'
+import { describeResetFailure } from '../../../login/failures/describeResetFailure'
 import { useServices } from '../../../services/ServicesContext'
 
 type RequestResetCodeFormProps = {
@@ -15,7 +15,7 @@ type RequestResetCodeFormProps = {
 export function RequestResetCodeForm(props: RequestResetCodeFormProps) {
   const { authenticator } = useServices()
   const [email, setEmail] = useState(props.initialEmail)
-  const { submitting, errorMessage, submitWith } = useFormSubmission(describePasswordResetFailure)
+  const { submitting, errorMessage, submitWith } = useFormSubmission(describeResetFailure)
 
   const requestResetCode = async () => {
     await authenticator.requestPasswordReset(email.trim())
@@ -23,11 +23,12 @@ export function RequestResetCodeForm(props: RequestResetCodeFormProps) {
   }
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Recuperar senha"
         introduction="Enviaremos um código para o e-mail da sua conta."
         submitLabel="Enviar código"
+        submittingLabel="Enviando…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(requestResetCode)}

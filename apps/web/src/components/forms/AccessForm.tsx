@@ -1,11 +1,13 @@
 import type { FormEvent, ReactNode } from 'react'
 import { FormErrorMessage } from './FormErrorMessage'
 import { FormHeading } from './FormHeading'
+import { SubmitButton } from './SubmitButton'
 
 type AccessFormProps = {
   readonly title: string
   readonly introduction?: string
   readonly submitLabel: string
+  readonly submittingLabel: string
   readonly submitting: boolean
   readonly errorMessage: string | null
   readonly onSubmit: (event: FormEvent) => void
@@ -15,14 +17,18 @@ type AccessFormProps = {
 
 export function AccessForm(props: AccessFormProps) {
   return (
-    <form className="access-form" onSubmit={props.onSubmit}>
-      <FormHeading title={props.title} />
-      {props.introduction && <p>{props.introduction}</p>}
+    <form className="stack" onSubmit={props.onSubmit}>
+      <header className="stack stack--snug">
+        <FormHeading title={props.title} />
+        {props.introduction && <p className="muted">{props.introduction}</p>}
+      </header>
       {props.children}
       <FormErrorMessage errorMessage={props.errorMessage} />
-      <button type="submit" className="button" aria-disabled={props.submitting}>
-        {props.submitLabel}
-      </button>
+      <SubmitButton
+        label={props.submitLabel}
+        submittingLabel={props.submittingLabel}
+        submitting={props.submitting}
+      />
       {props.secondaryActions}
     </form>
   )

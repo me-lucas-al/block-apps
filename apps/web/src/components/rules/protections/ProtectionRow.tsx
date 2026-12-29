@@ -32,15 +32,14 @@ export function ProtectionRow({ target, protection, now, ruleChanges }: Protecti
     })
 
   return (
-    <li className="rule-row" aria-busy={busy}>
-      <div className="rule-summary">
-        <h3 ref={titleRef} tabIndex={-1}>
-          {title}
-        </h3>
-        <p>
-          <strong>{rule ? 'Ligado.' : 'Desligado.'}</strong> {description}
-        </p>
-        {removal && <p className="pending-request">{describePendingRequest(removal, now)}</p>}
+    <li className="rule" aria-busy={busy}>
+      <h3 ref={titleRef} tabIndex={-1} className="rule__name">
+        {title}{' '}
+        <span className={rule ? 'badge badge--primary' : 'badge'}>{rule ? 'Ligada' : 'Desligada'}</span>
+      </h3>
+      <div className="rule__details">
+        <p className="muted">{description}</p>
+        {removal && <p className="notice notice--warning">{describePendingRequest(removal, now)}</p>}
       </div>
       <ProtectionAction
         title={title}

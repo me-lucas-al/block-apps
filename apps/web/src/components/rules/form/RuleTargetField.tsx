@@ -1,5 +1,5 @@
 import type { RuleKind } from '../../../rules/drafts/ruleKinds'
-import { TextField } from '../../forms/TextField'
+import { TextField } from '../../forms/fields/TextField'
 import { AppTargetField } from './AppTargetField'
 
 type RuleTargetFieldProps = {

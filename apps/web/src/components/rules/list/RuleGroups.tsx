@@ -1,6 +1,7 @@
 import type { PendingRuleChange } from '@block-apps/core'
 import type { RuleChanges } from '../../../hooks/rules/useRuleChanges'
 import type { RuleGroup } from '../../../rules/overview/groupRulesForList'
+import { RuleGroupSection } from './RuleGroupSection'
 import { RuleRow } from './RuleRow'
 import { RuleSummary } from './RuleSummary'
 
@@ -16,28 +17,22 @@ export function RuleGroups({ groups, pendingChanges, now, ruleChanges }: RuleGro
     pendingChanges.find((change) => change.ruleId === ruleId)
 
   return groups.map(({ title, appliesTo, readOnly, rules }) => (
-    <section key={title} className="rule-group">
-      <h2>
-        {title} <span className="rule-count">{rules.length}</span>
-      </h2>
-      <p className="field-hint">{appliesTo}</p>
-      <ul className="rule-list">
-        {rules.map((rule) =>
-          readOnly ? (
-            <li key={rule.id} className="rule-row">
-              <RuleSummary rule={rule} pendingChange={findPendingChange(rule.id)} now={now} />
-            </li>
-          ) : (
-            <RuleRow
-              key={rule.id}
-              rule={rule}
-              pendingChange={findPendingChange(rule.id)}
-              now={now}
-              ruleChanges={ruleChanges}
-            />
-          ),
-        )}
-      </ul>
-    </section>
+    <RuleGroupSection key={title} title={title} ruleCount={rules.length} appliesTo={appliesTo}>
+      {rules.map((rule) =>
+        readOnly ? (
+          <li key={rule.id} className="rule">
+            <RuleSummary rule={rule} pendingChange={findPendingChange(rule.id)} now={now} />
+          </li>
+        ) : (
+          <RuleRow
+            key={rule.id}
+            rule={rule}
+            pendingChange={findPendingChange(rule.id)}
+            now={now}
+            ruleChanges={ruleChanges}
+          />
+        ),
+      )}
+    </RuleGroupSection>
   ))
 }

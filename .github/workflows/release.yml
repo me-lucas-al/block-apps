@@ -108,10 +108,12 @@ jobs:
       TF_VAR_hosted_domain_prefix: ${{ vars.HOSTED_DOMAIN_PREFIX }}
       TF_VAR_google_client_id: ${{ vars.GOOGLE_CLIENT_ID }}
       TF_VAR_google_client_secret: ${{ secrets.GOOGLE_CLIENT_SECRET }}
-      TF_VAR_initial_admin_email: ${{ vars.INITIAL_ADMIN_EMAIL }}
-      TF_VAR_alarm_email: ${{ vars.ALARM_EMAIL }}
-      TF_VAR_dns_host: ${{ vars.DNS_HOST }}
-      TF_VAR_dns_upstream_url: ${{ vars.DNS_UPSTREAM_URL }}
+      TF_VAR_initial_admin_email: ${{ secrets.INITIAL_ADMIN_EMAIL }}
+      TF_VAR_alarm_email: ${{ secrets.ALARM_EMAIL }}
+      TF_VAR_root_domain: ${{ secrets.ROOT_DOMAIN }}
+      TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      TF_VAR_send_email_with_ses: ${{ vars.SEND_EMAIL_WITH_SES || 'false' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       TF_VAR_extension_ids: ${{ vars.EXTENSION_IDS || '[]' }}
       TF_VAR_firefox_redirect_urls: ${{ vars.FIREFOX_REDIRECT_URLS || '[]' }}
     outputs:
@@ -133,20 +135,25 @@ jobs:
           terraform_wrapper: false
       - name: Terraform init
         run: |
-          terraform -chdir=infra/environments/dev init -input=false \
+          terraform -chdir=infra/environments/production init -input=false \
             -backend-config="bucket=${{ secrets.TF_STATE_BUCKET }}" \
             -backend-config="region=sa-east-1" \
-            -backend-config="key=block-apps/dev/terraform.tfstate" \
+            -backend-config="key=block-apps/production/terraform.tfstate" \
             -backend-config="use_lockfile=true"
       - name: Terraform plan
-        run: terraform -chdir=infra/environments/dev plan -input=false -no-color -out=release.tfplan
+        run: terraform -chdir=infra/environments/production plan -input=false -no-color -out=release.tfplan > /dev/null
+      - name: List planned changes without values
+        run: |
+          set -o pipefail
+          terraform -chdir=infra/environments/production show -json release.tfplan |
+            jq -r '.resource_changes[] | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | "\(.change.actions | join("+")) \(.address)"'
       - name: Terraform apply
-        run: terraform -chdir=infra/environments/dev apply -input=false release.tfplan
+        run: terraform -chdir=infra/environments/production apply -input=false -no-color release.tfplan > /dev/null
       - name: Read admin site outputs
         id: read-outputs
         run: |
-          echo "admin_site_bucket_name=$(terraform -chdir=infra/environments/dev output -raw admin_site_bucket_name)" >> "$GITHUB_OUTPUT"
-          echo "admin_site_distribution_id=$(terraform -chdir=infra/environments/dev output -raw admin_site_distribution_id)" >> "$GITHUB_OUTPUT"
+          echo "admin_site_bucket_name=$(terraform -chdir=infra/environments/production output -raw admin_site_bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "admin_site_distribution_id=$(terraform -chdir=infra/environments/production output -raw admin_site_distribution_id)" >> "$GITHUB_OUTPUT"
 
   deploy-admin-site:
     name: Deploy Admin Panel to S3/CloudFront

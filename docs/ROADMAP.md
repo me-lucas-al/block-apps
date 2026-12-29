@@ -8,7 +8,7 @@ Para ver o que está aberto agora, use `gh issue list` e a lista de PRs do repos
 | --- | --- | --- |
 | Regras, horários e palavras proibidas (`core`) | Pronto | Validação de janelas, palavras de busca proibidas, cooldown, decisão de mudança que só aperta o bloqueio (`isTighteningChange`), alvos do iOS |
 | Backend AWS (`backend`) | Pronto | API Hono em Lambda, use cases, DynamoDB single-table, Cognito, cota de regras por usuário, aperto de regra aplicado na hora, perfil de DNS e resolvedor DoH |
-| Infraestrutura como Código (`infra`) | Pronto | Módulos Terraform (auth, api, data, admin_site, lambda_function), inclusive a Lambda `dns` com rotas abertas, alarmes e limite de taxa próprios |
+| Infraestrutura como Código (`infra`) | Pronto | Módulos Terraform (auth, api, data, static_site, lambda_function), inclusive a Lambda `dns` com rotas abertas, alarmes e limite de taxa próprios |
 | Cliente HTTP e Autenticação (`api`) | Pronto | `HttpApiClient`, `CognitoAuthenticator`, `SessionStorage`, `RulePoller`, saída da conta com revogação do refresh token |
 | Extensão Chrome/Edge (`extension`) | Pronto | MV3, blocking declarativo, busca protegida, Google PKCE, anti-anônimo |
 | App Android (`mobile`) | Pronto | React Native + módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin |

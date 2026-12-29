@@ -28,7 +28,7 @@ packages/
   backend/scripts/   empacota a Lambda (packageLambda.mjs) e o servidor local (buildLocal.mjs)
 infra/
   bootstrap/         bucket S3 do estado remoto (aplicado uma vez)
-  modules/           auth/, api/, data/, admin_site/, lambda_function/
+  modules/           auth/, api/, data/, static_site/, lambda_function/
   environments/dev/  main.tf, providers.tf, variables.tf, outputs.tf, versions.tf (e variáveis em arquivos separados)
 apps/
   extension/manifest/  gera o manifest.json por navegador

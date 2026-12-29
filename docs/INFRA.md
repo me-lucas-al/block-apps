@@ -9,7 +9,7 @@ infra/
   modules/auth            Cognito: user pool, grupos, clients, Google, primeiro admin, PreSignUp
   modules/lambda_function uma função Lambda com a própria role, logs e tracing
   modules/api             Lambdas (api, admin, account, dns, scheduler), API Gateway HTTP, alarmes e scheduler
-  modules/admin_site      hospedagem do painel administrativo (S3 privado + CloudFront com OAC e CSP)
+  modules/static_site     hospedagem estática do painel e do site de usuários (S3 privado + CloudFront com OAC e CSP)
   modules/certificate     certificado ACM validado por DNS na Cloudflare
   modules/email           domínio remetente no SES, com DKIM, SPF e DMARC na Cloudflare
   github_access           provedor OIDC e role que o GitHub Actions usa no deploy
@@ -67,7 +67,7 @@ Fica na mesma conta AWS do `dev`, com estado (`block-apps/production/terraform.t
 
 | Uso | Endereço |
 | --- | --- |
-| Site (ainda não publicado) e remetente de e-mail | `blockapps.<dominio>` |
+| Site de usuários e remetente de e-mail | `blockapps.<dominio>` |
 | Painel | `admin.blockapps.<dominio>` |
 | API | `api.blockapps.<dominio>` |
 
@@ -92,6 +92,15 @@ O repositório é público: o domínio, a zona e os e-mails ficam só em `terraf
 O endereço padrão da API (`execute-api`) fica desligado em produção: só `api.blockapps.<dominio>` responde. O perfil de DNS do iPhone também fica desligado, porque o iPhone não entra neste lançamento.
 
 Os registros da Cloudflare ficam sem proxy (`proxied = false`): o certificado é da AWS, e o proxy quebraria a validação e o TLS da API.
+
+## Site de usuários e painel
+
+O módulo `static_site` é usado duas vezes, como `module.admin_site` (painel) e `module.web_site` (site de `apps/web`). O `site_name` entra no nome do bucket e da política de cabeçalhos. O painel informa `origin_access_control_name` para manter o nome `<prefixo>-site-oac` com que já foi criado: não remova esse valor.
+
+- **Client próprio.** O site usa o client `<prefixo>-web` do Cognito: sem segredo, code + PKCE, com os mesmos provedores do app. O retorno do Google é `<origem>/entrar/google` e o logout é `<origem>/`. As origens vêm de `web_site_origins`, no módulo `auth`.
+- **Dev.** O site do `dev` usa o endereço do CloudFront. `http://localhost:5174` também entra no client e no CORS; em produção, não.
+- **CSP.** O `connect-src` libera só o próprio site, a API, o domínio hospedado do Cognito (Google e revogação de token) e `https://cognito-idp.<região>.amazonaws.com` (login por senha, cadastro e TOTP). Sem a última origem o navegador bloqueia o login por senha.
+- **Outputs.** `site_url`, `site_bucket_name`, `site_distribution_id` e `web_client_id`.
 
 ## Depois do primeiro acesso do administrador
 
@@ -146,7 +155,9 @@ Em Settings > Environments > `production`:
 
 ### 3. Variáveis do repositório
 
-O build da extensão e do painel não usa o environment. Crie no nível do repositório `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID` e `ADMIN_COGNITO_CLIENT_ID`, com os outputs do Terraform de produção. O `release.yml` falha se alguma estiver vazia, então o primeiro `apply` de produção é feito na sua máquina.
+O build da extensão, do painel e do site não usa o environment. Crie no nível do repositório `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID`, `ADMIN_COGNITO_CLIENT_ID` e `WEB_COGNITO_CLIENT_ID` (output `web_client_id`), com os outputs do Terraform de produção. O `release.yml` falha se alguma estiver vazia, então o primeiro `apply` de produção é feito na sua máquina.
+
+Opcionais, só para o site: as variáveis `CHROME_STORE_URL`, `EDGE_STORE_URL`, `FIREFOX_STORE_URL` e `PLAY_STORE_URL`, e o secret `SUPPORT_EMAIL`. O secret também fica no nível do repositório, porque o job de build não enxerga os do environment. Ele só mantém o endereço fora do código e dos logs: o site publicado mostra o e-mail a todos.
 
 O `Terraform Plan` das PRs é do `dev`, também lista só recursos e ações, e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
 
@@ -181,13 +192,13 @@ O módulo `api` publica a função `<prefixo>-dns` (handler `index.dnsHandler`, 
 ## O que a infraestrutura garante (e o que não)
 
 - **Handlers especializados.** A função `api` só acessa o DynamoDB. A função `account` exclui a própria conta e, no Cognito, só pode ler e apagar usuários. A função `admin` acessa o Cognito e exige **MFA TOTP ativo** (`ADMIN_REQUIRE_MFA`, desligável apenas por emergência). A função `scheduler` aplica as mudanças de regras vencidas a cada 5 minutos disparada pelo EventBridge Scheduler.
-- **Hospedagem estática segura.** Painel admin servido via CloudFront com Origin Access Control (OAC) sobre bucket S3 privado e cabeçalhos estritos de CSP, X-Frame-Options e nosniff.
+- **Hospedagem estática segura.** Painel e site de usuários servidos via CloudFront com Origin Access Control (OAC) sobre bucket S3 privado e cabeçalhos estritos de CSP, X-Frame-Options e nosniff.
 - **Observabilidade.** Alarmes CloudWatch para erros 5XX no API Gateway, throttling e p95 de duração na Lambda da API e erros na Lambda `scheduler`, além de alerta de teto de custos no AWS Budgets. Todos os alarmes publicam no tópico SNS `<prefixo>-alarms`; informe `alarm_email` para receber o aviso por e-mail (a AWS envia um link de confirmação na primeira vez).
 - Tabela com criptografia, backup contínuo (PITR) e `prevent_destroy`. O user pool também tem `prevent_destroy`; ligue `protect_from_deletion` em produção.
 - Cognito: senha mínima de 10 caracteres, MFA configurável com TOTP obrigatório para administradores, revogação de tokens e tokens de acesso de 15 minutos.
 - `allow_self_signup` ligado por padrão para cadastro aberto de usuários.
 - Suporte a envio de e-mails em produção com SES (`ses_identity_arn` e `ses_from_address`).
-- API com throttling (50 por segundo, rotas de saúde e `POST /dns/rotate` mais restritas: 2 por segundo, rajada de 5, e as rotas do resolvedor DoH com limite próprio e alto), logs de acesso e CORS restrito às origens do painel.
+- API com throttling (50 por segundo, rotas de saúde e `POST /dns/rotate` mais restritas: 2 por segundo, rajada de 5, e as rotas do resolvedor DoH com limite próprio e alto), logs de acesso e CORS restrito às origens do painel e do site.
 - Estado em bucket privado, versionado, criptografado, só por TLS, com versões antigas expirando em 90 dias.
 - Nunca coloque chaves de acesso no repositório. Para CI, use OIDC.
 

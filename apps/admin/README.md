@@ -30,7 +30,7 @@ pnpm --filter @block-apps/admin test
 pnpm --filter @block-apps/admin typecheck
 ```
 
-`dev` abre em `http://localhost:5173`. Em produção o site é servido por CloudFront e S3 (`infra/modules/admin_site`); para rodar em container com Nginx há `docker/admin/` e o serviço `admin` do `docker-compose.yml`.
+`dev` abre em `http://localhost:5173`. Em produção o site é servido por CloudFront e S3 (`infra/modules/static_site`); para rodar em container com Nginx há `docker/admin/` e o serviço `admin` do `docker-compose.yml`.
 
 ## Documentação
 

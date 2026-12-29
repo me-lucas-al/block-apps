@@ -1,10 +1,9 @@
 # Site para usuários (`@block-apps/web`)
 
-Site em React e Vite para quem usa o Block Apps: apresentação, política de privacidade, termos, como excluir a conta, login e a área da conta (aparelhos, troca de senha e exclusão).
+Site em React e Vite para quem usa o Block Apps: apresentação, política de privacidade, termos, como excluir a conta, login e a área da conta (regras de bloqueio, aparelhos, troca de senha e exclusão).
 
 ## O que não faz
 
-- Ainda não gerencia regras. Isso continua no app e na extensão.
 - Não remove aparelhos da lista: a API não tem essa rota.
 - Não configura o autenticador (TOTP); só pede o código quando a conta já tem um.
 
@@ -17,10 +16,19 @@ Site em React e Vite para quem usa o Block Apps: apresentação, política de pr
 | `/entrar`, `/criar-conta` | login e cadastro; quem já entrou vai para `/conta` |
 | `/entrar/google` | retorno do login com o Google |
 | `/conta` | tela inicial da conta; sem login vai para `/entrar` |
-| `/conta/aparelhos` | aparelhos ligados à conta, último acesso e estado da proteção; exige login |
-| `/conta/configuracoes` | e-mail, troca de senha e exclusão da conta; exige login |
+| `/conta/regras` | listar, criar, editar e pedir remoção de regras; sem login vai para `/entrar` |
+| `/conta/aparelhos` | aparelhos ligados à conta, último acesso e estado da proteção; sem login vai para `/entrar` |
+| `/conta/configuracoes` | e-mail, troca de senha e exclusão da conta; sem login vai para `/entrar` |
 
-São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`. Tela da área logada também entra em `SIGNED_IN_ROUTE_NAMES`, no menu (`src/routing/accountPages.ts`) e em `SignedInScreen.tsx`.
+São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`. Rota da área logada entra em `SIGNED_IN_ROUTE_NAMES`, em `SignedInScreen.tsx` e no menu, em `screens/account/navigation/accountNavigationLinks.ts`.
+
+## Regras
+
+- As janelas de horário são os períodos **liberados**; fora delas o alvo fica bloqueado.
+- Apertar vale na hora e afrouxar ou remover espera o cooldown da conta. Quem decide é o servidor; o formulário só antecipa a resposta com `isTighteningChange`.
+- Regras só do iPhone aparecem para consulta, sem botões.
+- O tempo restante usa o relógio do navegador, como no app e na extensão.
+- O site não guarda regras no navegador.
 
 ## Pastas principais (`src/`)
 
@@ -30,9 +38,11 @@ São URLs reais: a hospedagem precisa devolver `index.html` para caminhos descon
 - `login/`: passos do login, use cases do Google (`google/`) e textos de erro (`failures/`).
 - `account/`: exclusão da conta (`deletion/`) e textos de erro da troca de senha (`password/`).
 - `devices/`: textos dos aparelhos; `protection/` explica o estado por plataforma.
-- `hooks/`: estado das telas.
+- `rules/`: lógica das regras sem React: leitura e agrupamento (`overview/`), montagem (`drafts/`), textos (`texts/`), espera (`changes/`) e erros (`failures/`).
+- `session/`: fim da sessão por conta excluída ou login expirado, usado por todas as telas da conta.
+- `hooks/`: estado das telas (`rules/`, `session/` e `interaction/` por tópico).
 - `screens/`: `public/`, `access/` (login e cadastro) e `account/` (área logada, carregada à parte).
-- `components/`: `layout/`, `forms/` e `schedule/` (a semana de exemplo da página inicial).
+- `components/`: `layout/`, `forms/`, `rules/` e `schedule/` (a semana de exemplo da página inicial e a prévia dos horários).
 
 ## Configuração
 
@@ -67,7 +77,7 @@ O outro campo vem `null` porque não se aplica. `null` no campo da própria plat
 
 - Conta que só entra com o Google não tem senha. Ela é reconhecida pelo `cognito:username` do ID token, que começa com `Google_`; a conta com senha vinculada ao Google mantém o formulário.
 - A exclusão pede o e-mail da conta e confere com a sessão atual do navegador. Se a resposta se perder ou vier `401`, `DeleteOwnAccountUseCase` consulta `GET /deleted-accounts/:userId` antes de falar em falha. Sem confirmação, a tela diz que não sabe e que repetir é seguro.
-- Com a conta excluída (inclusive um `410` com `account-deleted` na lista de aparelhos), o site abre `/conta-excluida` e encerra a sessão.
+- Com a conta excluída (inclusive um `410` com `account-deleted` nas regras ou na lista de aparelhos), o site abre `/conta-excluida` e encerra a sessão.
 
 ## Textos legais
 

@@ -1,8 +1,3 @@
-.account-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: -1.25rem; }
-.account-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; border-bottom: 3px solid transparent; color: var(--ink); font-weight: 600; text-decoration: none; }
-.account-nav a:hover { border-bottom-color: var(--line); }
-.account-nav a[aria-current='page'] { border-bottom-color: var(--open); }
-
 .account-page { display: grid; gap: 1.5rem; min-width: 0; max-width: 42rem; }
 .account-page > div:empty { position: absolute; }
 .account-page h1:focus, .account-page h3:focus { outline: none; }

@@ -3,10 +3,10 @@ import { PasswordSection } from './PasswordSection'
 
 type AccountSettingsScreenProps = {
   readonly email: string
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
 }
 
-export function AccountSettingsScreen({ email, onSessionEnded }: AccountSettingsScreenProps) {
+export function AccountSettingsScreen({ email, onSessionLost }: AccountSettingsScreenProps) {
   return (
     <div className="account-page">
       <h1>Configurações</h1>
@@ -14,8 +14,8 @@ export function AccountSettingsScreen({ email, onSessionEnded }: AccountSettings
         <h2>E-mail</h2>
         <p className="account-email">{email}</p>
       </section>
-      <PasswordSection email={email} onSessionEnded={onSessionEnded} />
-      <DeleteAccountSection email={email} onSessionEnded={onSessionEnded} />
+      <PasswordSection email={email} onSessionLost={onSessionLost} />
+      <DeleteAccountSection email={email} onSessionLost={onSessionLost} />
     </div>
   )
 }

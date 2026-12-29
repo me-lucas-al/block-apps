@@ -20,10 +20,6 @@ export {
   ACCOUNT_DELETION_CONFIRMATION,
   describeAccountDeletionFailure,
 } from './account/accountDeletionTexts'
-export {
-  readAccountDeletionState,
-  type AccountDeletionState,
-} from './account/readAccountDeletionState'
 export { isGoogleOnlyIdToken } from './auth/session/isGoogleOnlyIdToken'
 export { buildTotpUri } from './auth/buildTotpUri'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'

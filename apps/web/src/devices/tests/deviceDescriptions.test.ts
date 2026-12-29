@@ -1,12 +1,12 @@
 import { ApiError } from '@block-apps/api'
 import { describe, expect, it } from 'vitest'
-import { SESSION_ENDED_NOTICE } from '../../account/sessionEndedNotice'
 import { abbreviateDeviceId } from '../abbreviateDeviceId'
 import {
   CONNECTION_FAILURE,
   DELETION_NOT_FINISHED,
   describeDeviceListFailure,
   SERVER_FAILURE,
+  SESSION_ENDED,
 } from '../describeDeviceListFailure'
 import { describeLastSeen } from '../describeLastSeen'
 
@@ -45,7 +45,7 @@ describe('abbreviateDeviceId', () => {
 describe('describeDeviceListFailure', () => {
   it.each([
     [new TypeError('Failed to fetch'), CONNECTION_FAILURE],
-    [new ApiError(401, 'unauthorized'), SESSION_ENDED_NOTICE],
+    [new ApiError(401, 'unauthorized'), SESSION_ENDED],
     [new ApiError(500, 'internal error'), SERVER_FAILURE],
     [new ApiError(409, 'busy', { code: 'account-deletion-in-progress' }), DELETION_NOT_FINISHED],
   ])('explains %s', (failure, expectedText) => {

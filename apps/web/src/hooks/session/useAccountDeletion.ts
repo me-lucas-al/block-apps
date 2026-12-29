@@ -1,17 +1,17 @@
 import { describeDeletionFailure } from '../../account/deletion/describeDeletionFailure'
 import { useServices } from '../../services/ServicesContext'
-import { useSessionEndCheck } from './useSessionEndCheck'
+import { useLostSessionReport } from './useLostSessionReport'
 
-export function useAccountDeletion(onSessionEnded: (notice: string) => void) {
+export function useAccountDeletion(onSessionLost: (notice: string) => void) {
   const { deleteOwnAccount, leaveDeletedAccount, reloadSession } = useServices()
-  const checkSessionEnd = useSessionEndCheck(onSessionEnded)
+  const reportLostSession = useLostSessionReport(onSessionLost)
 
   return async function deleteAccount(typedEmail: string): Promise<void> {
     await reloadSession()
     try {
       await deleteOwnAccount.deleteOwnAccount(typedEmail)
     } catch (failure) {
-      await checkSessionEnd(describeDeletionFailure(failure))
+      await reportLostSession(failure, describeDeletionFailure(failure))
       throw failure
     }
     await leaveDeletedAccount.leaveDeletedAccount()

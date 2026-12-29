@@ -6,10 +6,10 @@ type DeletionStep = 'explaining' | 'confirming' | 'cancelled'
 
 type DeleteAccountSectionProps = {
   readonly email: string
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
 }
 
-export function DeleteAccountSection({ email, onSessionEnded }: DeleteAccountSectionProps) {
+export function DeleteAccountSection({ email, onSessionLost }: DeleteAccountSectionProps) {
   const [step, setStep] = useState<DeletionStep>('explaining')
 
   return (
@@ -19,7 +19,7 @@ export function DeleteAccountSection({ email, onSessionEnded }: DeleteAccountSec
       {step === 'confirming' ? (
         <ConfirmAccountDeletionForm
           email={email}
-          onSessionEnded={onSessionEnded}
+          onSessionLost={onSessionLost}
           onCancel={() => setStep('cancelled')}
         />
       ) : (

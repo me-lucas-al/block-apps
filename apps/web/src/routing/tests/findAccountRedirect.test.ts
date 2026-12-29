@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { findAccountRedirect } from '../findAccountRedirect'
 
 describe('findAccountRedirect', () => {
-  it.each(['account', 'accountDevices', 'accountSettings'] as const)(
+  it.each(['account', 'rules', 'accountDevices', 'accountSettings'] as const)(
     'asks a visitor to sign in before opening %s',
     (routeName) => {
       expect(findAccountRedirect(routeName, false)).toBe('/entrar')

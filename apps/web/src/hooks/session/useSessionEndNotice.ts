@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
 export function useSessionEndNotice(email: string | null) {
-  const [sessionEndNotice, setSessionEndNotice] = useState<string | null>(null)
+  const [sessionEndNotice, announceSessionEnd] = useState<string | null>(null)
 
   useEffect(() => {
-    if (email) setSessionEndNotice(null)
+    if (email) announceSessionEnd(null)
   }, [email])
 
-  return { sessionEndNotice, showSessionEndNotice: setSessionEndNotice }
+  return { sessionEndNotice, announceSessionEnd }
 }

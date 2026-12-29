@@ -1,17 +1,17 @@
-import { readAccountDeletionState, type ReportedDevice } from '@block-apps/api'
+import type { ReportedDevice } from '@block-apps/api'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { describeDeviceListFailure } from '../../devices/describeDeviceListFailure'
 import { useServices } from '../../services/ServicesContext'
-import { useSessionEndCheck } from './useSessionEndCheck'
+import { useLostSessionReport } from './useLostSessionReport'
 
 export type DeviceListState =
   | { readonly status: 'loading' }
   | { readonly status: 'loaded'; readonly devices: readonly ReportedDevice[] }
   | { readonly status: 'failed'; readonly failureMessage: string }
 
-export function useReportedDevices(onSessionEnded: (notice: string) => void) {
-  const { deviceReader, leaveDeletedAccount } = useServices()
-  const checkSessionEnd = useSessionEndCheck(onSessionEnded)
+export function useReportedDevices(onSessionLost: (notice: string) => void) {
+  const { deviceReader } = useServices()
+  const reportLostSession = useLostSessionReport(onSessionLost)
   const latestRequest = useRef(0)
   const [deviceList, setDeviceList] = useState<DeviceListState>({ status: 'loading' })
 
@@ -24,15 +24,11 @@ export function useReportedDevices(onSessionEnded: (notice: string) => void) {
       if (thisRequest === latestRequest.current) setDeviceList({ status: 'loaded', devices })
     } catch (failure) {
       if (thisRequest !== latestRequest.current) return
-      if (readAccountDeletionState(failure) === 'deleted') {
-        await leaveDeletedAccount.leaveDeletedAccount()
-        return
-      }
-      const failureMessage = describeDeviceListFailure(failure)
-      setDeviceList({ status: 'failed', failureMessage })
-      await checkSessionEnd(failureMessage)
+      await reportLostSession(failure)
+      if (thisRequest !== latestRequest.current) return
+      setDeviceList({ status: 'failed', failureMessage: describeDeviceListFailure(failure) })
     }
-  }, [deviceReader, leaveDeletedAccount, checkSessionEnd])
+  }, [deviceReader, reportLostSession])
 
   useEffect(() => {
     void loadDevices()

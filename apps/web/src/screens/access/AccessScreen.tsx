@@ -8,10 +8,9 @@ import { TotpForm } from './login/TotpForm'
 
 type AccessScreenProps = {
   readonly creatingAccount: boolean
-  readonly sessionEndNotice: string | null
 }
 
-export function AccessScreen({ creatingAccount, sessionEndNotice }: AccessScreenProps) {
+export function AccessScreen({ creatingAccount }: AccessScreenProps) {
   const accessFlow = useAccessFlow(creatingAccount)
   const { step, credentials, returnToLogin } = accessFlow
 
@@ -41,7 +40,7 @@ export function AccessScreen({ creatingAccount, sessionEndNotice }: AccessScreen
     <LoginForm
       credentials={credentials}
       successNotice={accessFlow.successNotice}
-      blockingNotice={step.notice ?? sessionEndNotice}
+      blockingNotice={step.notice}
       onSignIn={accessFlow.signIn}
       onForgotPassword={accessFlow.openPasswordReset}
     />

@@ -3,10 +3,10 @@ import { ChangePasswordForm } from './ChangePasswordForm'
 
 type PasswordSectionProps = {
   readonly email: string
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
 }
 
-export function PasswordSection({ email, onSessionEnded }: PasswordSectionProps) {
+export function PasswordSection({ email, onSessionLost }: PasswordSectionProps) {
   const googleOnly = useGoogleOnlyAccount(email)
 
   return (
@@ -19,7 +19,7 @@ export function PasswordSection({ email, onSessionEnded }: PasswordSectionProps)
         </p>
       )}
       {googleOnly === false && (
-        <ChangePasswordForm key={email} email={email} onSessionEnded={onSessionEnded} />
+        <ChangePasswordForm key={email} email={email} onSessionLost={onSessionLost} />
       )}
     </section>
   )

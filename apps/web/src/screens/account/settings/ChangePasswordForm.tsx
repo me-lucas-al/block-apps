@@ -1,21 +1,20 @@
 import { useState } from 'react'
 import { describePasswordChangeFailure } from '../../../account/password/describePasswordChangeFailure'
-import { SESSION_ENDED_NOTICE } from '../../../account/sessionEndedNotice'
 import { FormErrorMessage } from '../../../components/forms/FormErrorMessage'
 import { NewPasswordField } from '../../../components/forms/NewPasswordField'
 import { TextField } from '../../../components/forms/TextField'
-import { useSessionEndCheck } from '../../../hooks/session/useSessionEndCheck'
+import { useLostSessionReport } from '../../../hooks/session/useLostSessionReport'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { useServices } from '../../../services/ServicesContext'
 
 type ChangePasswordFormProps = {
   readonly email: string
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
 }
 
-export function ChangePasswordForm({ email, onSessionEnded }: ChangePasswordFormProps) {
+export function ChangePasswordForm({ email, onSessionLost }: ChangePasswordFormProps) {
   const { authenticator } = useServices()
-  const checkSessionEnd = useSessionEndCheck(onSessionEnded)
+  const reportLostSession = useLostSessionReport(onSessionLost)
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [passwordChanged, setPasswordChanged] = useState(false)
@@ -26,7 +25,7 @@ export function ChangePasswordForm({ email, onSessionEnded }: ChangePasswordForm
     try {
       await authenticator.changePassword(currentPassword, newPassword)
     } catch (failure) {
-      await checkSessionEnd(SESSION_ENDED_NOTICE)
+      await reportLostSession(failure)
       throw failure
     }
     setCurrentPassword('')

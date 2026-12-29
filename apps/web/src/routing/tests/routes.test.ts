@@ -11,6 +11,7 @@ describe('readRouteName', () => {
     ['/criar-conta', 'signUp'],
     ['/entrar/google', 'googleCallback'],
     ['/conta', 'account'],
+    ['/conta/regras', 'rules'],
     ['/conta/aparelhos', 'accountDevices'],
     ['/conta/configuracoes', 'accountSettings'],
     ['/conta-excluida', 'accountDeleted'],

@@ -9,12 +9,12 @@ import { useFormSubmission } from '../../../hooks/useFormSubmission'
 
 type ConfirmAccountDeletionFormProps = {
   readonly email: string
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
   readonly onCancel: () => void
 }
 
 export function ConfirmAccountDeletionForm(props: ConfirmAccountDeletionFormProps) {
-  const deleteAccount = useAccountDeletion(props.onSessionEnded)
+  const deleteAccount = useAccountDeletion(props.onSessionLost)
   const [typedEmail, setTypedEmail] = useState('')
   const { submitting, errorMessage, submitWith } = useFormSubmission(describeDeletionFailure)
 

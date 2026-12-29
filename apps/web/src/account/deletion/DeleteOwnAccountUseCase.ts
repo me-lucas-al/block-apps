@@ -1,9 +1,5 @@
-import {
-  type AccountGateway,
-  ApiError,
-  readAccountDeletionState,
-  type UserSession,
-} from '@block-apps/api'
+import { type AccountGateway, ApiError, type UserSession } from '@block-apps/api'
+import { isAccountDeletedFailure, isDeletionInProgressFailure } from '../../session/accountDeletionFailures'
 import { AccountEmailMismatchError } from './AccountEmailMismatchError'
 import { SignedOutBeforeDeletionError } from './SignedOutBeforeDeletionError'
 import { UnconfirmedAccountDeletionError } from './UnconfirmedAccountDeletionError'
@@ -15,7 +11,7 @@ function normalizeEmail(email: string): string {
 }
 
 function isDefiniteRefusal(failure: unknown, deletionWasChecked: boolean): boolean {
-  if (!(failure instanceof ApiError) || readAccountDeletionState(failure)) return false
+  if (!(failure instanceof ApiError) || isDeletionInProgressFailure(failure)) return false
   if (failure.status === 401) return deletionWasChecked
   return failure.status < 500
 }
@@ -32,7 +28,7 @@ export class DeleteOwnAccountUseCase {
     try {
       await this.accountGateway.deleteOwnAccount()
     } catch (failure) {
-      if (readAccountDeletionState(failure) === 'deleted') return
+      if (isAccountDeletedFailure(failure)) return
       const accountWasDeleted = userId ? await this.checkDeletion(userId) : null
       if (accountWasDeleted) return
       if (isDefiniteRefusal(failure, accountWasDeleted !== null)) throw failure

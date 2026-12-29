@@ -6,12 +6,12 @@ import { DeviceListFailure } from './DeviceListFailure'
 import { NoDevicesNotice } from './NoDevicesNotice'
 
 type DevicesScreenProps = {
-  readonly onSessionEnded: (notice: string) => void
+  readonly onSessionLost: (notice: string) => void
 }
 
-export function DevicesScreen({ onSessionEnded }: DevicesScreenProps) {
+export function DevicesScreen({ onSessionLost }: DevicesScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const { deviceList, reloadDevices } = useReportedDevices(onSessionEnded)
+  const { deviceList, reloadDevices } = useReportedDevices(onSessionLost)
 
   const reloadDevicesKeepingFocus = () => {
     headingRef.current?.focus()

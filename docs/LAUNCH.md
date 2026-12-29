@@ -78,7 +78,7 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 - [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API. (Código pronto; falta aplicar.)
 - [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`. (Código pronto; falta aplicar e cadastrar `WEB_COGNITO_CLIENT_ID`, ver [INFRA.md](INFRA.md).)
 - [x] Entrar, criar conta, confirmar e-mail e recuperar senha.
-- [ ] Regras: criar, editar e pedir remoção, com a mesma espera de segurança.
+- [x] Regras: criar, editar e pedir remoção, com a mesma espera de segurança.
 - [x] Aparelhos: lista e estado.
 - [x] Conta: trocar senha e excluir.
 - [x] Páginas públicas: apresentação, links das lojas, política de privacidade, termos e como excluir a conta.

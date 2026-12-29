@@ -1,0 +1,46 @@
+.rules-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
+
+.rule-group { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+.rule-group h2 .badge { vertical-align: middle; font-family: var(--font-body); letter-spacing: 0; }
+
+.rule-list {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+}
+
+.rule {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm) var(--space-lg);
+  padding: var(--space-lg);
+}
+
+.rule + .rule { border-top: 1px solid var(--color-line); }
+.rule[aria-busy='true'] { opacity: 0.6; }
+
+.rule__name { overflow-wrap: anywhere; font-family: var(--font-body); letter-spacing: 0; line-height: 1.4; }
+.rule__details { display: grid; gap: var(--space-sm); }
+.rule__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)); }
+.rule__actions .button--quiet { margin: 0 var(--space-sm) var(--space-sm); }
+
+.allowed-windows { display: grid; gap: var(--space-sm); }
+.allowed-windows .day-strip { margin-top: var(--space-xs); }
+
+.notice-bar { position: sticky; bottom: calc(4rem + var(--space-sm)); z-index: 1; }
+.notice-bar.notice { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.notice-bar p { flex: 1 1 14rem; }
+.notice-bar p:empty { position: absolute; }
+
+@media (min-width: 48rem) {
+  .rules-screen { grid-template-columns: minmax(0, 1fr) auto; }
+  .rules-screen > * { grid-column: 1 / -1; }
+  .rules-screen > .page-heading { grid-area: 1 / 1; }
+  .rules-screen > .rules-screen__new-rule { grid-area: 1 / 2; align-self: start; }
+  .rule { grid-template-columns: minmax(0, 1fr) auto; }
+  .rule__name { align-self: center; }
+  .rule__details { grid-area: 2 / 1 / auto / -1; }
+  .rule__actions { grid-area: 1 / 2; margin-block: calc(-1 * var(--space-sm)); }
+  .rule__actions .button--quiet { margin-block: 0; }
+  .notice-bar { bottom: var(--space-lg); }
+}

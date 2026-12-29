@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { FormErrorMessage } from '../../../components/forms/FormErrorMessage'
 import { GOOGLE_START_FAILURE } from '../../../login/google/describeGoogleSignInFailure'
 import { useServices } from '../../../services/ServicesContext'
 
@@ -19,10 +20,11 @@ export function GoogleSignInButton() {
 
   return (
     <>
-      <button type="button" className="button button-quiet" onClick={() => void openGoogleSignIn()}>
+      <p className="access__divider muted">ou</p>
+      <button type="button" className="button button--quiet" onClick={() => void openGoogleSignIn()}>
         Entrar com o Google
       </button>
-      <div role="alert">{errorMessage && <p className="form-error">{errorMessage}</p>}</div>
+      <FormErrorMessage errorMessage={errorMessage} />
     </>
   )
 }

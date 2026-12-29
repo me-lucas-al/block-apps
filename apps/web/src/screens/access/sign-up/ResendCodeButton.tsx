@@ -11,13 +11,15 @@ export function ResendCodeButton({ email }: ResendCodeButtonProps) {
     <>
       <button
         type="button"
-        className="button button-quiet"
+        className="button button--quiet"
         aria-disabled={resending}
         onClick={() => void resendSignUpCode()}
       >
         Enviar outro código
       </button>
-      <div role="status">{resendNotice && <p>{resendNotice}</p>}</div>
+      <div role="status" className="live-region">
+        {resendNotice && <p className="notice">{resendNotice}</p>}
+      </div>
     </>
   )
 }

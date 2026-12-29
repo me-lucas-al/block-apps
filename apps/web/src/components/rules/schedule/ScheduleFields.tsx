@@ -1,14 +1,10 @@
 import type { BlockMode, RuleSchedule } from '@block-apps/core'
-import { ChoiceGroup, type ChoiceOption } from '../../forms/ChoiceGroup'
+import { SegmentedChoice, type SegmentOption } from '../../forms/fields/SegmentedChoice'
 import { WindowsEditor } from './WindowsEditor'
 
-const MODE_OPTIONS: readonly ChoiceOption<BlockMode>[] = [
-  { choice: 'always', label: 'O tempo todo' },
-  {
-    choice: 'schedule',
-    label: 'Fora dos horários liberados',
-    description: 'Você escolhe as horas livres; no resto, fica bloqueado.',
-  },
+const MODE_OPTIONS: readonly SegmentOption<BlockMode>[] = [
+  { choice: 'always', label: 'Bloquear sempre' },
+  { choice: 'schedule', label: 'Permitir em horários' },
 ]
 
 type ScheduleFieldsProps = {
@@ -19,7 +15,7 @@ type ScheduleFieldsProps = {
 export function ScheduleFields({ schedule, onScheduleChange }: ScheduleFieldsProps) {
   return (
     <>
-      <ChoiceGroup
+      <SegmentedChoice
         legend="Quando bloquear"
         options={MODE_OPTIONS}
         selectedChoice={schedule.mode}

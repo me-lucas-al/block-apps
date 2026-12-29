@@ -1,10 +1,15 @@
-import { LoadingNotice } from '../../../components/layout/LoadingNotice'
+import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
+import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { useRules } from '../../../hooks/rules/useRules'
 import { LoadedRules } from './LoadedRules'
-import { RulesLoadFailure } from './RulesLoadFailure'
 
 type RulesScreenProps = {
   readonly onSessionLost: (notice: string) => void
+}
+
+function describeLoadFailure(reason: string, showingEarlierRules: boolean): string {
+  const failureText = `Não foi possível carregar as regras. ${reason}`
+  return showingEarlierRules ? `${failureText} A lista abaixo pode estar desatualizada.` : failureText
 }
 
 export function RulesScreen({ onSessionLost }: RulesScreenProps) {
@@ -12,23 +17,22 @@ export function RulesScreen({ onSessionLost }: RulesScreenProps) {
 
   return (
     <div className="rules-screen">
-      <header className="rules-intro">
+      <header className="page-heading">
         <h1>Regras</h1>
-        <p>
+        <p className="muted">
           Bloquear mais vale na hora. Bloquear menos, ou remover uma regra, só vale depois da espera de
           segurança da conta, de 24 horas por padrão.
         </p>
       </header>
-      <div role="alert">
+      <div role="alert" className="live-region">
         {loadFailureMessage && (
-          <RulesLoadFailure
-            message={loadFailureMessage}
-            showingEarlierRules={overview !== null}
+          <LoadFailure
+            failureMessage={describeLoadFailure(loadFailureMessage, overview !== null)}
             onRetry={reloadRules}
           />
         )}
       </div>
-      {!overview && !loadFailureMessage && <LoadingNotice />}
+      {!overview && !loadFailureMessage && <ListSkeleton loadingText="Carregando suas regras…" />}
       {overview && (
         <LoadedRules
           overview={overview}

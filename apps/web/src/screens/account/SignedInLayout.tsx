@@ -14,16 +14,19 @@ export function SignedInLayout({ email, routeName, children }: SignedInLayoutPro
 
   return (
     <div className="account">
-      <div className="account-bar">
-        <p>
-          Você entrou como <strong>{email}</strong>
-        </p>
-        <button type="button" className="button button-quiet" onClick={() => void signOut()}>
-          Sair
-        </button>
+      <div className="account__side">
         <AccountNavigation currentRouteName={routeName} />
+        <div className="account__identity">
+          <p className="muted">
+            <span className="visually-hidden">Você entrou como </span>
+            <span title={email}>{email}</span>
+          </p>
+          <button type="button" className="button button--quiet" onClick={() => void signOut()}>
+            Sair
+          </button>
+        </div>
       </div>
-      {children}
+      <div className="account__page">{children}</div>
     </div>
   )
 }

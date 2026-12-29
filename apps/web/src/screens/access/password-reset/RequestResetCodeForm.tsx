@@ -2,7 +2,7 @@ import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
-import { TextField } from '../../../components/forms/TextField'
+import { TextField } from '../../../components/forms/fields/TextField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { useServices } from '../../../services/ServicesContext'
 
@@ -23,11 +23,12 @@ export function RequestResetCodeForm(props: RequestResetCodeFormProps) {
   }
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Recuperar senha"
         introduction="Enviaremos um código para o e-mail da sua conta."
         submitLabel="Enviar código"
+        submittingLabel="Enviando…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(requestResetCode)}

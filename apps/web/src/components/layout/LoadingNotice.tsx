@@ -1,6 +1,6 @@
 export function LoadingNotice() {
   return (
-    <p className="loading" role="status">
+    <p className="page-loading muted" role="status">
       Carregando…
     </p>
   )

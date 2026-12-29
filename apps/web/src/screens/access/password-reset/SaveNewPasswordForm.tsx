@@ -2,8 +2,8 @@ import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
-import { CodeField } from '../../../components/forms/CodeField'
-import { NewPasswordField } from '../../../components/forms/NewPasswordField'
+import { CodeField } from '../../../components/forms/fields/CodeField'
+import { NewPasswordField } from '../../../components/forms/fields/NewPasswordField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { useServices } from '../../../services/ServicesContext'
 
@@ -25,11 +25,12 @@ export function SaveNewPasswordForm(props: SaveNewPasswordFormProps) {
   }
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Escolha a senha nova"
         introduction={`Se existir uma conta com ${props.email}, o código chega em alguns minutos.`}
         submitLabel="Salvar senha"
+        submittingLabel="Salvando…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(saveNewPassword)}

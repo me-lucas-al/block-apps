@@ -1,20 +1,51 @@
 import { PageLink } from '../../components/layout/PageLink'
-import { PATHS } from '../../routing/routes'
+import { PATHS, type SignedInRouteName } from '../../routing/routes'
+import { NavigationIcon } from './navigation/NavigationIcon'
+
+type AccountShortcut = {
+  readonly routeName: SignedInRouteName
+  readonly title: string
+  readonly explanation: string
+}
+
+const ACCOUNT_SHORTCUTS: readonly AccountShortcut[] = [
+  {
+    routeName: 'rules',
+    title: 'Regras',
+    explanation: 'Escolha o que bloquear e em quais horários liberar.',
+  },
+  {
+    routeName: 'accountDevices',
+    title: 'Aparelhos',
+    explanation: 'Veja onde o Block Apps está instalado e se a proteção está ligada.',
+  },
+  {
+    routeName: 'accountSettings',
+    title: 'Configurações',
+    explanation: 'Troque a senha ou exclua a conta.',
+  },
+]
 
 export function AccountHomeScreen() {
   return (
-    <section className="prose">
-      <h1>Sua conta</h1>
-      <p>
-        Em <PageLink path={PATHS.rules}>Regras</PageLink>, escolha o que bloquear e em quais horários
-        liberar. As regras chegam a todos os aparelhos ligados à conta: o app Android e a extensão do
-        navegador, com este mesmo login.
-      </p>
-      <p>
-        Veja em <PageLink path={PATHS.accountDevices}>Aparelhos</PageLink> onde o Block Apps está instalado e
-        se a proteção está ligada. Em <PageLink path={PATHS.accountSettings}>Configurações</PageLink>, troque
-        a senha ou exclua a conta.
-      </p>
+    <section className="stack">
+      <header className="page-heading">
+        <h1>Sua conta</h1>
+        <p className="muted">
+          As regras valem no app Android e na extensão do navegador. Entre neles com este mesmo login.
+        </p>
+      </header>
+      <ul className="shortcuts">
+        {ACCOUNT_SHORTCUTS.map(({ routeName, title, explanation }) => (
+          <li key={routeName}>
+            <PageLink path={PATHS[routeName]} className="card shortcut">
+              <NavigationIcon routeName={routeName} />
+              <strong className="shortcut__title">{title}</strong>
+              <span className="muted">{explanation}</span>
+            </PageLink>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

@@ -34,7 +34,7 @@ describe('describePendingRequest', () => {
     const update: PendingRuleChange = { ...REMOVAL, kind: 'update', mode: 'schedule', windows: [EVENING] }
 
     expect(describePendingRequest(update, NOW)).toContain(
-      'Vai ficar: Liberado só seg, das 18:00 às 20:00.',
+      'Vai ficar: Liberado só seg, 18:00 às 20:00.',
     )
   })
 

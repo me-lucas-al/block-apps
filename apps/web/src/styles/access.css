@@ -1,0 +1,14 @@
+.access { width: 100%; max-width: 26rem; margin: 0 auto; }
+
+.access__divider { display: flex; align-items: center; gap: var(--space-md); }
+
+.access__divider::before, .access__divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--color-line);
+  content: '';
+}
+
+.access__links { justify-content: space-between; margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)); }
+
+.session-end-notice { max-width: 26rem; margin: 0 auto var(--space-lg); }

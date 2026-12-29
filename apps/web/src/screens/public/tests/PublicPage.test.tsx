@@ -28,7 +28,7 @@ describe('PublicPage', () => {
   it('shows the store links only when they exist', () => {
     const stores = [{ storeName: 'Google Play', url: 'https://play.test/app' }]
 
-    expect(renderPublicPage('home')).not.toContain('Instale')
+    expect(renderPublicPage('home')).not.toContain('aria-label="Lojas"')
     expect(renderPublicPage('home', { ...NO_LINKS, stores })).toContain('href="https://play.test/app"')
   })
 
@@ -51,6 +51,13 @@ describe('PublicPage', () => {
 
   it('leads to the deletion in the account settings', () => {
     expect(renderPublicPage('accountDeletion')).toContain('href="/conta/configuracoes"')
+  })
+
+  it('finds the deletion inside the account menu of the app and of the extension', () => {
+    const markup = renderPublicPage('accountDeletion')
+
+    expect(markup).toContain('Abra “Conta” e toque em “Excluir conta”')
+    expect(markup).toContain('abra “Conta” e clique em “Excluir conta”')
   })
 
   it('discloses the reading of the touched element in browsers', () => {

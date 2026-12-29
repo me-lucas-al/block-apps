@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { describePasswordChangeFailure } from '../../../account/password/describePasswordChangeFailure'
 import { FormErrorMessage } from '../../../components/forms/FormErrorMessage'
-import { NewPasswordField } from '../../../components/forms/NewPasswordField'
-import { TextField } from '../../../components/forms/TextField'
+import { NewPasswordField } from '../../../components/forms/fields/NewPasswordField'
+import { SubmitButton } from '../../../components/forms/SubmitButton'
+import { TextField } from '../../../components/forms/fields/TextField'
 import { useLostSessionReport } from '../../../hooks/session/useLostSessionReport'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { useServices } from '../../../services/ServicesContext'
@@ -34,7 +35,7 @@ export function ChangePasswordForm({ email, onSessionLost }: ChangePasswordFormP
   }
 
   return (
-    <form className="access-form account-form" onSubmit={submitWith(changePassword)}>
+    <form className="password-form stack" onSubmit={submitWith(changePassword)}>
       <input type="email" autoComplete="username" value={email} readOnly hidden />
       <TextField
         label="Senha atual"
@@ -46,10 +47,10 @@ export function ChangePasswordForm({ email, onSessionLost }: ChangePasswordFormP
       />
       <NewPasswordField label="Nova senha" password={newPassword} onPasswordChange={setNewPassword} />
       <FormErrorMessage errorMessage={errorMessage} />
-      <div role="status">{passwordChanged && <p className="form-success">Senha trocada.</p>}</div>
-      <button type="submit" className="button" aria-disabled={submitting}>
-        {submitting ? 'Trocando senha…' : 'Trocar senha'}
-      </button>
+      <div role="status" className="live-region">
+        {passwordChanged && <p className="notice notice--success">Senha trocada.</p>}
+      </div>
+      <SubmitButton label="Trocar senha" submittingLabel="Trocando senha…" submitting={submitting} />
     </form>
   )
 }

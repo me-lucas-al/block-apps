@@ -1,0 +1,8 @@
+root_domain           = "exemplo.com"
+cloudflare_zone_id    = "ID-DA-ZONA-NA-CLOUDFLARE"
+hosted_domain_prefix  = "block-apps-troque-este-valor"
+initial_admin_email   = "voce@exemplo.com"
+alarm_email           = "alertas@exemplo.com"
+send_email_with_ses   = false
+extension_ids         = []
+firefox_redirect_urls = []

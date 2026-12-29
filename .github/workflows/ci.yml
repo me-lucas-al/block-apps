@@ -129,3 +129,5 @@ jobs:
         run: terraform -chdir=infra/bootstrap init -backend=false && terraform -chdir=infra/bootstrap validate
       - name: Validate dev environment
         run: terraform -chdir=infra/environments/dev init -backend=false && terraform -chdir=infra/environments/dev validate
+      - name: Validate production environment
+        run: terraform -chdir=infra/environments/production init -backend=false && terraform -chdir=infra/environments/production validate

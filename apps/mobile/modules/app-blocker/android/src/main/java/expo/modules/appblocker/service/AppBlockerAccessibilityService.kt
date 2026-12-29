@@ -54,7 +54,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
       AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ->
         browsingGuard?.inspectScreen(eventPackage)
       AccessibilityEvent.TYPE_VIEW_CLICKED ->
-        browsingGuard?.inspectClick(eventPackage, readClickedLabel(event))
+        browsingGuard?.inspectClick(eventPackage) { readClickedLabel(event) }
     }
   }
 

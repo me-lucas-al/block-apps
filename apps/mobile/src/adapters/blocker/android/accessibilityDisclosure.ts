@@ -21,7 +21,7 @@ export const ACCESSIBILITY_DISCLOSURE: ProtectionDisclosure = {
       paragraphs: [
         'O nome de identificação do app que está aberto.',
         'Nos navegadores compatíveis, o texto da barra de endereço, que pode ser um site ou uma pesquisa, e os sinais de que a aba é anônima.',
-        'O texto e a descrição do elemento em que você toca, em qualquer app, só para reconhecer o comando de abrir uma aba anônima.',
+        'Nos navegadores, com o bloqueio de abas anônimas ligado, o texto e a descrição do elemento em que você toca, só para reconhecer o comando de abrir uma delas.',
       ],
     },
     {

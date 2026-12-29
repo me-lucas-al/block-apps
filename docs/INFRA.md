@@ -12,6 +12,7 @@ infra/
   modules/admin_site      hospedagem do painel administrativo (S3 privado + CloudFront com OAC e CSP)
   modules/certificate     certificado ACM validado por DNS na Cloudflare
   modules/email           domínio remetente no SES, com DKIM, SPF e DMARC na Cloudflare
+  github_access           provedor OIDC e role que o GitHub Actions usa no deploy
   environments/dev        ambiente de desenvolvimento
   environments/production ambiente de produção, com domínio próprio e estado separado
 ```
@@ -118,17 +119,36 @@ Contas do Google e contas com senha são vinculadas pelo gatilho **PreSignUp** q
 
 ## Deploy de produção pelo GitHub
 
-O `release.yml` só roda por disparo manual e os jobs de deploy usam o ambiente `production`. Configure em Settings > Environments > `production`:
+O `release.yml` só roda por disparo manual, aplica `infra/environments/production` e usa o environment `production`. **Os logs do Actions são públicos**: por isso o plano aparece só como lista de recursos e ações, sem valores, e os dados pessoais ficam em secrets.
 
-- **Required reviewers:** quem aprova cada deploy.
-- **Deployment branches:** só `main`.
-- **Variables:** `HOSTED_DOMAIN_PREFIX`, `GOOGLE_CLIENT_ID`, `INITIAL_ADMIN_EMAIL`, `ALARM_EMAIL` (e-mail que recebe os alarmes), `EXTENSION_IDS` e `FIREFOX_REDIRECT_URLS` (veja abaixo), `DNS_HOST` (hostname do resolvedor DoH, veja abaixo; vazio desliga o perfil de DNS) e `DNS_UPSTREAM_URL` (resolvedor público para onde o DoH encaminha o que não é bloqueado, URL `https`; vazio usa `https://1.1.1.1/dns-query`).
-- **Redirects da extensão:** `EXTENSION_IDS` e `FIREFOX_REDIRECT_URLS` são listas em JSON (`["id"]`), lidas como `TF_VAR_extension_ids` e `TF_VAR_firefox_redirect_urls` pelo `release.yml` e pelo `terraform-plan.yml`. Se a variável não existir, vale `[]` e o `terraform apply` da release remove esses redirects do client `device`: defina as duas antes de publicar a extensão. Crie-as também no nível do repositório, não só no ambiente `production`: o `terraform-plan.yml` roda sem ambiente e, sem elas, o plan das PRs mostra a remoção dos redirects.
-- **Secrets:** `AWS_ROLE_ARN`, `TF_STATE_BUCKET`, `GOOGLE_CLIENT_SECRET`.
+### 1. Acesso do GitHub à AWS (uma vez, na sua máquina)
 
-O job de build da extensão e do painel não usa o ambiente, então crie no nível do repositório as variáveis `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID` e `ADMIN_COGNITO_CLIENT_ID` (valores dos outputs do Terraform). O `release.yml` confere essas variáveis antes de empacotar e falha se alguma estiver vazia. Os leitores de configuração dos clientes só lançam erro quando o app abre, não durante o build do Vite.
+```powershell
+cd infra/github_access
+Copy-Item backend.hcl.example backend.hcl   # mesmo bucket de estado
+terraform init -backend-config=backend.hcl
+terraform plan -var state_bucket_name=<bucket-do-estado> -out plan.tfplan
+terraform apply plan.tfplan
+```
 
-O workflow passa esses valores ao Terraform por `TF_VAR_*`, gera `release.tfplan` com `plan -out` e aplica exatamente esse arquivo. O `Terraform Plan` das PRs não usa o ambiente (para não pedir aprovação a cada PR), então crie as mesmas variáveis e segredos também no nível do repositório.
+Cria o provedor OIDC e a role `block-apps-github-release`, que só aceita o environment `production` deste repositório. A AWS permite um único provedor OIDC do GitHub por conta: se já existir, importe-o com `terraform import aws_iam_openid_connect_provider.github <arn>`.
+
+- O repositório usa o [formato imutável do `sub`](https://docs.github.com/en/actions/reference/security/oidc), com os IDs do dono e do repositório. Confira com `gh api repos/<dono>/<repo>/actions/oidc/customization/sub`.
+- A role não altera a si mesma nem lê o estado do `dev`. Cognito, API Gateway, SES, ACM e CloudFront usam identificadores gerados, então nesses serviços ela alcança também os recursos do `dev`. Ela também cria roles `block-apps-production-*`, o que na prática permite ampliar os próprios poderes. A proteção é o revisor obrigatório.
+
+### 2. Environment `production`
+
+Em Settings > Environments > `production`:
+
+- **Required reviewers:** quem aprova cada deploy. **Deployment branches:** só `main`. Configure os dois antes de criar os secrets.
+- **Secrets:** `AWS_ROLE_ARN` (output `release_role_arn`), `TF_STATE_BUCKET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ZONE_ID`, `ROOT_DOMAIN`, `INITIAL_ADMIN_EMAIL`, `ALARM_EMAIL` e `GOOGLE_CLIENT_SECRET`.
+- **Variables:** `HOSTED_DOMAIN_PREFIX`, `GOOGLE_CLIENT_ID`, `SEND_EMAIL_WITH_SES` (`true` só depois da saída do sandbox), `EXTENSION_IDS` e `FIREFOX_REDIRECT_URLS` (listas em JSON, como `["id"]`). Se as duas últimas faltarem, vale `[]` e o deploy remove esses redirects: defina-as antes de publicar as extensões.
+
+### 3. Variáveis do repositório
+
+O build da extensão e do painel não usa o environment. Crie no nível do repositório `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID` e `ADMIN_COGNITO_CLIENT_ID`, com os outputs do Terraform de produção. O `release.yml` falha se alguma estiver vazia, então o primeiro `apply` de produção é feito na sua máquina.
+
+O `Terraform Plan` das PRs é do `dev` e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
 
 ### Ordem segura ao publicar a restrição por client das rotas /admin
 
@@ -138,7 +158,7 @@ O workflow passa esses valores ao Terraform por `TF_VAR_*`, gera `release.tfplan
 
 ## Host do resolvedor DNS (`dns_host`)
 
-A Lambda `api` gera o perfil iOS `GET /dns/profile.mobileconfig` apontando para `https://<dns_host>/dns-query/<token>`. O host vem da variável Terraform `dns_host` (módulo `api` e ambiente `dev`), que vira a variável de ambiente `DNS_HOST` da Lambda. Em produção, defina a variável `DNS_HOST` do GitHub (usada em `release.yml` e `terraform-plan.yml` como `TF_VAR_dns_host`); localmente, use `dns_host` no `terraform.tfvars`.
+A Lambda `api` gera o perfil iOS `GET /dns/profile.mobileconfig` apontando para `https://<dns_host>/dns-query/<token>`. O host vem da variável Terraform `dns_host` (módulo `api` e ambiente `dev`), que vira a variável de ambiente `DNS_HOST` da Lambda. O ambiente de produção ainda não a define; localmente, use `dns_host` no `terraform.tfvars`.
 
 - O valor precisa ser só o hostname em minúsculas (`dns.exemplo.com`), sem `https://`, porta, caminho ou espaço. O Terraform recusa outro formato no `plan` e a Lambda falha ao atender a primeira chamada com o log `invalid dns host configuration`.
 - Ele precisa casar com o domínio público do resolvedor DoH: é esse nome que o iPhone vai consultar, com o certificado TLS correspondente. A Lambda `dns` recebe o mesmo `DNS_HOST` (via `var.dns_host`), para os dois lados ficarem alinhados.
@@ -156,7 +176,7 @@ O módulo `api` publica a função `<prefixo>-dns` (handler `index.dnsHandler`, 
 - **Throttling próprio.** As rotas têm `route_settings` com `dns_throttling_rate_limit` (500 por segundo) e `dns_throttling_burst_limit` (1000), bem acima do padrão da API (50 e 100), porque uma tela abre dezenas de consultas de uma vez e o limite é por rota, somando todos os usuários. Acima disso o API Gateway responde `429` e o aparelho fica sem resolver DNS: ajuste ao volume real.
 - **Alarmes.** `dns-query-4xx` (4xx somando GET e POST nas rotas, que inclui o `429` de throttling: o HTTP API não tem métrica separada; as rotas têm `detailed_metrics_enabled`; limite `dns_client_error_alarm_threshold`), `dns-lambda-throttles` (Lambda `dns` limitada pela concorrência) e um alarme por métrica do resolvedor no namespace `BlockApps/Dns` (métricas EMF gravadas no log da Lambda): `DnsFailOpen` (qualquer ocorrência alarma), `DnsTokenLookupFailure` e `DnsUpstreamFailure`. Todos publicam no tópico `<prefixo>-alarms`.
 - **O log de acesso não grava o caminho.** O formato do log de acesso usa `$context.routeKey` (que mostra `/dns-query/{token}`) e não inclui `$context.path` nem `requestOverride`, porque o token está no caminho. Não adicione esses campos.
-- **Ordem de publicação.** Primeiro `terraform apply` (cria a função, as rotas e os alarmes, e exige `lambda.zip` com o `dnsHandler`, então empacote antes), depois o `release.yml`. Defina antes as variáveis `DNS_HOST` e `DNS_UPSTREAM_URL` do GitHub, e o domínio e o certificado do hostname.
+- **Ordem de publicação.** Primeiro `terraform apply` (cria a função, as rotas e os alarmes, e exige `lambda.zip` com o `dnsHandler`, então empacote antes), depois o `release.yml`. Defina antes o `dns_host` do ambiente, o domínio e o certificado do hostname.
 
 ## O que a infraestrutura garante (e o que não)
 

@@ -55,11 +55,11 @@ export class AppRulesSync {
     try {
       await this.downloadAndPushRulesOf(accountId)
     } catch (syncFailure) {
-      if (!(await this.wasAccountDeleted())) throw syncFailure
+      if (!(await this.releaseRulesAfterRefusal())) throw syncFailure
     }
   }
 
-  private wasAccountDeleted(): Promise<boolean> {
+  private releaseRulesAfterRefusal(): Promise<boolean> {
     return this.dependencies.deletedAccountRules
       .releaseRulesIfAccountWasDeleted()
       .catch(() => false)

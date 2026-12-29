@@ -1,5 +1,5 @@
 import { ApiError, describeApiFailure } from '@block-apps/api'
-import { readFailureCode } from '../../session/readFailureCode'
+import { isDeletionInProgressFailure } from '../../session/accountDeletionFailures'
 import { RuleDraftError } from '../drafts/RuleDraftError'
 
 const DUPLICATED_RULE_ERROR = 'rule already exists'
@@ -14,7 +14,7 @@ const MESSAGE_BY_STATUS: ReadonlyMap<number, string> = new Map([
 ])
 
 function describeConflict(failure: ApiError): string {
-  if (readFailureCode(failure) === 'account-deletion-in-progress') {
+  if (isDeletionInProgressFailure(failure)) {
     return 'A exclusão desta conta está em andamento. Não dá mais para mudar as regras.'
   }
   if (failure.message === DUPLICATED_RULE_ERROR) {

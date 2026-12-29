@@ -1,50 +1,46 @@
 import { ApiError } from '@block-apps/api'
 import { describe, expect, it, vi } from 'vitest'
-import {
-  ACCOUNT_DELETED_NOTICE,
-  EndLostSessionUseCase,
-  SESSION_EXPIRED_NOTICE,
-} from '../EndLostSessionUseCase'
+import { EndLostSessionUseCase, SESSION_EXPIRED_NOTICE } from '../EndLostSessionUseCase'
 
-function createUseCase(idToken: string | null, signOut = vi.fn(async () => undefined)) {
-  const endLostSession = new EndLostSessionUseCase({ signOut }, { currentIdToken: async () => idToken })
-  return { endLostSession, signOut }
+function createUseCase(idToken: string | null) {
+  const leaveDeletedAccount = vi.fn(async () => undefined)
+  const reloadSession = vi.fn(async () => undefined)
+  const endLostSession = new EndLostSessionUseCase({
+    leaveDeletedAccount: { leaveDeletedAccount },
+    userSession: { currentIdToken: async () => idToken },
+    reloadSession,
+  })
+  return { endLostSession, leaveDeletedAccount, reloadSession }
 }
 
 describe('EndLostSessionUseCase', () => {
-  const accountDeleted = new ApiError(410, 'account deleted', { code: 'account-deleted' })
+  it('leaves the account when it was deleted, with no login notice', async () => {
+    const { endLostSession, leaveDeletedAccount } = createUseCase('token')
+    const accountDeleted = new ApiError(410, 'account deleted', { code: 'account-deleted' })
 
-  it('signs out when the account was deleted', async () => {
-    const { endLostSession, signOut } = createUseCase('token')
-
-    expect(await endLostSession.endLostSession(accountDeleted)).toBe(ACCOUNT_DELETED_NOTICE)
-    expect(signOut).toHaveBeenCalledOnce()
+    expect(await endLostSession.endLostSession(accountDeleted)).toBeNull()
+    expect(leaveDeletedAccount).toHaveBeenCalledOnce()
   })
 
-  it('still warns when the server does not revoke the session', async () => {
-    const failingSignOut = vi.fn(async () => Promise.reject(new Error('offline')))
-    const { endLostSession } = createUseCase('token', failingSignOut)
+  it.each([new ApiError(401, 'Unauthorized'), new Error('Sessão expirada')])(
+    'explains an expired session only after it was forgotten: %s',
+    async (failure) => {
+      const forgotten = createUseCase(null)
 
-    expect(await endLostSession.endLostSession(accountDeleted)).toBe(ACCOUNT_DELETED_NOTICE)
-  })
-
-  it('explains an expired session only after it was forgotten', async () => {
-    const unauthorized = new ApiError(401, 'Unauthorized')
-
-    expect(await createUseCase(null).endLostSession.endLostSession(unauthorized)).toBe(
-      SESSION_EXPIRED_NOTICE,
-    )
-    expect(await createUseCase('token').endLostSession.endLostSession(unauthorized)).toBeNull()
-  })
+      expect(await forgotten.endLostSession.endLostSession(failure)).toBe(SESSION_EXPIRED_NOTICE)
+      expect(forgotten.reloadSession).toHaveBeenCalledOnce()
+      expect(await createUseCase('token').endLostSession.endLostSession(failure)).toBeNull()
+    },
+  )
 
   it.each([
     ['a 410 without the account code', new ApiError(410, 'gone')],
     ['a deletion in progress', new ApiError(409, 'x', { code: 'account-deletion-in-progress' })],
     ['a network failure', new TypeError('Failed to fetch')],
   ])('keeps the session after %s', async (_situation, failure) => {
-    const { endLostSession, signOut } = createUseCase('token')
+    const { endLostSession, leaveDeletedAccount } = createUseCase('token')
 
     expect(await endLostSession.endLostSession(failure)).toBeNull()
-    expect(signOut).not.toHaveBeenCalled()
+    expect(leaveDeletedAccount).not.toHaveBeenCalled()
   })
 })

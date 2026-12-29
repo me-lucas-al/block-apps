@@ -35,7 +35,7 @@ apps/
   extension/manifest/  gera o manifest.json por navegador
   extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,adult,keywords,navigation,private-browsing}/, device/, popup/{components/{account,auth/fields,layout,rules/{form,list,protections,schedule},status},hooks,login,services}/, background/, blocked/
   admin/src/         ports/, adapters/, components/{account,feedback,forms,layout,totp,users}/, hooks/, login/, screens/, services/, users/
-  web/src/           ports/, adapters/, routing/, services/, session/, rules/{overview,drafts,texts,changes,failures}/, hooks/{,interaction,rules,session}/, login/{failures,google}/, components/{forms,layout,schedule/{,preview},rules/{form,list,protections,schedule}}/, screens/{access/{google,login,password-reset,sign-up},account/{,navigation,rules},public/privacy}/, styles/
+  web/src/           ports/, adapters/, routing/, services/, session/, account/{deletion,password}/, devices/protection/, rules/{overview,drafts,texts,changes,failures}/, hooks/{,interaction,rules,session}/, login/{failures,google}/, components/{account,forms,layout,schedule/{,preview},rules/{form,list,protections,schedule}}/, screens/{access/{google,login,password-reset,sign-up},account/{,devices,navigation,rules,settings},public/privacy}/, styles/
   mobile/
     src/             ports/{appchoice,blocker,device,disclosure,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, disclosure/, rules/, errors/, sync/, services/, hooks/{device,disclosure,rules,session}/, login/, screens/{auth,home}/, components/{disclosure,home,protection,rules,ui}/, device/, background/
     modules/app-blocker/

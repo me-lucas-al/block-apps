@@ -1,0 +1,27 @@
+.account-page { display: grid; gap: 1.5rem; min-width: 0; max-width: 42rem; }
+.account-page > div:empty { position: absolute; }
+.account-page h1:focus, .account-page h3:focus { outline: none; }
+.account-page h3 { margin: 0; font: 600 1.15rem/1.4 var(--display); }
+.account-block { display: grid; justify-items: start; gap: 1rem; min-width: 0; }
+.account-page > .account-block { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.account-block ul { display: grid; gap: 0.4rem; margin: 0; padding-left: 1.3rem; }
+.account-form { width: 100%; max-width: 25rem; }
+.account-email { min-width: 0; overflow-wrap: anywhere; }
+.account-note { color: var(--ink-soft); font-size: 0.95rem; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.account-deletion .account-form { margin-top: 0.5rem; padding: 1.25rem; border: 1px solid var(--error); border-radius: 6px; max-width: 32rem; }
+
+.button-danger { border-color: var(--error); background: var(--error); }
+.button-danger-quiet { border-color: var(--error); background: transparent; color: var(--error); }
+.button-danger-quiet:hover { background: var(--surface); filter: none; }
+
+.devices { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.device { display: grid; gap: 0.5rem; min-width: 0; padding: 1.25rem; border-radius: 6px; background: var(--surface); }
+.device::before { content: ''; height: 0.6rem; margin-bottom: 0.5rem; background: var(--shut); }
+.device[data-protection='off']::before { background: linear-gradient(90deg, var(--shut) 0 36%, var(--open) 36% 64%, var(--shut) 64%); }
+.device[data-protection='unknown']::before { background: var(--line); }
+.device-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1rem; }
+.device-heading p { color: var(--ink-soft); font-size: 0.95rem; }
+.device-state { margin-top: 0.5rem; font-weight: 600; }
+.device[data-protection='off'] .device-state { color: var(--error); }
+.device-next-step { padding-top: 0.75rem; border-top: 1px solid var(--line); }

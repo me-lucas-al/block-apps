@@ -7,6 +7,12 @@ export type DeviceStatus = {
   readonly adminActive: boolean | null
 }
 
+export type ReportedDevice = DeviceStatus & { readonly lastSeen: string }
+
+export interface ReportedDeviceReader {
+  listDevices(): Promise<readonly ReportedDevice[]>
+}
+
 export interface DeviceRepository {
   reportStatus(status: DeviceStatus): Promise<void>
 }

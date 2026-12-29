@@ -1,5 +1,6 @@
 import type { PublicLinks } from '../../adapters/readPublicLinks'
 import type { PublicRouteName } from '../../routing/routes'
+import { AccountDeletedPage } from './AccountDeletedPage'
 import { AccountDeletionPage } from './AccountDeletionPage'
 import { HomePage } from './HomePage'
 import { NotFoundPage } from './NotFoundPage'
@@ -21,6 +22,8 @@ export function PublicPage({ routeName, publicLinks }: PublicPageProps) {
       return <TermsPage supportEmail={publicLinks.supportEmail} />
     case 'accountDeletion':
       return <AccountDeletionPage supportEmail={publicLinks.supportEmail} />
+    case 'accountDeleted':
+      return <AccountDeletedPage />
     case 'notFound':
       return <NotFoundPage />
   }

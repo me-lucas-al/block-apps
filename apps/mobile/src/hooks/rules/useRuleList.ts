@@ -4,66 +4,67 @@ import { describeAppFailure } from '../../errors/describeAppFailure'
 import { keepListedTypes } from '../../rules/keepListedTypes'
 import { useServices } from '../../services/ServicesContext'
 
-export type RuleListState = ReturnType<typeof useRuleList>
-
 export function useRuleList() {
   const { ruleRepository, pendingRuleChanges, rulesSync, listedTargetTypes, userSession } = useServices()
   const [rules, setRules] = useState<BlockRule[]>([])
   const [pendingChanges, setPendingChanges] = useState<PendingRuleChange[]>([])
   const [hasLoadedRules, setHasLoadedRules] = useState(false)
-  const [reloadFailed, setReloadFailed] = useState(false)
   const [retrying, setRetrying] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [reloadError, setReloadError] = useState<string | null>(null)
   const [appliedVersion, setAppliedVersion] = useState(0)
 
-  const showReloadFailure = useCallback((failure: unknown) => {
-    setReloadFailed(true)
-    setError(describeAppFailure(failure))
-  }, [])
+  const applyRulesOnDevice = useCallback(
+    async (allRules: BlockRule[], currentPendingChanges: PendingRuleChange[]) => {
+      try {
+        const accountId = await userSession.currentUserId()
+        if (accountId) await rulesSync.push(allRules, currentPendingChanges, accountId)
+      } catch (failure: unknown) {
+        setReloadError(describeAppFailure(failure))
+      }
+      setAppliedVersion((version) => version + 1)
+    },
+    [rulesSync, userSession],
+  )
 
   const reloadRules = useCallback(async () => {
     await pendingRuleChanges.applyDueChanges().catch(() => undefined)
-    const allRules = await ruleRepository.list()
-    const currentPendingChanges = await pendingRuleChanges.listPendingChanges()
-    setRules(keepListedTypes(allRules, listedTargetTypes))
-    setPendingChanges(currentPendingChanges)
-    setHasLoadedRules(true)
-    setReloadFailed(false)
-    setError(null)
     try {
-      const accountId = await userSession.currentUserId()
-      if (accountId) await rulesSync.push(allRules, currentPendingChanges, accountId)
+      const allRules = await ruleRepository.list()
+      const currentPendingChanges = await pendingRuleChanges.listPendingChanges()
+      setRules(keepListedTypes(allRules, listedTargetTypes))
+      setPendingChanges(currentPendingChanges)
+      setHasLoadedRules(true)
+      setReloadError(null)
+      await applyRulesOnDevice(allRules, currentPendingChanges)
     } catch (failure: unknown) {
-      showReloadFailure(failure)
+      setReloadError(describeAppFailure(failure))
+      throw failure
     }
-    setAppliedVersion((version) => version + 1)
-  }, [ruleRepository, pendingRuleChanges, rulesSync, listedTargetTypes, userSession, showReloadFailure])
+  }, [ruleRepository, pendingRuleChanges, listedTargetTypes, applyRulesOnDevice])
 
-  const reloadRulesOrShowFailure = useCallback(
-    () => reloadRules().catch(showReloadFailure),
-    [reloadRules, showReloadFailure],
+  const reloadRulesInBackground = useCallback(
+    () => reloadRules().catch(() => undefined),
+    [reloadRules],
   )
 
   const retryLoadingRules = async () => {
     setRetrying(true)
-    await reloadRulesOrShowFailure()
+    await reloadRulesInBackground()
     setRetrying(false)
   }
 
   useEffect(() => {
-    void reloadRulesOrShowFailure()
-    return ruleRepository.subscribeToRuleChanges(() => void reloadRulesOrShowFailure())
-  }, [reloadRulesOrShowFailure, ruleRepository])
+    void reloadRulesInBackground()
+    return ruleRepository.subscribeToRuleChanges(() => void reloadRulesInBackground())
+  }, [reloadRulesInBackground, ruleRepository])
 
   return {
     rules,
     pendingChanges,
     hasLoadedRules,
-    reloadFailed,
+    reloadError,
     retrying,
-    error,
     appliedVersion,
-    setError,
     reloadRules,
     retryLoadingRules,
   }

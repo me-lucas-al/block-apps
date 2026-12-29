@@ -40,8 +40,12 @@ export function AddGroupRuleScreen({ groupSelection, onSubmit, onCancel }: AddGr
         onWindowsChange={form.setWindows}
       />
       <Notice tone="danger" message={form.error} />
-      <Button label="Bloquear" onPress={() => void form.submitGroupRule()} />
-      <Button label="Cancelar" variant="secondary" onPress={onCancel} />
+      <Button
+        label={form.submitting ? 'Bloqueando…' : 'Bloquear'}
+        busy={form.submitting}
+        onPress={() => void form.submitGroupRule()}
+      />
+      <Button label="Cancelar" variant="secondary" disabled={form.submitting} onPress={onCancel} />
     </FormScreen>
   )
 }

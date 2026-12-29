@@ -36,13 +36,13 @@ describe('useRuleList', () => {
   it('reports a failed first load without pretending the rules were loaded', async () => {
     services.ruleRepository.list.mockRejectedValueOnce(new Error('offline'))
     const { result: ruleList } = renderHook(() => useRuleList())
-    await waitFor(() => expect(ruleList.current.error).not.toBeNull())
+    await waitFor(() => expect(ruleList.current.reloadError).not.toBeNull())
     expect(ruleList.current.hasLoadedRules).toBe(false)
 
     services.ruleRepository.list.mockResolvedValueOnce([ALWAYS_BLOCKED_RULE])
     await act(() => ruleList.current.retryLoadingRules())
 
-    expect(ruleList.current).toMatchObject({ hasLoadedRules: true, error: null, retrying: false })
+    expect(ruleList.current).toMatchObject({ hasLoadedRules: true, reloadError: null, retrying: false })
     expect(ruleList.current.rules).toEqual([ALWAYS_BLOCKED_RULE])
   })
 
@@ -54,7 +54,7 @@ describe('useRuleList', () => {
     services.ruleRepository.list.mockRejectedValueOnce(new Error('offline'))
     await act(async () => services.reloads.notifyChange())
 
-    expect(ruleList.current.error).not.toBeNull()
+    expect(ruleList.current.reloadError).not.toBeNull()
     expect(ruleList.current.rules).toEqual([ALWAYS_BLOCKED_RULE])
   })
 
@@ -63,7 +63,7 @@ describe('useRuleList', () => {
     services.rulesSync.push.mockRejectedValueOnce(new Error('native failure'))
     const { result: ruleList } = renderHook(() => useRuleList())
 
-    await waitFor(() => expect(ruleList.current.error).not.toBeNull())
+    await waitFor(() => expect(ruleList.current.reloadError).not.toBeNull())
     expect(ruleList.current.rules).toEqual([ALWAYS_BLOCKED_RULE])
   })
 })

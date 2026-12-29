@@ -1,23 +1,26 @@
 import type { NewBlockRule } from '@block-apps/api'
 import type { BlockRule } from '@block-apps/core'
+import { useState } from 'react'
 import { describeAppFailure } from '../../errors/describeAppFailure'
 import { useServices } from '../../services/ServicesContext'
 import { useRuleList } from './useRuleList'
 
+export type BlockRulesState = ReturnType<typeof useBlockRules>
+
 export function useBlockRules() {
   const { ruleRepository, pendingRuleChanges, groupSelection, selectionRemovalHolder } = useServices()
-  const ruleList = useRuleList()
-  const { reloadRules, setError } = ruleList
+  const { reloadRules, reloadError, ...ruleList } = useRuleList()
+  const [changeError, setChangeError] = useState<string | null>(null)
 
   const changeRulesThenReload = async (change: () => Promise<unknown>) => {
+    setChangeError(null)
     try {
-      setError(null)
       await change()
-      await reloadRules()
     } catch (failure: unknown) {
-      setError(describeAppFailure(failure))
+      setChangeError(describeAppFailure(failure))
       throw failure
     }
+    await reloadRules()
   }
 
   const cancelPendingChangeAndSelectionRemoval = async (ruleId: string) => {
@@ -41,13 +44,15 @@ export function useBlockRules() {
       await reloadRules()
       return true
     } catch (failure: unknown) {
-      setError(describeAppFailure(failure))
+      setChangeError(describeAppFailure(failure))
       return false
     }
   }
 
   return {
     ...ruleList,
+    error: changeError ?? reloadError,
+    reloadFailed: reloadError !== null,
     create: (rule: NewBlockRule) => changeRulesThenReload(() => ruleRepository.create(rule)),
     requestRemoval: (ruleId: string) =>
       changeRulesThenReload(() => pendingRuleChanges.requestRemoval(ruleId)).catch(() => undefined),

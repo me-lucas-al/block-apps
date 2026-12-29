@@ -5,6 +5,7 @@ import type { RuleKind } from '../../components/rules/form/RuleKindSelector'
 import { buildAppRule } from '../../rules/buildAppRule'
 import { buildKeywordRule } from '../../rules/buildKeywordRule'
 import { ruleErrorMessage } from '../../rules/ruleErrorMessage'
+import { useSingleSubmission } from '../forms/useSingleSubmission'
 
 type AndroidRuleFormDependencies = {
   createRule: (rule: NewBlockRule) => Promise<void>
@@ -17,10 +18,10 @@ export function useAndroidRuleForm({ createRule, closeForm }: AndroidRuleFormDep
   const [keyword, setKeyword] = useState('')
   const [mode, setMode] = useState<BlockMode>('always')
   const [windows, setWindows] = useState<TimeWindow[]>([BLANK_WINDOW])
-  const [submitting, setSubmitting] = useState(false)
+  const { submitting, submitOnce } = useSingleSubmission()
   const [error, setError] = useState<string | null>(null)
 
-  const submitRule = async () => {
+  const sendRule = async () => {
     const draft =
       kind === 'app'
         ? buildAppRule({ packageName, mode, windows })
@@ -28,14 +29,11 @@ export function useAndroidRuleForm({ createRule, closeForm }: AndroidRuleFormDep
     if (!draft.rule) return setError(ruleErrorMessage(draft.error))
 
     setError(null)
-    setSubmitting(true)
     try {
       await createRule(draft.rule)
       closeForm()
     } catch (failure: unknown) {
       setError(describeApiFailure(failure))
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -57,6 +55,6 @@ export function useAndroidRuleForm({ createRule, closeForm }: AndroidRuleFormDep
     setKeyword,
     setMode,
     setWindows,
-    submitRule,
+    submitRule: () => submitOnce(sendRule),
   }
 }

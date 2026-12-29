@@ -2,7 +2,7 @@ import type { BlockRule } from '@block-apps/core'
 import { spacing } from '@block-apps/design'
 import type { ReactElement, ReactNode } from 'react'
 import { FlatList, StyleSheet, Text, View } from 'react-native'
-import type { RuleListState } from '../../../hooks/rules/useRuleList'
+import type { BlockRulesState } from '../../../hooks/rules/useBlockRules'
 import { useTextStyles } from '../../../theme/useTextStyles'
 import { Notice } from '../../ui/Notice'
 import { EmptyRuleList } from './states/EmptyRuleList'
@@ -14,7 +14,7 @@ const NOT_LOADED_HINT = 'As regras que já estão neste aparelho continuam valen
 
 type RuleListProps = {
   ruleList: Pick<
-    RuleListState,
+    BlockRulesState,
     'error' | 'hasLoadedRules' | 'reloadFailed' | 'retrying' | 'retryLoadingRules'
   >
   rules: readonly BlockRule[]

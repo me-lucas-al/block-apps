@@ -1,0 +1,35 @@
+:root {
+  color-scheme: light dark;
+  --ground: #edf2f3;
+  --surface: #ffffff;
+  --ink: #14262f;
+  --ink-soft: #47606c;
+  --line: #b9c8ce;
+  --field-line: #6d8590;
+  --shut: #1d4155;
+  --open: #f5b83d;
+  --action: #1d4155;
+  --action-ink: #ffffff;
+  --link: #0a5f78;
+  --error: #a3261b;
+  --success: #1c6540;
+  --display: Bahnschrift, 'DIN Alternate', 'Avenir Next', 'Roboto Condensed', system-ui, sans-serif;
+  --text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0e1c23;
+    --surface: #162932;
+    --ink: #e6eef1;
+    --ink-soft: #a5bac3;
+    --line: #2d4551;
+    --field-line: #7b95a1;
+    --shut: #3b677e;
+    --action: #f5b83d;
+    --action-ink: #14262f;
+    --link: #8fd0e6;
+    --error: #ffb1a6;
+    --success: #8fdcb2;
+  }
+}

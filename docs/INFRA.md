@@ -163,7 +163,7 @@ O `Terraform Plan` das PRs é do `dev`, também lista só recursos e ações, e 
 
 ### Ordem segura ao publicar a restrição por client das rotas /admin
 
-1. Rode o `terraform apply` primeiro. Ele cria a variável `ADMIN_CLIENT_ID` da função `admin` e o segundo authorizer JWT (`cognito-jwt-admin`, com audiência só do client do painel) na rota `ANY /admin/{proxy+}`.
+1. Rode o `terraform apply` primeiro. Ele cria a variável `ADMIN_CLIENT_ID` da função `admin` e o segundo authorizer JWT (`cognito-jwt-admin`, com audiência só do client do painel) nas rotas `/admin/{proxy+}`.
 2. Só depois faça o release do backend. O `adminHandler` falha ao iniciar sem `ADMIN_CLIENT_ID`, então código novo com infraestrutura antiga derruba as rotas `/admin`.
 3. Confira que a variável do GitHub `ADMIN_COGNITO_CLIENT_ID` é igual ao output `admin_web_client_id` do Terraform. Se divergir, o painel é construído com um client que o authorizer e o backend recusam.
 
@@ -176,11 +176,15 @@ A Lambda `api` gera o perfil iOS `GET /dns/profile.mobileconfig` apontando para 
 - Vazio (padrão) desliga o recurso: a rota responde `404 dns blocking is not configured` e nenhum perfil é gerado.
 - **O Terraform não cria o domínio nem o certificado.** O hostname `dns_host` precisa de um domínio personalizado do API Gateway (ou outra frente) com certificado ACM e registro DNS apontando para a API, criados à parte. Sem isso o perfil aponta para um nome que não resolve.
 
+## Rotas autenticadas e CORS
+
+As rotas `/{proxy+}` e `/admin/{proxy+}` listam os métodos um a um (`authenticated_methods`). Não use `ANY`: ele também captura o `OPTIONS` que o navegador manda antes de cada chamada, o authorizer JWT responde `401` e o site, o painel e a extensão ficam sem API. Sem rota para `OPTIONS`, o API Gateway responde sozinho com a configuração de CORS.
+
 ## Resolvedor DoH (Lambda `dns`)
 
 O módulo `api` publica a função `<prefixo>-dns` (handler `index.dnsHandler`, mesmo pacote `lambda.zip`) e as rotas abertas `GET /dns-query/{token}` e `POST /dns-query/{token}`.
 
-- **Rotas abertas, e só elas.** As duas rotas usam `authorization_type = NONE`: o iPhone não manda JWT, e o segredo é o token do caminho. Elas são mais específicas que a rota gulosa `ANY /{proxy+}` (JWT), que continua valendo para todo o resto. A permissão de invocação da Lambda restringe o `source_arn` a `.../*/*/dns-query/*`.
+- **Rotas abertas, e só elas.** As duas rotas usam `authorization_type = NONE`: o iPhone não manda JWT, e o segredo é o token do caminho. Elas são mais específicas que as rotas gulosas `/{proxy+}` (JWT), que continua valendo para todo o resto. A permissão de invocação da Lambda restringe o `source_arn` a `.../*/*/dns-query/*`.
 - **IAM mínimo e só de leitura.** A role da `dns` é própria (não reaproveita a da `api`) e só tem `dynamodb:GetItem` e `dynamodb:Query` na tabela (sem o índice `due-changes`, sem escrita).
 - **Ambiente.** `TABLE_NAME`, `DNS_UPSTREAM_URL` (URL `https`, validada no Terraform e na Lambda; padrão `https://1.1.1.1/dns-query`) e `DNS_HOST`. Timeout de 3 segundos (`dns_timeout_seconds`); o upstream tem teto de 2 segundos.
 - **Concorrência.** `dns_reserved_concurrent_executions` (padrão `-1`, sem reserva) isola a rota aberta do resto da conta. Contas novas com limite baixo de concorrência não conseguem reservar; depois de aumentar a cota, reserve um valor (por exemplo 50) para um pico de consultas não consumir a concorrência da API.

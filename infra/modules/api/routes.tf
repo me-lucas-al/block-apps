@@ -1,3 +1,7 @@
+locals {
+  authenticated_methods = toset(["GET", "POST", "PUT", "PATCH", "DELETE"])
+}
+
 resource "aws_apigatewayv2_integration" "api_function" {
   api_id                 = aws_apigatewayv2_api.main.id
   integration_type       = "AWS_PROXY"
@@ -30,8 +34,10 @@ resource "aws_apigatewayv2_route" "health" {
 }
 
 resource "aws_apigatewayv2_route" "admin" {
+  for_each = local.authenticated_methods
+
   api_id             = aws_apigatewayv2_api.main.id
-  route_key          = "ANY /admin/{proxy+}"
+  route_key          = "${each.key} /admin/{proxy+}"
   target             = "integrations/${aws_apigatewayv2_integration.admin_function.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.cognito_admin.id
@@ -60,8 +66,10 @@ resource "aws_apigatewayv2_route" "dns_query_post" {
 }
 
 resource "aws_apigatewayv2_route" "protected" {
+  for_each = local.authenticated_methods
+
   api_id             = aws_apigatewayv2_api.main.id
-  route_key          = "ANY /{proxy+}"
+  route_key          = "${each.key} /{proxy+}"
   target             = "integrations/${aws_apigatewayv2_integration.api_function.id}"
   authorization_type = "JWT"
   authorizer_id      = aws_apigatewayv2_authorizer.cognito.id

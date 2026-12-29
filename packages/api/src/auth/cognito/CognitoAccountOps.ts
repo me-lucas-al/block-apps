@@ -47,6 +47,16 @@ export class CognitoAccountOps {
     })
   }
 
+  resendSignUpCode(email: string): Promise<void> {
+    const user = this.getUser(email)
+    return new Promise((resolve, reject) => {
+      user.resendConfirmationCode((err) => {
+        if (err) reject(err)
+        else resolve()
+      })
+    })
+  }
+
   forgotPassword(email: string): Promise<void> {
     const user = this.getUser(email)
     return new Promise((resolve, reject) => {

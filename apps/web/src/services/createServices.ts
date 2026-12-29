@@ -1,15 +1,21 @@
 import {
   type Authenticator,
   CognitoAuthenticator,
+  HttpAccountGateway,
   HttpApiClient,
+  HttpDeviceRepository,
   LocalUserSession,
+  type ReportedDeviceReader,
   type UserSession,
 } from '@block-apps/api'
+import { DeleteOwnAccountUseCase } from '../account/deletion/DeleteOwnAccountUseCase'
+import { LeaveDeletedAccountUseCase } from '../account/deletion/LeaveDeletedAccountUseCase'
 import type { AccountConfig } from '../adapters/readAccountConfig'
 import { WebPendingGoogleSignInStore } from '../adapters/WebPendingGoogleSignInStore'
 import { WebSessionStorage } from '../adapters/WebSessionStorage'
 import { CompleteGoogleSignInUseCase } from '../login/google/CompleteGoogleSignInUseCase'
 import { StartGoogleSignInUseCase } from '../login/google/StartGoogleSignInUseCase'
+import { replacePath } from '../routing/navigation'
 import { PATHS } from '../routing/routes'
 
 export type Services = {
@@ -19,6 +25,10 @@ export type Services = {
   readonly googleSignInAvailable: boolean
   readonly startGoogleSignIn: StartGoogleSignInUseCase
   readonly completeGoogleSignIn: CompleteGoogleSignInUseCase
+  readonly reloadSession: () => Promise<void>
+  readonly deviceReader: ReportedDeviceReader
+  readonly deleteOwnAccount: DeleteOwnAccountUseCase
+  readonly leaveDeletedAccount: LeaveDeletedAccountUseCase
 }
 
 export function createServices(config: AccountConfig): Services {
@@ -54,5 +64,11 @@ export function createServices(config: AccountConfig): Services {
       openAuthorizePage: (authorizeUrl) => window.location.assign(authorizeUrl),
     }),
     completeGoogleSignIn: new CompleteGoogleSignInUseCase(googleSignIn),
+    reloadSession: () => userSession.reloadFromStorage(),
+    deviceReader: new HttpDeviceRepository(apiClient),
+    deleteOwnAccount: new DeleteOwnAccountUseCase(new HttpAccountGateway(apiClient), userSession),
+    leaveDeletedAccount: new LeaveDeletedAccountUseCase(authenticator, () =>
+      replacePath(PATHS.accountDeleted),
+    ),
   }
 }

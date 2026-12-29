@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AccountNavigation } from '../../components/layout/AccountNavigation'
 import { useSignOut } from '../../hooks/useSignOut'
 
 type SignedInLayoutProps = {
@@ -19,6 +20,7 @@ export function SignedInLayout({ email, children }: SignedInLayoutProps) {
           Sair
         </button>
       </div>
+      <AccountNavigation />
       {children}
     </div>
   )

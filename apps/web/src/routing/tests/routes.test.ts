@@ -11,6 +11,9 @@ describe('readRouteName', () => {
     ['/criar-conta', 'signUp'],
     ['/entrar/google', 'googleCallback'],
     ['/conta', 'account'],
+    ['/conta/aparelhos', 'accountDevices'],
+    ['/conta/configuracoes', 'accountSettings'],
+    ['/conta-excluida', 'accountDeleted'],
   ])('opens %s as %s', (pathname, routeName) => {
     expect(readRouteName(pathname)).toBe(routeName)
   })
@@ -27,6 +30,8 @@ describe('readRouteName', () => {
 describe('isAccountRoute', () => {
   it('separates the public pages from the account area', () => {
     expect(isAccountRoute('googleCallback')).toBe(true)
+    expect(isAccountRoute('accountDevices')).toBe(true)
+    expect(isAccountRoute('accountDeleted')).toBe(false)
     expect(isAccountRoute('privacy')).toBe(false)
     expect(isAccountRoute('notFound')).toBe(false)
   })

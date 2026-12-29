@@ -14,6 +14,13 @@ function listVariablesRequiredByTheApp() {
   return [...requiredNames].map(([, name]) => name)
 }
 
+function buildValidEnvironment() {
+  const environment = Object.fromEntries(
+    listVariablesRequiredByTheApp().map((name) => [name, 'private-value']),
+  )
+  return { ...environment, EXPO_PUBLIC_API_URL: 'https://private-value.test' }
+}
+
 function checkVariables(environment) {
   return spawnSync(process.execPath, [SCRIPT_PATH], { env: environment, encoding: 'utf8' })
 }
@@ -29,12 +36,20 @@ describe('requireEasBuildVariables', () => {
   })
 
   it('passes without printing any value when all are set', () => {
-    const environment = Object.fromEntries(
-      listVariablesRequiredByTheApp().map((name) => [name, 'private-value']),
-    )
-    const { status, stdout, stderr } = checkVariables(environment)
+    const { status, stdout, stderr } = checkVariables(buildValidEnvironment())
 
     expect(status).toBe(0)
     expect(stdout + stderr).not.toContain('private-value')
+  })
+
+  it.each([
+    ['EXPO_PUBLIC_API_URL', 'http://private-value.test'],
+    ['EXPO_PUBLIC_COGNITO_HOSTED_DOMAIN', 'https://private-value.test'],
+  ])('rejects a malformed %s without printing it', (name, malformedText) => {
+    const { status, stderr } = checkVariables({ ...buildValidEnvironment(), [name]: malformedText })
+
+    expect(status).toBe(1)
+    expect(stderr).toContain(name)
+    expect(stderr).not.toContain('private-value')
   })
 })

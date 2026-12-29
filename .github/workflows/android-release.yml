@@ -51,14 +51,12 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
           BUILD_REPORT: ${{ runner.temp }}/eas-build.json
-          BUILD_LOG: ${{ runner.temp }}/eas-build.log
         run: |
           build_exit_code=0
-          eas build --platform android --profile production --non-interactive --json > "$BUILD_REPORT" 2> "$BUILD_LOG" || build_exit_code=$?
+          eas build --platform android --profile production --non-interactive --json > "$BUILD_REPORT" 2> /dev/null || build_exit_code=$?
           jq -r '.[] | "Build \(.id): \(.status)"' "$BUILD_REPORT" || true
           if [ "$build_exit_code" -ne 0 ]; then
-            tail -n 20 "$BUILD_LOG" | sed -E 's#https?://[^[:space:]]+#[link hidden]#g'
-            echo "::error::The EAS build failed. Open the project on expo.dev to read the full log."
+            echo "::error::The EAS build failed. Read the full log on expo.dev. If no build was created there, check the token, the project ID and the signing key (docs/LAUNCH.md)."
           fi
           exit "$build_exit_code"
         working-directory: apps/mobile

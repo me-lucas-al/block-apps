@@ -44,7 +44,7 @@ Roda só por disparo manual (`workflow_dispatch`) a partir da branch `main`:
 - Opcional, pela entrada `submit_ios`: compila o app iOS no EAS e envia ao TestFlight (ver IOS.md).
 
 ### Build Android de produção (`.github/workflows/android-release.yml`)
-Roda só por disparo manual na `main`, com o environment `production`: confere os secrets e as variáveis da EAS e gera o AAB com `eas build`. O envio à Play Store é manual. O log mostra só o ID e o estado do build, porque é público (ver LAUNCH.md, seção 5).
+Roda só por disparo manual na `main`, com o environment `production`: confere os secrets e as variáveis da EAS e gera o AAB com `eas build`. O envio à Play Store é manual. O log é público, então mostra só o ID e o estado do build ou uma mensagem fixa de erro (ver LAUNCH.md, seção 5).
 
 ## Próximos Passos
 

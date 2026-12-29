@@ -13,6 +13,7 @@ Para ver o que está aberto agora, use `gh issue list` e a lista de PRs do repos
 | Extensão Chrome/Edge (`extension`) | Pronto | MV3, blocking declarativo, busca protegida, Google PKCE, anti-anônimo |
 | App Android (`mobile`) | Pronto | React Native + módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin |
 | Painel Web Administrativo (`admin`) | Pronto | Vite/React, gerenciamento de usuários, MFA TOTP obrigatório, entrada por e-mail e senha |
+| Site para usuários (`web`) | Em andamento | Páginas públicas, login por senha e Google, cadastro e recuperação de senha. Faltam regras, aparelhos, conta e hospedagem (ver LAUNCH.md) |
 | CI/CD no GitHub Actions | Pronto | Typecheck, testes unitários, formatação e validação Terraform, build iOS, release |
 | App iOS (Screen Time API) | Em validação | Código pronto e compilado em CI; falta entitlement Family Controls e validação em aparelho (ver IOS.md) |
 | Bloqueio de sites por DNS no iPhone | Só o servidor | Backend e Terraform prontos. Nenhum app chama `POST /dns/profile` ou baixa o `.mobileconfig` ainda; o domínio e o certificado do `dns_host` são criados à parte (ver BACKEND.md e INFRA.md) |
@@ -22,7 +23,7 @@ Para ver o que está aberto agora, use `gh issue list` e a lista de PRs do repos
 
 ### CI (`.github/workflows/ci.yml`)
 Roda em toda PR e em todo push para `main`:
-- `check`: validação estrita sem `any` (`pnpm check:no-any`), `pnpm typecheck`, `pnpm test` (com DynamoDB local como serviço do job), empacotamento da Lambda e build da extensão (Chrome e Firefox) e do painel administrativo.
+- `check`: validação estrita sem `any` (`pnpm check:no-any`), `pnpm typecheck`, `pnpm test` (com DynamoDB local como serviço do job), empacotamento da Lambda e build da extensão (Chrome e Firefox), do painel administrativo e do site para usuários.
 - `android`: gera projeto nativo com `expo prebuild` e compila/testa o módulo Kotlin (`./gradlew :app-blocker:testDebugUnitTest`).
 - `ios-core`: `swift test` do pacote `BlockingCore` num contêiner Swift em Linux.
 - `ios-lint`: SwiftLint em modo estrito sobre o módulo iOS e as extensões; exige tipo explícito em toda declaração (`explicit_type_interface`).

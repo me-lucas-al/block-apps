@@ -74,14 +74,14 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 ## 4. Site para usuários
 
-- [ ] Criar `apps/web` (Vite + React, mesmo padrão do painel), reutilizando `packages/api` e `packages/core`.
+- [x] Criar `apps/web` (Vite + React, mesmo padrão do painel), reutilizando `packages/api` e `packages/core`.
 - [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API.
 - [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`.
-- [ ] Entrar, criar conta, confirmar e-mail e recuperar senha.
+- [x] Entrar, criar conta, confirmar e-mail e recuperar senha.
 - [ ] Regras: criar, editar e pedir remoção, com a mesma espera de segurança.
 - [ ] Aparelhos: lista e estado.
 - [ ] Conta: trocar senha e excluir.
-- [ ] Páginas públicas: apresentação, links das lojas, política de privacidade, termos e como excluir a conta.
+- [x] Páginas públicas: apresentação, links das lojas, política de privacidade, termos e como excluir a conta.
 
 ## 5. Android
 

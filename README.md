@@ -57,6 +57,7 @@ flowchart TD
 | **Extensão Chrome/Edge (`apps/extension`)** | ✅ Pronto | Declarative Net Request, palavras de busca proibidas, Google PKCE, anti-anônimo |
 | **App Android (`apps/mobile`)** | ✅ Pronto | React Native + Módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin; palavras de busca, conteúdo adulto e aba anônima aplicados nos navegadores (falta validar em aparelho, veja `docs/ROADMAP.md`) |
 | **Painel Web (`apps/admin`)** | ✅ Pronto | Gestão de usuários, MFA TOTP obrigatório para admins |
+| **Site para usuários (`apps/web`)** | 🚧 Em andamento | Páginas públicas, login e cadastro prontos; faltam regras, aparelhos, conta e hospedagem |
 | **CI/CD (`.github/workflows`)** | ✅ Pronto | GitHub Actions com testes, typecheck, validação Terraform, build iOS e release |
 | **App iOS (`apps/mobile`)** | 🚧 Em validação | Módulo Swift, extensões, grupos de apps e modo estrito opcional escritos e compilados em CI; falta entitlement Family Controls e teste em aparelho ([docs/IOS.md](docs/IOS.md)) |
 | **Bloqueio de sites por DNS no iPhone** | 🚧 Só o servidor | Backend e Terraform prontos (`POST /dns/profile`, `GET /dns/profile.mobileconfig`, `/dns-query/{token}`). Nenhum cliente chama essas rotas ainda, e o domínio com certificado do `dns_host` é criado à parte |
@@ -139,6 +140,7 @@ block-apps/
 ├── apps/
 │   ├── extension/    # Extensão Chrome/Edge/Firefox (Manifest V3)
 │   ├── admin/        # Painel web administrativo (React + Vite)
+│   ├── web/          # Site para usuários (React + Vite)
 │   └── mobile/       # Aplicativo Android e iOS (React Native + módulos Kotlin e Swift)
 ├── infra/            # Infraestrutura como Código (Terraform)
 │   ├── bootstrap/    # S3 bucket para estado remoto
@@ -149,7 +151,7 @@ block-apps/
     └── history/      # Histórico da migração para a AWS
 ```
 
-Cada pacote tem o seu README: [core](packages/core/README.md), [api](packages/api/README.md), [backend](packages/backend/README.md), [admin](apps/admin/README.md), [extension](apps/extension/README.md), [mobile](apps/mobile/README.md) e [infra](infra/README.md).
+Cada pacote tem o seu README: [core](packages/core/README.md), [api](packages/api/README.md), [backend](packages/backend/README.md), [admin](apps/admin/README.md), [web](apps/web/README.md), [extension](apps/extension/README.md), [mobile](apps/mobile/README.md) e [infra](infra/README.md).
 
 ---
 

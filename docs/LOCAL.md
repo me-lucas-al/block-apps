@@ -66,6 +66,14 @@ O `.env.example` traz só valores de exemplo: copie para `.env` e troque pelos v
 
 Abre em `http://localhost:8080`.
 
+### Site para usuários (`apps/web`)
+
+```powershell
+pnpm --filter @block-apps/web dev
+```
+
+Abre em `http://localhost:5174`. As páginas públicas funcionam sem `.env`; o login precisa das variáveis de `apps/web/.env.example`.
+
 ## 4. Extensão Chrome (`apps/extension`)
 
 ```powershell

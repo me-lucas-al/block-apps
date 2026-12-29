@@ -1,10 +1,10 @@
 # Site para usuários (`@block-apps/web`)
 
-Site em React e Vite para quem usa o Block Apps: apresentação, política de privacidade, termos, como excluir a conta, login e uma tela inicial da conta.
+Site em React e Vite para quem usa o Block Apps: apresentação, política de privacidade, termos, como excluir a conta, login e as regras de bloqueio da conta.
 
 ## O que não faz
 
-- Ainda não gerencia regras, aparelhos, senha nem a exclusão da conta. Isso continua no app e na extensão.
+- Ainda não gerencia aparelhos, senha nem a exclusão da conta. Isso continua no app e na extensão.
 - Não configura o autenticador (TOTP); só pede o código quando a conta já tem um.
 
 ## Rotas
@@ -15,8 +15,17 @@ Site em React e Vite para quem usa o Block Apps: apresentação, política de pr
 | `/entrar`, `/criar-conta` | login e cadastro; quem já entrou vai para `/conta` |
 | `/entrar/google` | retorno do login com o Google |
 | `/conta` | tela inicial da conta; sem login vai para `/entrar` |
+| `/conta/regras` | listar, criar, editar e pedir remoção de regras; sem login vai para `/entrar` |
 
-São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`.
+São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`. Rota da área logada entra em `SIGNED_IN_ROUTE_NAMES`, em `AccountRoutes.tsx` e no menu, em `screens/account/accountNavigationLinks.ts`.
+
+## Regras
+
+- As janelas de horário são os períodos **liberados**; fora delas o alvo fica bloqueado.
+- Apertar vale na hora e afrouxar ou remover espera o cooldown da conta. Quem decide é o servidor; o formulário só antecipa a resposta com `isTighteningChange`.
+- Regras só do iPhone aparecem para consulta, sem botões.
+- O tempo restante usa o relógio do navegador, como no app e na extensão.
+- `410` com `account-deleted` encerra a sessão com aviso. O site não guarda regras no navegador.
 
 ## Pastas principais (`src/`)
 
@@ -24,9 +33,11 @@ São URLs reais: a hospedagem precisa devolver `index.html` para caminhos descon
 - `ports/` e `adapters/`: contratos, sessão no navegador, login do Google pendente e leitura da configuração.
 - `services/`: `createServices.ts`, o ponto de montagem das dependências da área com login.
 - `login/`: passos do login, use cases do Google (`google/`) e textos de erro (`failures/`).
-- `hooks/`: estado das telas.
+- `rules/`: lógica das regras sem React: leitura e agrupamento (`overview/`), montagem (`drafts/`), textos (`texts/`), espera (`changes/`) e erros (`failures/`).
+- `session/`: fim da sessão por conta excluída ou login expirado.
+- `hooks/`: estado das telas (`rules/` para a tela de regras).
 - `screens/`: `public/`, `access/` (login e cadastro) e `account/` (área logada, carregada à parte).
-- `components/`: `layout/`, `forms/` e `schedule/` (a semana de exemplo da página inicial).
+- `components/`: `layout/`, `forms/`, `rules/` e `schedule/` (a semana de exemplo da página inicial e a prévia dos horários).
 
 ## Configuração
 

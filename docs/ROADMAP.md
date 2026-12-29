@@ -43,6 +43,9 @@ Roda só por disparo manual (`workflow_dispatch`) a partir da branch `main`:
 - Compila o painel admin (`apps/admin/dist`), sincroniza com o bucket S3 privado e invalida cache no CloudFront.
 - Opcional, pela entrada `submit_ios`: compila o app iOS no EAS e envia ao TestFlight (ver IOS.md).
 
+### Build Android de produção (`.github/workflows/android-release.yml`)
+Roda só por disparo manual na `main`, com o environment `production`: confere os secrets e as variáveis da EAS e gera o AAB com `eas build`. O envio à Play Store é manual. O log mostra só o ID e o estado do build, porque é público (ver LAUNCH.md, seção 5).
+
 ## Próximos Passos
 
 1. **Cliente do bloqueio por DNS no iPhone**: o servidor já cria o token, entrega o perfil e resolve as consultas. Falta uma tela no app que chame `POST /dns/profile`, baixe `GET /dns/profile.mobileconfig` com o Bearer e entregue o arquivo ao iOS. Antes de usar de verdade também é preciso criar o domínio e o certificado do `dns_host` e definir as variáveis `DNS_HOST` e `DNS_UPSTREAM_URL` no GitHub (ver INFRA.md).

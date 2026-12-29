@@ -157,7 +157,7 @@ Em Settings > Environments > `production`:
 
 O build da extensão, do painel e do site não usa o environment. Crie no nível do repositório `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID`, `ADMIN_COGNITO_CLIENT_ID` e `WEB_COGNITO_CLIENT_ID` (output `web_client_id`), com os outputs do Terraform de produção. O `release.yml` falha se alguma estiver vazia, então o primeiro `apply` de produção é feito na sua máquina.
 
-Opcionais, só para o site: as variáveis `CHROME_STORE_URL`, `EDGE_STORE_URL`, `FIREFOX_STORE_URL` e `PLAY_STORE_URL`, e o secret `SUPPORT_EMAIL`. O secret também fica no nível do repositório, porque o job de build não enxerga os do environment. Ele só mantém o endereço fora do código e dos logs: o site publicado mostra o e-mail a todos.
+Opcionais, só para o site: as variáveis `CHROME_STORE_URL`, `EDGE_STORE_URL`, `FIREFOX_STORE_URL` e `PLAY_STORE_URL`, e o secret `SUPPORT_EMAIL`. O secret também fica no nível do repositório, porque o job de build não enxerga os do environment. Ele só mantém o endereço fora do código e dos logs: o site publicado mostra o e-mail a todos. Não use um endereço `@blockapps.<dominio>`: esse nome é um CNAME para o CloudFront e não aceita registro MX, então não recebe e-mail.
 
 O `Terraform Plan` das PRs é do `dev`, também lista só recursos e ações, e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
 

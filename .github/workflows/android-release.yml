@@ -1,0 +1,62 @@
+name: Android release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-app-bundle:
+    name: Build the Android app bundle on EAS
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 120
+    if: github.repository == 'me-lucas-al/block-apps' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Require Expo secrets
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+        run: |
+          for secret_name in EXPO_TOKEN EAS_PROJECT_ID; do
+            test -n "${!secret_name}" || { echo "::error::Missing production secret: $secret_name"; exit 1; }
+          done
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: 16.x
+      - name: Require the EAS production variables
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+        run: |
+          eas env:exec production 'node scripts/requireEasBuildVariables.mjs' --non-interactive || {
+            echo "::error::Could not confirm the EAS production variables. Check the token, the project ID and the variables on expo.dev."
+            exit 1
+          }
+        working-directory: apps/mobile
+      - name: Build the app bundle
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EAS_PROJECT_ID: ${{ secrets.EAS_PROJECT_ID }}
+          BUILD_REPORT: ${{ runner.temp }}/eas-build.json
+        run: |
+          build_exit_code=0
+          eas build --platform android --profile production --non-interactive --json > "$BUILD_REPORT" 2> /dev/null || build_exit_code=$?
+          jq -r '.[] | "Build \(.id): \(.status)"' "$BUILD_REPORT" || true
+          if [ "$build_exit_code" -ne 0 ]; then
+            echo "::error::The EAS build failed. Read the full log on expo.dev. If no build was created there, check the token, the project ID and the signing key (docs/LAUNCH.md)."
+          fi
+          exit "$build_exit_code"
+        working-directory: apps/mobile

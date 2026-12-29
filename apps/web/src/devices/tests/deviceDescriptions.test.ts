@@ -14,8 +14,8 @@ const NOW = new Date('2026-12-29T15:00:00.000Z')
 
 describe('describeLastSeen', () => {
   it.each([
-    ['2026-12-29T14:59:30.000Z', 'agora há pouco'],
-    ['2026-12-29T15:03:00.000Z', 'agora há pouco'],
+    ['2026-12-29T14:59:30.000Z', 'há menos de 1 minuto'],
+    ['2026-12-29T15:03:00.000Z', 'há menos de 1 minuto'],
     ['2026-12-29T14:55:00.000Z', 'há 5 minutos'],
     ['2026-12-29T12:00:00.000Z', 'há 3 horas'],
     ['2026-12-27T15:00:00.000Z', 'há 2 dias'],

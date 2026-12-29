@@ -18,7 +18,7 @@ describe('DeviceList', () => {
     expect(markup).toContain('data-protection="off"')
     expect(markup).toContain('Extensão do navegador')
     expect(markup).toContain('O que fazer:')
-    expect(markup).toContain('agora há pouco')
+    expect(markup).toContain('há menos de 1 minuto')
   })
 
   it('never shows the whole device id', () => {

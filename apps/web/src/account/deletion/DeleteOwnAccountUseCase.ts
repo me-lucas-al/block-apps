@@ -5,6 +5,7 @@ import {
   type UserSession,
 } from '@block-apps/api'
 import { AccountEmailMismatchError } from './AccountEmailMismatchError'
+import { SignedOutBeforeDeletionError } from './SignedOutBeforeDeletionError'
 import { UnconfirmedAccountDeletionError } from './UnconfirmedAccountDeletionError'
 
 type DeletionSession = Pick<UserSession, 'currentUserEmail' | 'currentUserId'>
@@ -41,7 +42,7 @@ export class DeleteOwnAccountUseCase {
 
   private async requireSessionEmail(typedEmail: string): Promise<void> {
     const sessionEmail = await this.userSession.currentUserEmail()
-    if (sessionEmail === null) return
+    if (sessionEmail === null) throw new SignedOutBeforeDeletionError()
     if (normalizeEmail(typedEmail) !== normalizeEmail(sessionEmail)) throw new AccountEmailMismatchError()
   }
 

@@ -2,6 +2,7 @@ import { ApiError } from '@block-apps/api'
 import { describe, expect, it, vi } from 'vitest'
 import { AccountEmailMismatchError } from '../AccountEmailMismatchError'
 import { DeleteOwnAccountUseCase } from '../DeleteOwnAccountUseCase'
+import { SignedOutBeforeDeletionError } from '../SignedOutBeforeDeletionError'
 import { UnconfirmedAccountDeletionError } from '../UnconfirmedAccountDeletionError'
 
 const EMAIL = 'pessoa@example.com'
@@ -32,6 +33,14 @@ describe('DeleteOwnAccountUseCase', () => {
     const { useCase, deleteOwnAccount } = buildUseCase(null, failCheck)
     await expect(useCase.deleteOwnAccount(typedEmail)).rejects.toThrow(AccountEmailMismatchError)
     expect(deleteOwnAccount).not.toHaveBeenCalled()
+  })
+
+  it('asks for nothing when the session ended in another tab', async () => {
+    const accountGateway = { deleteOwnAccount: vi.fn(), isAccountDeleted: vi.fn() }
+    const signedOut = { currentUserEmail: async () => null, currentUserId: async () => null }
+    const useCase = new DeleteOwnAccountUseCase(accountGateway, signedOut)
+    await expect(useCase.deleteOwnAccount(EMAIL)).rejects.toThrow(SignedOutBeforeDeletionError)
+    expect(accountGateway.deleteOwnAccount).not.toHaveBeenCalled()
   })
 
   it('takes account-deleted as a finished deletion', async () => {

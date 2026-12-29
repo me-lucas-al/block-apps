@@ -22,7 +22,7 @@ export type LastSeenDescription = {
 
 function describeElapsedTime(elapsedMilliseconds: number): string {
   const unit = UNITS.find(([, duration]) => elapsedMilliseconds >= duration)
-  if (!unit) return 'agora há pouco'
+  if (!unit) return 'há menos de 1 minuto'
   const [unitName, duration] = unit
   return relativeFormat.format(-Math.floor(elapsedMilliseconds / duration), unitName)
 }

@@ -16,7 +16,9 @@ Toda a infraestrutura AWS do Block Apps: DynamoDB, Cognito, Lambdas, API Gateway
 - `modules/lambda_function/`: uma função Lambda com role, logs e tracing.
 - `modules/api/`: as Lambdas `api`, `admin`, `dns` e `scheduler`, a HTTP API, as rotas, os alarmes e o agendamento de 5 minutos.
 - `modules/admin_site/`: S3 privado e CloudFront para o painel administrativo.
-- `environments/dev/`: junta os módulos. Rode os comandos de dentro dele.
+- `modules/certificate/`: certificado ACM validado por DNS na Cloudflare.
+- `modules/email/`: domínio remetente no SES e seus registros DNS.
+- `environments/dev/` e `environments/production/`: juntam os módulos. Rode os comandos de dentro de cada um.
 
 `.tflint.hcl` e `.trivyignore.yaml` configuram o lint e o scanner de segurança do CI.
 

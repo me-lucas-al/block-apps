@@ -1,0 +1,18 @@
+resource "aws_apigatewayv2_domain_name" "api" {
+  count       = var.custom_domain == null ? 0 : 1
+  domain_name = var.custom_domain.host
+  tags        = var.tags
+
+  domain_name_configuration {
+    certificate_arn = var.custom_domain.certificate_arn
+    endpoint_type   = "REGIONAL"
+    security_policy = "TLS_1_2"
+  }
+}
+
+resource "aws_apigatewayv2_api_mapping" "api" {
+  count       = var.custom_domain == null ? 0 : 1
+  api_id      = aws_apigatewayv2_api.main.id
+  domain_name = aws_apigatewayv2_domain_name.api[0].id
+  stage       = aws_apigatewayv2_stage.default.id
+}

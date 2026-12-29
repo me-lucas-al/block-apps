@@ -19,26 +19,31 @@ class BrowsingGuard(
 ) {
   fun inspectScreen(packageName: String) {
     val rules = readRulesFor(packageName) ?: return
-    if (!pageReader.isOnScreen(packageName)) return
+    val screen = pageReader.findScreenOf(packageName) ?: return
     val profile = SupportedBrowsers.find(packageName)
     if (BrowsingDecider.isBrowserUnsupported(profile, rules)) {
-      blocker.block(packageName, BrowsingBlockReason.UNSUPPORTED_BROWSER)
+      block(packageName, BrowsingBlockReason.UNSUPPORTED_BROWSER)
       return
     }
-    val page = profile?.let(pageReader::read) ?: return
-    val reason = BrowsingDecider.decide(page, rules) ?: return
-    blocker.block(packageName, reason)
+    if (profile == null) return
+    val reason = BrowsingDecider.decide(pageReader.read(screen, profile), rules) ?: return
+    block(packageName, reason)
   }
 
   fun inspectClick(packageName: String, clickedLabel: String) {
     if (!PrivateTabLabel.isPresentIn(clickedLabel)) return
     val rules = readRulesFor(packageName) ?: return
-    if (rules.blocksPrivateBrowsing) blocker.block(packageName, BrowsingBlockReason.PRIVATE_BROWSING)
+    if (rules.blocksPrivateBrowsing) block(packageName, BrowsingBlockReason.PRIVATE_BROWSING)
   }
 
+  fun cancelScheduledInspection() = blocker.cancelScheduledInspection()
+
+  private fun block(packageName: String, reason: BrowsingBlockReason) =
+    blocker.block(packageName, reason, inspectAgain = { inspectScreen(packageName) })
+
   private fun readRulesFor(packageName: String): BrowsingRules? {
+    if (!installedBrowsers.contains(packageName)) return null
     val rules = BrowsingRulesReader.read(store.load(), WeekMoment.from(Calendar.getInstance()))
-    if (rules.isEmpty || !installedBrowsers.contains(packageName)) return null
-    return rules
+    return rules.takeUnless { it.isEmpty }
   }
 }

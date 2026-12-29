@@ -21,8 +21,10 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
   private val recheckForegroundApp = object : Runnable {
     override fun run() {
-      installedBrowsers.refresh()
-      readPackageOnScreen()?.let(::enforceRulesOn)
+      AccessibilityFailures.contain {
+        installedBrowsers.refresh()
+        readPackageOnScreen()?.let(::enforceRulesOn)
+      }
       recheckHandler.postDelayed(this, RECHECK_INTERVAL_MILLIS)
     }
   }
@@ -39,6 +41,10 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     val eventPackage = event?.packageName?.toString() ?: return
+    AccessibilityFailures.contain { inspectEvent(event, eventPackage) }
+  }
+
+  private fun inspectEvent(event: AccessibilityEvent, eventPackage: String) {
     when (event.eventType) {
       AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED -> {
         foregroundPackage = eventPackage
@@ -55,6 +61,7 @@ class AppBlockerAccessibilityService : AccessibilityService() {
 
   override fun onDestroy() {
     recheckHandler.removeCallbacks(recheckForegroundApp)
+    browsingGuard?.cancelScheduledInspection()
     super.onDestroy()
   }
 

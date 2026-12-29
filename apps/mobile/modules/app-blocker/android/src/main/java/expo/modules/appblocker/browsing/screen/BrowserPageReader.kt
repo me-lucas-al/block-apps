@@ -6,17 +6,14 @@ import expo.modules.appblocker.browsing.browser.BrowserProfile
 import expo.modules.appblocker.browsing.decision.BrowserPage
 
 class BrowserPageReader(private val service: AccessibilityService) {
-  fun isOnScreen(packageName: String): Boolean =
-    service.rootInActiveWindow?.packageName?.toString() == packageName
+  fun findScreenOf(packageName: String): AccessibilityNodeInfo? =
+    service.rootInActiveWindow?.takeIf { it.packageName?.toString() == packageName }
 
-  fun read(profile: BrowserProfile): BrowserPage? {
-    val screen = service.rootInActiveWindow ?: return null
-    if (screen.packageName?.toString() != profile.packageName) return null
-    return BrowserPage(
+  fun read(screen: AccessibilityNodeInfo, profile: BrowserProfile): BrowserPage =
+    BrowserPage(
       addressText = readAddressText(screen, profile),
       isPrivate = profile.privatePageIds.any { isVisible(screen, it) },
     )
-  }
 
   private fun readAddressText(screen: AccessibilityNodeInfo, profile: BrowserProfile): String? {
     val addressBar = screen.findAccessibilityNodeInfosByViewId(profile.addressBarId).firstOrNull()

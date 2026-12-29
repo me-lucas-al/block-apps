@@ -1,34 +1,31 @@
+import { spacing } from '@block-apps/design'
 import { StyleSheet, Text, View } from 'react-native'
-import { useDeleteAccount } from '../../hooks/session/useDeleteAccount'
-import { useSignOut } from '../../hooks/session/useSignOut'
-import { colors } from '../../theme'
-import { Button } from '../ui/Button'
+import { useTextStyles } from '../../theme/useTextStyles'
+import { Button } from '../ui/button/Button'
 
 type HomeHeaderProps = {
-  email: string
+  onOpenAccount: () => void
 }
 
-export function HomeHeader({ email }: HomeHeaderProps) {
-  const signOut = useSignOut()
-  const { deleting, askToDeleteAccount } = useDeleteAccount()
+export function HomeHeader({ onOpenAccount }: HomeHeaderProps) {
+  const textStyles = useTextStyles()
+
   return (
     <View style={styles.header}>
-      <Text style={styles.email}>{email}</Text>
-      <View style={styles.actions}>
-        <Button
-          label={deleting ? 'Excluindo…' : 'Excluir conta'}
-          variant="secondary"
-          disabled={deleting}
-          onPress={askToDeleteAccount}
-        />
-        <Button label="Sair" variant="secondary" onPress={() => void signOut()} />
-      </View>
+      <Text accessibilityRole="header" style={textStyles.screenTitle}>
+        Block Apps
+      </Text>
+      <Button label="Conta" variant="secondary" onPress={onOpenAccount} />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  header: { gap: 8 },
-  actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
-  email: { color: colors.muted },
+  header: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+  },
 })

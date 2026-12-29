@@ -1,67 +1,73 @@
-import { useState } from 'react'
-import { FlatList, StyleSheet, Text, View } from 'react-native'
+import type { BlockRule } from '@block-apps/core'
+import { HomeFooter } from '../../components/home/HomeFooter'
 import { HomeHeader } from '../../components/home/HomeHeader'
 import { BrowserProtectionsCard } from '../../components/protection/browser/BrowserProtectionsCard'
 import { ProtectionStatus } from '../../components/protection/ProtectionStatus'
-import { BlockRuleItem } from '../../components/rules/BlockRuleItem'
-import { Button } from '../../components/ui/Button'
+import { BlockRuleItem } from '../../components/rules/list/BlockRuleItem'
+import { RuleList } from '../../components/rules/list/RuleList'
 import { useInstalledApps } from '../../hooks/device/useInstalledApps'
+import { useHomeNavigation } from '../../hooks/navigation/useHomeNavigation'
 import { useAppCatalog } from '../../hooks/rules/useAppCatalog'
 import { useBlockRules } from '../../hooks/rules/useBlockRules'
 import { describeRuleTarget } from '../../rules/describeRuleTarget'
-import { colors } from '../../theme'
+import { AccountScreen } from '../account/AccountScreen'
 import { AddRuleScreen } from '../AddRuleScreen'
 
 type AppHomeScreenProps = {
   email: string
+  syncFailure: string | null
 }
 
-export function AppHomeScreen({ email }: AppHomeScreenProps) {
-  const { rules, pendingChanges, error, create, requestRemoval, cancelChange } = useBlockRules()
+export function AppHomeScreen({ email, syncFailure }: AppHomeScreenProps) {
+  const blockRules = useBlockRules()
+  const { rules, pendingChanges, hasLoadedRules, create } = blockRules
   const apps = useInstalledApps()
   const { labelFor } = useAppCatalog(apps)
-  const [adding, setAdding] = useState(false)
-  const appAndKeywordRules = rules.filter((rule) => rule.targetType !== 'protection')
-
-  if (adding) {
-    return (
-      <AddRuleScreen installedApps={apps} onSubmit={create} onCancel={() => setAdding(false)} />
-    )
+  const { openView, openNewRule, openAccount, returnToRules } = useHomeNavigation()
+  const removalActions = {
+    onRemove: (ruleId: string) => void blockRules.requestRemoval(ruleId),
+    onCancel: (ruleId: string) => void blockRules.cancelChange(ruleId),
   }
 
+  if (openView === 'newRule') {
+    return <AddRuleScreen installedApps={apps} onSubmit={create} onCancel={returnToRules} />
+  }
+  if (openView === 'account') return <AccountScreen email={email} onBack={returnToRules} />
+
+  const renderRule = (rule: BlockRule) => (
+    <BlockRuleItem
+      rule={rule}
+      label={describeRuleTarget(rule, labelFor)}
+      pendingChange={pendingChanges.find((change) => change.ruleId === rule.id)}
+      {...removalActions}
+    />
+  )
+
   return (
-    <View style={styles.container}>
-      <HomeHeader email={email} />
-      <ProtectionStatus />
-      <BrowserProtectionsCard
-        rules={rules}
-        pendingChanges={pendingChanges}
-        onCreate={(rule) => void create(rule).catch(() => undefined)}
-        onRemove={(id) => void requestRemoval(id)}
-        onCancel={(id) => void cancelChange(id)}
+    <>
+      <RuleList
+        ruleList={blockRules}
+        rules={rules.filter((rule) => rule.targetType !== 'protection')}
+        syncFailure={syncFailure}
+        emptyTitle="Nenhum app ou palavra bloqueada ainda"
+        emptyHint="Toque em “Bloquear app ou palavra” para começar."
+        header={<HomeHeader onOpenAccount={openAccount} />}
+        cards={
+          <>
+            <ProtectionStatus />
+            {hasLoadedRules && (
+              <BrowserProtectionsCard
+                rules={rules}
+                pendingChanges={pendingChanges}
+                onCreate={(rule) => void create(rule).catch(() => undefined)}
+                {...removalActions}
+              />
+            )}
+          </>
+        }
+        renderRule={renderRule}
       />
-      {error && <Text style={styles.error}>{error}</Text>}
-      <FlatList
-        data={appAndKeywordRules}
-        keyExtractor={(rule) => rule.id}
-        ListEmptyComponent={<Text style={styles.empty}>Nenhum app ou palavra bloqueada ainda.</Text>}
-        renderItem={({ item }) => (
-          <BlockRuleItem
-            rule={item}
-            label={describeRuleTarget(item, labelFor)}
-            pendingChange={pendingChanges.find((change) => change.ruleId === item.id)}
-            onRemove={(id) => void requestRemoval(id)}
-            onCancel={(id) => void cancelChange(id)}
-          />
-        )}
-      />
-      <Button label="Bloquear app ou palavra" onPress={() => setAdding(true)} />
-    </View>
+      <HomeFooter addLabel="Bloquear app ou palavra" onAdd={openNewRule} />
+    </>
   )
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, gap: 12, padding: 20 },
-  error: { color: colors.danger },
-  empty: { color: colors.muted },
-})

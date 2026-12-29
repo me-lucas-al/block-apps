@@ -1,3 +1,4 @@
+import type { DeletedAccountStore } from '../accounts/contracts/DeletedAccountStore'
 import type { CooldownSettingsStore } from '../cooldown/contracts/CooldownSettingsStore'
 import type { AdminUseCases } from '../http/app/AdminUseCases'
 import type { CooldownSettingsWriter } from '../users/contracts/CooldownSettingsWriter'
@@ -14,6 +15,7 @@ import { CreateUserUseCase } from '../users/use-cases/CreateUserUseCase'
 import { DeleteUserUseCase } from '../users/use-cases/DeleteUserUseCase'
 import { ListUsersUseCase } from '../users/use-cases/ListUsersUseCase'
 import { UpdateUserUseCase } from '../users/use-cases/UpdateUserUseCase'
+import { createAccountRemover } from './createAccountRemover'
 
 export type AdminCollaborators = {
   readonly userReader: UserReader
@@ -23,6 +25,7 @@ export type AdminCollaborators = {
   readonly userDataEraser: UserDataEraser
   readonly cooldownSettingsStore: CooldownSettingsStore
   readonly cooldownSettingsWriter: CooldownSettingsWriter
+  readonly deletedAccountStore: DeletedAccountStore
 }
 
 export type AdminUseCasesOptions = {
@@ -58,8 +61,7 @@ export function createAdminUseCases(
       presenter,
     ),
     deleteUser: new DeleteUserUseCase(
-      userRemover,
-      collaborators.userDataEraser,
+      createAccountRemover(collaborators),
       adminCallerGuard,
       existingUserGuard,
       lastAdminGuard,

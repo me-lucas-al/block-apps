@@ -1,3 +1,4 @@
+export { accountHandler } from './lambda/accountHandler'
 export { adminHandler } from './lambda/adminHandler'
 export { apiHandler } from './lambda/apiHandler'
 export { dnsHandler } from './lambda/dnsHandler'

@@ -1,6 +1,6 @@
 # Backend (Lambda + DynamoDB)
 
-Pacote `packages/backend`: API em Hono, use cases pequenos e adaptadores DynamoDB e Cognito. Cinco funções saem do mesmo pacote: `apiHandler` (regras, mudanças pendentes, dispositivos), `adminHandler` (rotas `/admin/*`), `dnsHandler` (resolvedor DNS sobre HTTPS, rotas `/dns-query/*`), `preSignUpHandler` (gatilho do Cognito que vincula o login do Google à conta de mesmo e-mail) e `schedulerHandler` (aplica as mudanças vencidas a cada 5 minutos). Cada função só lê as variáveis de ambiente de que precisa, na primeira invocação.
+Pacote `packages/backend`: API em Hono, use cases pequenos e adaptadores DynamoDB e Cognito. Seis funções saem do mesmo pacote: `apiHandler` (regras, mudanças pendentes, dispositivos), `adminHandler` (rotas `/admin/*`), `accountHandler` (exclusão da própria conta e consulta de contas excluídas), `dnsHandler` (resolvedor DNS sobre HTTPS, rotas `/dns-query/*`), `preSignUpHandler` (gatilho do Cognito que vincula o login do Google à conta de mesmo e-mail) e `schedulerHandler` (aplica as mudanças vencidas a cada 5 minutos). Cada função só lê as variáveis de ambiente de que precisa, na primeira invocação.
 
 ```
 src/
@@ -9,12 +9,13 @@ src/
   cooldown/      pedido de alteração, remoção, aplicação das mudanças vencidas
   devices/       status de dispositivos
   dns/           token, fuso e perfil de DNS (contratos de gravação e de validação do token), resolver/ (cache, pacotes DNS, regras), upstream/ (cliente DoH)
+  accounts/      exclusão da própria conta e marcador de conta excluída
   users/         use cases, guardas e contratos das rotas administrativas
   auth/          vínculo entre login do Google e conta com senha (PreSignUp)
   storage/       adaptadores DynamoDB (chaves, tabelas) e Cognito
   http/          app Hono, autenticação (claims do JWT), rotas, parsing
   composition/   liga stores e use cases
-  lambda/        entradas das cinco funções
+  lambda/        entradas das seis funções
 ```
 
 ## Modelo de dados
@@ -29,6 +30,7 @@ Uma única tabela DynamoDB (`<prefixo>-data`), cobrança por demanda, com recupe
 | Dispositivo | `USER#<userId>` | `DEVICE#<deviceId>` | `deviceId`, `platform`, `incognitoAllowed`, `adminActive`, `lastSeen` |
 | Perfil de DNS | `USER#<userId>` | `DNS` | `token`, `tokenHash` (SHA-256 hex), `timeZone` (IANA), `createdAt` (criação do perfil, nunca muda), `tokenCreatedAt` (criação ou última rotação do token) |
 | Busca do token de DNS | `DNSTOKEN#<tokenHash>` | `DNSTOKEN` | `userId` (índice de busca: não vale sozinho, ver "Token de DNS") |
+| Conta excluída | `DELETEDACCOUNT#<userId>` | `DELETEDACCOUNT` | `state` (`started` ou `finished`), `changedAt` |
 
 Há uma mudança pendente por regra (a chave usa o `ruleId`), então pedir de novo substitui o pedido anterior.
 
@@ -66,6 +68,19 @@ Há uma mudança pendente por regra (a chave usa o `ruleId`), então pedir de no
 | `GET /dns/profile.mobileconfig` | devolve o perfil iOS (`.mobileconfig`) com o DNS seguro do usuário; exige JWT e que o perfil já tenha sido criado (ver "Perfil de DNS no iPhone") |
 
 O `userId` vem sempre do `sub` do token validado pelo API Gateway; nenhuma rota aceita `userId` no corpo. O id de uma regra é `<app|site>~<alvo>` e o alvo é minúsculo, só com letras, dígitos, ponto, hífen e sublinhado.
+
+## Exclusão de conta
+
+| Rota (função `account`) | O que faz |
+| --- | --- |
+| `DELETE /account` | exclui na hora a conta do usuário do token: dados na tabela e usuário no Cognito. O último administrador recebe 409 |
+| `GET /deleted-accounts/:userId` | sem token; responde `{ deleted }` para um `userId` (UUID) |
+
+- **Ordem.** `AccountRemover` grava o marcador como `started`, apaga os dados, remove o usuário do Cognito, apaga de novo (para pegar gravações que estavam em andamento) e só então grava `finished`. Com `started`, a função `api` responde `409` com `code: "account-deletion-in-progress"`, que não libera bloqueios. Se algo falhar no meio, repetir o pedido termina a exclusão. A exclusão feita por um administrador segue o mesmo caminho.
+- **Sinal para os aparelhos.** Com a exclusão em `finished` e enquanto o token ainda vale, as rotas da função `api` respondem `410` com `code: "account-deleted"`. Depois que a sessão é recusada, o aparelho consulta `GET /deleted-accounts/:userId` com o `userId` que já conhece. Só essas duas respostas podem limpar os bloqueios; `401` e sessão expirada mantêm as regras.
+- **O que fica.** O marcador guarda só o `userId` aleatório e a data, sem e-mail, e não expira: um aparelho pode ficar meses desligado. O backup contínuo retém versões antigas dos dados por até 35 dias.
+- **Consulta aberta.** O `userId` é um UUID aleatório e a resposta não traz outro dado. A rota tem limite próprio (10 por segundo, rajada de 20).
+- **Efeito no cooldown.** Excluir a conta libera os bloqueios sem esperar. É uma decisão do produto (`docs/LAUNCH.md`).
 
 ## Mudanças que apertam o bloqueio
 

@@ -1,3 +1,4 @@
+import type { CheckAccountDeletionUseCase } from '../../accounts/use-cases/CheckAccountDeletionUseCase'
 import type { ApplyDueChangesForUserUseCase } from '../../cooldown/use-cases/ApplyDueChangesForUserUseCase'
 import type { CancelPendingChangeUseCase } from '../../cooldown/use-cases/CancelPendingChangeUseCase'
 import type { ListPendingChangesUseCase } from '../../cooldown/use-cases/ListPendingChangesUseCase'
@@ -13,6 +14,7 @@ import type { CreateBlockRuleUseCase } from '../../rules/use-cases/CreateBlockRu
 import type { ListBlockRulesUseCase } from '../../rules/use-cases/ListBlockRulesUseCase'
 
 export type ApiUseCases = {
+  readonly checkAccountDeletion: CheckAccountDeletionUseCase
   readonly createBlockRule: CreateBlockRuleUseCase
   readonly listBlockRules: ListBlockRulesUseCase
   readonly requestRuleUpdate: RequestRuleUpdateUseCase

@@ -1,3 +1,4 @@
+import { CheckAccountDeletionUseCase } from '../accounts/use-cases/CheckAccountDeletionUseCase'
 import { RuleChangeScheduler } from '../cooldown/scheduling/RuleChangeScheduler'
 import { CancelPendingChangeUseCase } from '../cooldown/use-cases/CancelPendingChangeUseCase'
 import { ListPendingChangesUseCase } from '../cooldown/use-cases/ListPendingChangesUseCase'
@@ -42,6 +43,7 @@ export function createApiUseCases(
     clock,
   )
   return {
+    checkAccountDeletion: new CheckAccountDeletionUseCase(stores.deletedAccountStore),
     createBlockRule: new CreateBlockRuleUseCase(
       stores.blockRuleStore,
       new InitializeRuleCountUseCase(stores.blockRuleStore, stores.ruleCountStore),

@@ -7,7 +7,7 @@ import type { AdminCollaborators } from './createAdminUseCases'
 
 export type UserSettingsCollaborators = Pick<
   AdminCollaborators,
-  'userDataEraser' | 'cooldownSettingsStore' | 'cooldownSettingsWriter'
+  'userDataEraser' | 'cooldownSettingsStore' | 'cooldownSettingsWriter' | 'deletedAccountStore'
 >
 
 export function assembleCognitoAdminCollaborators(

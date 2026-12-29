@@ -13,6 +13,8 @@
 .notice--success { background: var(--color-primary-soft); color: var(--color-on-primary-soft); }
 .notice--warning { background: var(--color-opening-soft); color: var(--color-on-opening-soft); }
 
+.live-region:empty { margin-top: calc(-1 * var(--space-lg)); }
+
 .empty {
   display: flex;
   flex-direction: column;

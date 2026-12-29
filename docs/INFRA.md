@@ -85,7 +85,10 @@ O repositório é público: o domínio, a zona e os e-mails ficam só em `terraf
    terraform apply plan.tfplan
    ```
 
-3. Peça a saída do sandbox do SES em `sa-east-1`, a única região que o Cognito de São Paulo usa ([regras da AWS](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-email.html)). Só depois da aprovação ligue `send_email_with_ses = true`. Até lá o Cognito usa o remetente padrão, com cerca de 50 e-mails por dia.
+3. No console do SES, espere o domínio `blockapps.<dominio>` aparecer como verificado. Rode outro `terraform plan`: ele deve sair sem mudanças.
+4. Peça a saída do sandbox do SES em `sa-east-1`, a única região que o Cognito de São Paulo usa ([regras da AWS](https://docs.aws.amazon.com/cognito/latest/developerguide/user-pool-email.html)). Só depois da aprovação ligue `send_email_with_ses = true`. Até lá o Cognito usa o remetente padrão, com cerca de 50 e-mails por dia.
+
+O endereço padrão da API (`execute-api`) fica desligado em produção: só `api.blockapps.<dominio>` responde. O perfil de DNS do iPhone também fica desligado, porque o iPhone não entra neste lançamento.
 
 Os registros da Cloudflare ficam sem proxy (`proxied = false`): o certificado é da AWS, e o proxy quebraria a validação e o TLS da API.
 

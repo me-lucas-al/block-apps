@@ -1,7 +1,7 @@
-import { LoadingNotice } from '../../components/layout/LoadingNotice'
-import { PageLink } from '../../components/layout/PageLink'
-import { useGoogleSignInCompletion } from '../../hooks/useGoogleSignInCompletion'
-import { PATHS } from '../../routing/routes'
+import { LoadingNotice } from '../../../components/layout/LoadingNotice'
+import { PageLink } from '../../../components/layout/PageLink'
+import { useGoogleSignInCompletion } from '../../../hooks/useGoogleSignInCompletion'
+import { PATHS } from '../../../routing/routes'
 
 export function GoogleCallbackScreen() {
   const failureMessage = useGoogleSignInCompletion()

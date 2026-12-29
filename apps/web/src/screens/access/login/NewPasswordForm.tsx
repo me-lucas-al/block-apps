@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { AccessForm } from '../../components/forms/AccessForm'
-import { BackToLoginButton } from '../../components/forms/BackToLoginButton'
-import { NewPasswordField } from '../../components/forms/NewPasswordField'
-import { useFormSubmission } from '../../hooks/useFormSubmission'
-import { describeChallengeFailure } from '../../login/failures/describeChallengeFailure'
-import { useServices } from '../../services/ServicesContext'
+import { AccessForm } from '../../../components/forms/AccessForm'
+import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
+import { NewPasswordField } from '../../../components/forms/NewPasswordField'
+import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describeChallengeFailure } from '../../../login/failures/describeChallengeFailure'
+import { useServices } from '../../../services/ServicesContext'
 
 type NewPasswordFormProps = {
   readonly onReturnToLogin: () => void

@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { AccessForm } from '../../components/forms/AccessForm'
-import { BackToLoginButton } from '../../components/forms/BackToLoginButton'
-import { CodeField } from '../../components/forms/CodeField'
-import { useFormSubmission } from '../../hooks/useFormSubmission'
-import { describeChallengeFailure } from '../../login/failures/describeChallengeFailure'
-import { useServices } from '../../services/ServicesContext'
+import { AccessForm } from '../../../components/forms/AccessForm'
+import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
+import { CodeField } from '../../../components/forms/CodeField'
+import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describeChallengeFailure } from '../../../login/failures/describeChallengeFailure'
+import { useServices } from '../../../services/ServicesContext'
 
 type TotpFormProps = {
   readonly onReturnToLogin: () => void

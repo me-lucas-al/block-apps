@@ -1,12 +1,12 @@
-import { AccessForm } from '../../components/forms/AccessForm'
-import { NewPasswordField } from '../../components/forms/NewPasswordField'
-import { TextField } from '../../components/forms/TextField'
-import { PageLink } from '../../components/layout/PageLink'
-import { useFormSubmission } from '../../hooks/useFormSubmission'
-import { describeAuthFailure } from '../../login/failures/describeAuthFailure'
-import type { Credentials } from '../../login/useAccessFlow'
-import { PATHS } from '../../routing/routes'
-import { GoogleSignInButton } from './GoogleSignInButton'
+import { AccessForm } from '../../../components/forms/AccessForm'
+import { NewPasswordField } from '../../../components/forms/NewPasswordField'
+import { TextField } from '../../../components/forms/TextField'
+import { PageLink } from '../../../components/layout/PageLink'
+import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
+import type { Credentials } from '../../../login/useAccessFlow'
+import { PATHS } from '../../../routing/routes'
+import { GoogleSignInButton } from '../google/GoogleSignInButton'
 
 type SignUpFormProps = {
   readonly credentials: Credentials

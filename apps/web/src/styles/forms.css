@@ -1,6 +1,7 @@
-.access { display: grid; gap: 1rem; width: 100%; max-width: 25rem; margin: 1.5rem auto 0; }
-.access-form { display: grid; gap: 1rem; }
-.access-form div:empty { display: none; }
+.access { display: flex; flex-direction: column; gap: 1rem; width: 100%; max-width: 25rem; margin: 1.5rem auto 0; }
+.access-form { display: flex; flex-direction: column; gap: 1rem; }
+.access-form > div:empty, .access > div:empty { margin-top: -1rem; }
+.access h1:focus { outline: none; }
 .access-links { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 1.5rem; padding-top: 0.5rem; }
 
 .field { display: grid; gap: 0.35rem; }

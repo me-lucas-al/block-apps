@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { AccessForm } from '../../components/forms/AccessForm'
-import { BackToLoginButton } from '../../components/forms/BackToLoginButton'
-import { CodeField } from '../../components/forms/CodeField'
-import { useFormSubmission } from '../../hooks/useFormSubmission'
-import { describeAuthFailure } from '../../login/failures/describeAuthFailure'
-import { useServices } from '../../services/ServicesContext'
+import { AccessForm } from '../../../components/forms/AccessForm'
+import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
+import { CodeField } from '../../../components/forms/CodeField'
+import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
+import { useServices } from '../../../services/ServicesContext'
+import { ResendCodeButton } from './ResendCodeButton'
 
 type ConfirmSignUpFormProps = {
   readonly email: string
@@ -35,7 +36,12 @@ export function ConfirmSignUpForm({ email, onConfirmed, onReturnToLogin }: Confi
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(confirmAccount)}
-        secondaryActions={<BackToLoginButton onReturnToLogin={onReturnToLogin} />}
+        secondaryActions={
+          <>
+            <ResendCodeButton email={email} />
+            <BackToLoginButton onReturnToLogin={onReturnToLogin} />
+          </>
+        }
       >
         <CodeField label="Código de confirmação" code={code} onCodeChange={setCode} />
       </AccessForm>

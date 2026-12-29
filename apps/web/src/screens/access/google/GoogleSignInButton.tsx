@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { GOOGLE_START_FAILURE } from '../../login/google/describeGoogleSignInFailure'
-import { useServices } from '../../services/ServicesContext'
+import { GOOGLE_START_FAILURE } from '../../../login/google/describeGoogleSignInFailure'
+import { useServices } from '../../../services/ServicesContext'
 
 export function GoogleSignInButton() {
   const { googleSignInAvailable, startGoogleSignIn } = useServices()

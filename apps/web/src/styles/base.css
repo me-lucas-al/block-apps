@@ -35,7 +35,7 @@ a { color: var(--link); text-underline-offset: 0.2em; }
   cursor: pointer;
 }
 .button:hover { filter: brightness(1.12); }
-.button:disabled { opacity: 0.6; cursor: wait; }
+.button[aria-disabled='true'] { opacity: 0.6; cursor: wait; }
 .button-quiet { background: transparent; border-color: var(--field-line); color: var(--ink); }
 .button-quiet:hover { background: var(--surface); filter: none; }
 

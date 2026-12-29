@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { describeGoogleSignInFailure } from '../login/google/describeGoogleSignInFailure'
+import { replacePath } from '../routing/navigation'
+import { PATHS } from '../routing/routes'
 import { useServices } from '../services/ServicesContext'
 
 export function useGoogleSignInCompletion(): string | null {
@@ -10,8 +12,10 @@ export function useGoogleSignInCompletion(): string | null {
   useEffect(() => {
     if (completionStarted.current) return
     completionStarted.current = true
+    const callbackUrl = window.location.href
+    replacePath(PATHS.googleCallback)
     completeGoogleSignIn
-      .completeGoogleSignIn(window.location.href)
+      .completeGoogleSignIn(callbackUrl)
       .catch((failure: unknown) => setFailureMessage(describeGoogleSignInFailure(failure)))
   }, [completeGoogleSignIn])
 

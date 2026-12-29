@@ -5,7 +5,7 @@ import { findAccountRedirect } from '../../routing/findAccountRedirect'
 import { replacePath } from '../../routing/navigation'
 import type { AccountRouteName } from '../../routing/routes'
 import { AccessScreen } from '../access/AccessScreen'
-import { GoogleCallbackScreen } from '../access/GoogleCallbackScreen'
+import { GoogleCallbackScreen } from '../access/google/GoogleCallbackScreen'
 import { AccountHomeScreen } from './AccountHomeScreen'
 import { SignedInLayout } from './SignedInLayout'
 

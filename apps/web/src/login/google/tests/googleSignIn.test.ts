@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { WebPendingGoogleSignInStore } from '../../../adapters/WebPendingGoogleSignInStore'
 import { FakeStorage } from '../../../tests/helpers/FakeStorage'
 import { CompleteGoogleSignInUseCase } from '../CompleteGoogleSignInUseCase'
+import { GoogleAccountLinkedError } from '../GoogleAccountLinkedError'
 import { MissingPendingGoogleSignInError } from '../MissingPendingGoogleSignInError'
 import { StartGoogleSignInUseCase } from '../StartGoogleSignInUseCase'
 
@@ -55,6 +56,17 @@ describe('Google sign in by redirect', () => {
       expect(exchangeOAuthCode).not.toHaveBeenCalled()
     },
   )
+
+  it.each(['', '&state=expected'])('recognizes a linked account with the state "%s"', async (stateQuery) => {
+    const { completeUseCase, exchangeOAuthCode } = await startSignIn()
+    const linkedQuery =
+      '?error=invalid_request&error_description=PreSignUp+failed+with+error+GOOGLE_ACCOUNT_LINKED_PLEASE_SIGN_IN.'
+
+    await expect(
+      completeUseCase.completeGoogleSignIn(REDIRECT_URI + linkedQuery + stateQuery),
+    ).rejects.toThrow(GoogleAccountLinkedError)
+    expect(exchangeOAuthCode).not.toHaveBeenCalled()
+  })
 
   it('refuses a callback that is opened a second time', async () => {
     const { completeUseCase } = await startSignIn()

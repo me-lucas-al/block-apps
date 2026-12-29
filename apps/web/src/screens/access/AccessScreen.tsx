@@ -1,17 +1,17 @@
 import { useAccessFlow } from '../../login/useAccessFlow'
-import { ConfirmSignUpForm } from './ConfirmSignUpForm'
-import { LoginForm } from './LoginForm'
-import { NewPasswordForm } from './NewPasswordForm'
-import { ResetPasswordScreen } from './ResetPasswordScreen'
-import { SignUpForm } from './SignUpForm'
-import { TotpForm } from './TotpForm'
+import { ConfirmSignUpForm } from './sign-up/ConfirmSignUpForm'
+import { LoginForm } from './login/LoginForm'
+import { NewPasswordForm } from './login/NewPasswordForm'
+import { ResetPasswordScreen } from './password-reset/ResetPasswordScreen'
+import { SignUpForm } from './sign-up/SignUpForm'
+import { TotpForm } from './login/TotpForm'
 
 type AccessScreenProps = {
   readonly creatingAccount: boolean
 }
 
 export function AccessScreen({ creatingAccount }: AccessScreenProps) {
-  const accessFlow = useAccessFlow()
+  const accessFlow = useAccessFlow(creatingAccount)
   const { step, credentials, returnToLogin } = accessFlow
 
   if (step.view === 'confirm_signup') {

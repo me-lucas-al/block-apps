@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SignInResult } from '@block-apps/api'
-import { describeNextLoginStep, MFA_SETUP_UNSUPPORTED_NOTICE } from '../describeNextLoginStep'
+import type { SignInResult } from '../../src/auth/contracts/SignInResult'
+import { describeNextLoginStep, MFA_SETUP_UNSUPPORTED_NOTICE } from '../../src/auth/describeNextLoginStep'
 
 describe('describeNextLoginStep', () => {
   it('stays on the login view without a notice after a successful sign in', () => {
@@ -23,7 +23,7 @@ describe('describeNextLoginStep', () => {
     expect(describeNextLoginStep({ kind: 'password_reset_required' })).toEqual({ view: 'forgot_password' })
   })
 
-  it('explains that the popup cannot set up MFA', () => {
+  it('explains that the client cannot set up MFA', () => {
     expect(describeNextLoginStep({ kind: 'mfa_setup_required', secretCode: 'SECRET' })).toEqual({
       view: 'login',
       notice: MFA_SETUP_UNSUPPORTED_NOTICE,

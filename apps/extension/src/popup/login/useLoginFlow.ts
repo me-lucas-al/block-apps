@@ -1,7 +1,7 @@
+import { describeNextLoginStep, type LoginStep } from '@block-apps/api'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useServices } from '../services/ServicesContext'
-import { describeNextLoginStep, type LoginStep } from './describeNextLoginStep'
 
 const LOGIN_STEP: LoginStep = { view: 'login', notice: null }
 

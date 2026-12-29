@@ -1,0 +1,43 @@
+import { useState } from 'react'
+import { AccessForm } from '../../../components/forms/AccessForm'
+import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
+import { CodeField } from '../../../components/forms/CodeField'
+import { NewPasswordField } from '../../../components/forms/NewPasswordField'
+import { useFormSubmission } from '../../../hooks/useFormSubmission'
+import { describePasswordResetFailure } from '../../../login/failures/describePasswordResetFailure'
+import { useServices } from '../../../services/ServicesContext'
+
+type SaveNewPasswordFormProps = {
+  readonly email: string
+  readonly onPasswordReset: () => void
+  readonly onReturnToLogin: () => void
+}
+
+export function SaveNewPasswordForm(props: SaveNewPasswordFormProps) {
+  const { authenticator } = useServices()
+  const [code, setCode] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const { submitting, errorMessage, submitWith } = useFormSubmission(describePasswordResetFailure)
+
+  const saveNewPassword = async () => {
+    await authenticator.confirmPasswordReset(props.email, code.trim(), newPassword)
+    props.onPasswordReset()
+  }
+
+  return (
+    <div className="access">
+      <AccessForm
+        title="Escolha a senha nova"
+        introduction={`Se existir uma conta com ${props.email}, o código chega em alguns minutos.`}
+        submitLabel="Salvar senha"
+        submitting={submitting}
+        errorMessage={errorMessage}
+        onSubmit={submitWith(saveNewPassword)}
+        secondaryActions={<BackToLoginButton onReturnToLogin={props.onReturnToLogin} />}
+      >
+        <CodeField label="Código recebido" code={code} onCodeChange={setCode} />
+        <NewPasswordField label="Nova senha" password={newPassword} onPasswordChange={setNewPassword} />
+      </AccessForm>
+    </div>
+  )
+}

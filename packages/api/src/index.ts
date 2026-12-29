@@ -22,6 +22,12 @@ export {
 } from './account/accountDeletionTexts'
 export { buildTotpUri } from './auth/buildTotpUri'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'
+export {
+  describeNextLoginStep,
+  MFA_SETUP_UNSUPPORTED_NOTICE,
+  type LoginStep,
+} from './auth/describeNextLoginStep'
+export { readCognitoErrorName } from './auth/cognito/readCognitoErrorName'
 export { LocalUserSession } from './auth/session/LocalUserSession'
 export { MemorySessionStorage } from './auth/storage/MemorySessionStorage'
 export type { CognitoConfig } from './auth/cognito/CognitoConfig'

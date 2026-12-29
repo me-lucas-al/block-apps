@@ -1,4 +1,5 @@
-import { assertUnreachableSignInResult, type SignInResult } from '@block-apps/api'
+import { assertUnreachableSignInResult } from './assertUnreachableSignInResult'
+import type { SignInResult } from './contracts/SignInResult'
 
 export type LoginStep =
   | { readonly view: 'login'; readonly notice: string | null }

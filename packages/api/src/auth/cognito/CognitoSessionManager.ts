@@ -46,6 +46,12 @@ export class CognitoSessionManager {
     }
   }
 
+  async requireFreshTokens(): Promise<SessionTokens> {
+    const tokens = await this.refreshSession()
+    if (!tokens) throw new Error('Sessão expirada. Entre novamente.')
+    return tokens
+  }
+
   private async revokeRefreshToken(tokens: SessionTokens | null): Promise<void> {
     if (!tokens?.refreshToken) return
     try {

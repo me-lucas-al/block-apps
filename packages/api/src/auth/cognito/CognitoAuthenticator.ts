@@ -6,10 +6,7 @@ import type { SessionTokens } from '../contracts/SessionTokens'
 import type { SignInResult } from '../contracts/SignInResult'
 import type { PkceCrypto } from '../pkce/PkceCrypto'
 import type { LocalUserSession } from '../session/LocalUserSession'
-import {
-  assembleCognitoAuthCollaborators,
-  type CognitoAuthCollaborators,
-} from './assembleCognitoAuthCollaborators'
+import { assembleCognitoAuthCollaborators, type CognitoAuthCollaborators } from './assembleCognitoAuthCollaborators'
 import type { CognitoConfig } from './CognitoConfig'
 
 export class CognitoAuthenticator implements Authenticator {
@@ -47,15 +44,18 @@ export class CognitoAuthenticator implements Authenticator {
   }
 
   async beginTotpEnrollment(): Promise<string> {
-    return this.cognitoCollaborators.totpEnrollment.begin(await this.freshTokens())
+    const { sessionManager, totpEnrollment } = this.cognitoCollaborators
+    return totpEnrollment.begin(await sessionManager.requireFreshTokens())
   }
 
   async confirmTotpEnrollment(totpCode: string): Promise<void> {
-    await this.cognitoCollaborators.totpEnrollment.confirm(await this.freshTokens(), totpCode)
+    const { sessionManager, totpEnrollment } = this.cognitoCollaborators
+    await totpEnrollment.confirm(await sessionManager.requireFreshTokens(), totpCode)
   }
 
   async changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    await this.cognitoCollaborators.passwordChange.change(await this.freshTokens(), currentPassword, newPassword)
+    const { sessionManager, passwordChange } = this.cognitoCollaborators
+    await passwordChange.change(await sessionManager.requireFreshTokens(), currentPassword, newPassword)
   }
 
   async signUpWithPassword(email: string, password: string): Promise<void> {
@@ -64,6 +64,10 @@ export class CognitoAuthenticator implements Authenticator {
 
   async confirmSignUp(email: string, code: string): Promise<void> {
     await this.cognitoCollaborators.accountOps.confirmSignUp(email, code)
+  }
+
+  async resendSignUpCode(email: string): Promise<void> {
+    await this.cognitoCollaborators.accountOps.resendSignUpCode(email)
   }
 
   async requestPasswordReset(email: string): Promise<void> {
@@ -90,11 +94,5 @@ export class CognitoAuthenticator implements Authenticator {
 
   async refreshSession(): Promise<SessionTokens | null> {
     return this.cognitoCollaborators.sessionManager.refreshSession()
-  }
-
-  private async freshTokens(): Promise<SessionTokens> {
-    const tokens = await this.cognitoCollaborators.sessionManager.refreshSession()
-    if (!tokens) throw new Error('Sessão expirada. Entre novamente.')
-    return tokens
   }
 }

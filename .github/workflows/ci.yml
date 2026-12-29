@@ -43,6 +43,8 @@ jobs:
         run: pnpm --filter @block-apps/extension build:firefox
       - name: Build admin site
         run: pnpm --filter @block-apps/admin build
+      - name: Build user site
+        run: pnpm --filter @block-apps/web build
 
   android:
     name: Android native module

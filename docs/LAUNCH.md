@@ -68,9 +68,9 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 ## 3. Backend
 
-- [ ] Rota para o usuário excluir a própria conta: apaga regras, aparelhos e configurações no DynamoDB e o usuário no Cognito.
-- [ ] Rota para listar os aparelhos do usuário. Hoje só existe a que grava o estado (`PUT /devices/:deviceId/status`).
-- [ ] Resposta específica de "conta excluída", diferente de sessão expirada. Só ela pode limpar os bloqueios; sair da conta ou um `401` comum continuam mantendo as regras.
+- [x] Rota para o usuário excluir a própria conta: apaga regras, aparelhos e configurações no DynamoDB e o usuário no Cognito.
+- [x] Rota para listar os aparelhos do usuário (`GET /devices`).
+- [x] Resposta específica de "conta excluída", diferente de sessão expirada. Só ela pode limpar os bloqueios; sair da conta ou um `401` comum continuam mantendo as regras.
 
 ## 4. Site para usuários
 

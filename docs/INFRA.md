@@ -8,7 +8,7 @@ infra/
   modules/data            tabela DynamoDB
   modules/auth            Cognito: user pool, grupos, clients, Google, primeiro admin, PreSignUp
   modules/lambda_function uma função Lambda com a própria role, logs e tracing
-  modules/api             Lambdas (api, admin, scheduler), API Gateway HTTP, alarmes e scheduler
+  modules/api             Lambdas (api, admin, account, dns, scheduler), API Gateway HTTP, alarmes e scheduler
   modules/admin_site      hospedagem do painel administrativo (S3 privado + CloudFront com OAC e CSP)
   environments/dev        junta os módulos (produção terá o seu próprio diretório)
 ```
@@ -125,7 +125,7 @@ O módulo `api` publica a função `<prefixo>-dns` (handler `index.dnsHandler`, 
 
 ## O que a infraestrutura garante (e o que não)
 
-- **Handlers especializados.** A função `api` só acessa o DynamoDB. A função `admin` acessa o Cognito e exige **MFA TOTP ativo** (`ADMIN_REQUIRE_MFA`, desligável apenas por emergência). A função `scheduler` aplica as mudanças de regras vencidas a cada 5 minutos disparada pelo EventBridge Scheduler.
+- **Handlers especializados.** A função `api` só acessa o DynamoDB. A função `account` exclui a própria conta e, no Cognito, só pode ler e apagar usuários. A função `admin` acessa o Cognito e exige **MFA TOTP ativo** (`ADMIN_REQUIRE_MFA`, desligável apenas por emergência). A função `scheduler` aplica as mudanças de regras vencidas a cada 5 minutos disparada pelo EventBridge Scheduler.
 - **Hospedagem estática segura.** Painel admin servido via CloudFront com Origin Access Control (OAC) sobre bucket S3 privado e cabeçalhos estritos de CSP, X-Frame-Options e nosniff.
 - **Observabilidade.** Alarmes CloudWatch para erros 5XX no API Gateway, throttling e p95 de duração na Lambda da API e erros na Lambda `scheduler`, além de alerta de teto de custos no AWS Budgets. Todos os alarmes publicam no tópico SNS `<prefixo>-alarms`; informe `alarm_email` para receber o aviso por e-mail (a AWS envia um link de confirmação na primeira vez).
 - Tabela com criptografia, backup contínuo (PITR) e `prevent_destroy`. O user pool também tem `prevent_destroy`; ligue `protect_from_deletion` em produção.

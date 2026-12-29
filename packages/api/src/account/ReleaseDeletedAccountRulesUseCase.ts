@@ -15,14 +15,24 @@ export class ReleaseDeletedAccountRulesUseCase {
   constructor(private readonly dependencies: ReleaseDeletedAccountRulesDependencies) {}
 
   async releaseRulesIfAccountWasDeleted(): Promise<boolean> {
-    const { rulesOwnerStore, accountGateway, userSession, clearLocalRules } = this.dependencies
-    const ownerId = (await rulesOwnerStore.loadOwnerId()) ?? (await userSession.currentUserId())
+    const { rulesOwnerStore, accountGateway, userSession } = this.dependencies
+    const signedInUserId = await userSession.currentUserId()
+    const ownerId = (await rulesOwnerStore.loadOwnerId()) ?? signedInUserId
     if (!ownerId) return false
-    if (!(await accountGateway.isAccountDeleted(ownerId))) return false
-    await clearLocalRules(ownerId)
-    await rulesOwnerStore.clearOwnerId()
-    await this.endSessionOf(ownerId)
-    return true
+    const ownerWasDeleted = await accountGateway.isAccountDeleted(ownerId)
+    if (ownerWasDeleted) await this.releaseRulesOf(ownerId)
+    if (!signedInUserId) return ownerWasDeleted
+    const signedInUserWasDeleted =
+      signedInUserId === ownerId
+        ? ownerWasDeleted
+        : await accountGateway.isAccountDeleted(signedInUserId)
+    if (signedInUserWasDeleted) await this.endSessionOf(signedInUserId)
+    return ownerWasDeleted || signedInUserWasDeleted
+  }
+
+  private async releaseRulesOf(ownerId: string): Promise<void> {
+    await this.dependencies.clearLocalRules(ownerId)
+    await this.dependencies.rulesOwnerStore.clearOwnerId()
   }
 
   private async endSessionOf(deletedUserId: string): Promise<void> {

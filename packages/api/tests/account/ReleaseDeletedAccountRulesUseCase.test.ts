@@ -77,6 +77,17 @@ describe('ReleaseDeletedAccountRulesUseCase', () => {
     expect(signOut).not.toHaveBeenCalled()
   })
 
+  it('ends the session of a deleted user without touching the rules of another owner', async () => {
+    const { release, clearLocalRules, signOut } = buildRelease({
+      ownerId: 'owner',
+      signedInUserId: 'someone-else',
+      isAccountDeleted: async (userId) => userId === 'someone-else',
+    })
+    expect(await release.releaseRulesIfAccountWasDeleted()).toBe(true)
+    expect(clearLocalRules).not.toHaveBeenCalled()
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+
   it('asks nothing when the device has no owner and no session', async () => {
     const isAccountDeleted = vi.fn(async () => true)
     const { release } = buildRelease({ ownerId: null, signedInUserId: null, isAccountDeleted })

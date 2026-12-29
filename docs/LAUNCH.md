@@ -121,10 +121,10 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 ## Perguntas em aberto
 
-- [ ] Onde o DNS de `<dominio>` é administrado (Registro.br, Cloudflare, Route 53)?
-- [ ] Os endereços sugeridos na seção 2 servem?
-- [ ] `dev` e produção ficam na mesma conta AWS?
-- [ ] Qual e-mail público de suporte e privacidade vai aparecer nas lojas?
-- [ ] O app será gratuito? Vender algo muda o cadastro nas lojas.
-- [ ] Nome "Block Apps" e pacote `com.blockapps.mobile` são definitivos? O pacote não muda depois de publicado.
-- [ ] Qual o limite mensal de gasto na AWS para o alerta?
+- [x] Onde o DNS de `<dominio>` é administrado? Cloudflare.
+- [x] Os endereços sugeridos na seção 2 servem? Sim.
+- [x] `dev` e produção ficam na mesma conta AWS? Sim, com estado separado.
+- [ ] Qual e-mail público de suporte e privacidade vai aparecer nas lojas? Será um endereço em `<dominio>`; falta criar a caixa.
+- [x] O app será gratuito? Sim.
+- [x] Nome "Block Apps" e pacote `com.blockapps.mobile` são definitivos? Sim.
+- [x] Qual o limite mensal de gasto na AWS para o alerta? US$ 10.

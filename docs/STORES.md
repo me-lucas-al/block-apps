@@ -13,7 +13,7 @@ Material para colar na Google Play, Chrome Web Store, Edge Add-ons e Firefox (AM
 - [ ] **Ícone da extensão.** O manifesto não declara `icons` (`apps/extension/manifest/chromeManifest.ts`) e o pacote não leva imagem. A Chrome Web Store [exige o ícone de 128x128 dentro do ZIP](https://developer.chrome.com/docs/webstore/images).
 - [ ] **Descrição do manifesto.** Está "horarios", sem acento. Chrome e Edge usam esse texto como descrição curta; troque pelo da seção 3.
 - [ ] **Páginas públicas.** `https://blockapps.<dominio>/privacidade` e `https://blockapps.<dominio>/excluir-conta` precisam estar no ar antes do envio.
-- [ ] **Aviso de acessibilidade.** O aviso do app (`accessibilityDisclosure.ts`) e a descrição do serviço (`res/values/strings.xml`) não dizem que o serviço recebe o texto dos itens tocados em qualquer app. Inclua isso na tela nova, ou limite a leitura aos navegadores no código (`KT/service/AppBlockerAccessibilityService.kt`). Os textos daqui já dizem. Grave o vídeo da seção 5 só com a tela definitiva.
+- [ ] **Vídeo de acessibilidade.** Grave o vídeo da seção 5 com a tela de consentimento do app aparecendo antes das configurações do Android.
 - [ ] **E-mail de suporte.** **[DONO]** criar a caixa.
 - [ ] **Teste em aparelho e navegador reais.** O bloqueio nos navegadores do Android ainda não foi validado em aparelho (`docs/ROADMAP.md`, item 5). Sem esse teste, retire da descrição da Play os itens sobre pesquisas, sites adultos e abas anônimas.
 
@@ -53,7 +53,7 @@ Ao pedir a remoção de um bloqueio, ele continua valendo por um tempo de espera
 Se quiser, ative a proteção contra desinstalação. Ela usa o administrador do dispositivo do Android e pede que você a desative antes de desinstalar o app. Você pode desativá-la quando quiser nas configurações do Android.
 
 SERVIÇO DE ACESSIBILIDADE
-O Block Apps usa a API de Acessibilidade do Android para saber qual app está aberto e, nos navegadores, ler a barra de endereço e identificar abas anônimas. Para reconhecer o botão de nova aba anônima, o serviço também recebe o texto dos itens tocados na tela, em qualquer app. Isso serve só para aplicar os bloqueios que você escolheu. O que é lido na tela não é guardado nem enviado para fora do aparelho. O bloqueio só funciona com esse serviço ativado, e você decide se quer ativá-lo.
+O Block Apps usa a API de Acessibilidade do Android para saber qual app está aberto e, nos navegadores, ler a barra de endereço e identificar abas anônimas. Com o bloqueio de abas anônimas ligado, também lê o texto do item tocado no navegador, só para reconhecer o comando de abrir uma delas. Isso serve só para aplicar os bloqueios que você escolheu. O que é lido na tela não é guardado nem enviado para fora do aparelho. O bloqueio só funciona com esse serviço ativado, e você decide se quer ativá-lo.
 
 O QUE VOCÊ PRECISA SABER
 • É preciso criar uma conta com e-mail e senha ou entrar com o Google.
@@ -186,7 +186,7 @@ Fontes: `modules/app-blocker/android/src/main/AndroidManifest.xml`, o manifesto 
 O Block Apps bloqueia os apps e as pesquisas que o próprio usuário escolheu. A API de Acessibilidade é usada para:
 1. saber qual app está em primeiro plano e, se ele estiver bloqueado, voltar à tela inicial e mostrar o aviso de bloqueio;
 2. no Google Chrome e no Samsung Internet, ler a barra de endereço para reconhecer pesquisas com palavras bloqueadas e sites adultos, quando o usuário ativa essas regras;
-3. reconhecer a abertura de abas anônimas, quando o usuário ativa esse bloqueio. Para isso o serviço recebe o texto dos itens tocados na tela, em qualquer app, e só age se for o botão de aba anônima de um navegador.
+3. reconhecer a abertura de abas anônimas, quando o usuário ativa esse bloqueio. Para isso o serviço lê o texto do item tocado, só dentro de navegadores e só com esse bloqueio ligado.
 Nos navegadores, o serviço abre uma página em branco no lugar da página bloqueada, ou volta à tela inicial se o navegador não tiver suporte. O app em primeiro plano também é conferido a cada 30 segundos, por causa dos horários.
 As ações seguem regras fixas criadas pelo usuário. O texto lido é comparado na memória do aparelho e descartado: não é guardado, enviado nem compartilhado. O app não digita nem altera configurações pelo usuário, e não usa a API para impedir a desinstalação. O usuário vê um aviso separado, aceita e ativa o serviço nas configurações do Android, e pode desativá-lo quando quiser.
 ```

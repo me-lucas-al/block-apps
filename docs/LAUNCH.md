@@ -87,7 +87,7 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 - [ ] `eas init` e variáveis `EXPO_PUBLIC_*` de produção no EAS.
 - [ ] Job de build Android no `release.yml` (`eas build --platform android --profile production`).
-- [ ] Botão de excluir conta no app e limpeza das regras depois da exclusão.
+- [x] Botão de excluir conta no app e limpeza das regras depois da exclusão.
 - [ ] Trocar o aviso de acessibilidade (hoje um diálogo com aceite, já pronto) por uma tela própria, exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
 - [ ] Declaração de acessibilidade no Play Console. É o maior risco de reprovação.
 - [ ] Teste em aparelho real com a API de produção, incluindo conteúdo adulto e aba anônima no Chrome e no Samsung Internet.
@@ -96,7 +96,7 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 ## 6. Extensões
 
-- [ ] Limpar as regras quando a conta for excluída.
+- [x] Limpar as regras quando a conta for excluída.
 - [ ] Testar em navegador real o bloqueio de sites adultos e o fechamento de janelas anônimas (exige permitir a extensão no modo anônimo).
 - [ ] Confirmar o ID do Firefox (`block-apps@block-apps.dev`) antes do primeiro envio; ele não muda depois.
 - [ ] Testar o Firefox em navegador real, inclusive o login com Google.

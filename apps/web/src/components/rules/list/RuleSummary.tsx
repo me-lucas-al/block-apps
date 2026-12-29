@@ -1,8 +1,8 @@
 import type { BlockRule, PendingRuleChange } from '@block-apps/core'
 import type { Ref } from 'react'
 import { describePendingRequest } from '../../../rules/changes/describePendingRequest'
-import { describeRuleSchedule } from '../../../rules/texts/describeRuleSchedule'
 import { describeRuleTarget } from '../../../rules/texts/describeRuleTarget'
+import { AllowedWindows } from './AllowedWindows'
 
 type RuleSummaryProps = {
   readonly rule: BlockRule
@@ -13,14 +13,20 @@ type RuleSummaryProps = {
 
 export function RuleSummary({ rule, pendingChange, now, nameRef }: RuleSummaryProps) {
   return (
-    <div className="rule-summary">
-      <h3 ref={nameRef} tabIndex={-1}>
+    <>
+      <h3 ref={nameRef} tabIndex={-1} className="rule__name">
         {describeRuleTarget(rule)}
       </h3>
-      <p>{describeRuleSchedule(rule)}</p>
-      {pendingChange && (
-        <p className="pending-request">{describePendingRequest(pendingChange, now)}</p>
-      )}
-    </div>
+      <div className="rule__details">
+        {rule.mode === 'always' ? (
+          <p className="muted">Sempre bloqueado</p>
+        ) : (
+          <AllowedWindows windows={rule.windows} />
+        )}
+        {pendingChange && (
+          <p className="notice notice--warning">{describePendingRequest(pendingChange, now)}</p>
+        )}
+      </div>
+    </>
   )
 }

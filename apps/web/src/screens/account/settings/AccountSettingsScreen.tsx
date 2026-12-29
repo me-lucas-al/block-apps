@@ -8,11 +8,11 @@ type AccountSettingsScreenProps = {
 
 export function AccountSettingsScreen({ email, onSessionLost }: AccountSettingsScreenProps) {
   return (
-    <div className="account-page">
+    <div className="stack">
       <h1>Configurações</h1>
-      <section className="account-block">
+      <section className="card stack stack--snug">
         <h2>E-mail</h2>
-        <p className="account-email">{email}</p>
+        <p>{email}</p>
       </section>
       <PasswordSection email={email} onSessionLost={onSessionLost} />
       <DeleteAccountSection email={email} onSessionLost={onSessionLost} />

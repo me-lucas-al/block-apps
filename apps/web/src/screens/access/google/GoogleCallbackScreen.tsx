@@ -8,9 +8,9 @@ export function GoogleCallbackScreen() {
 
   if (!failureMessage) return <LoadingNotice />
   return (
-    <div className="access">
+    <div className="access card stack">
       <h1>O login com o Google não terminou</h1>
-      <p role="alert">{failureMessage}</p>
+      <p role="alert" className="notice notice--danger">{failureMessage}</p>
       <PageLink path={PATHS.signIn} className="button">
         Voltar para entrar
       </PageLink>

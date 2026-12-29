@@ -1,10 +1,10 @@
 import { type AppOption, POPULAR_ANDROID_APPS, searchApps } from '@block-apps/core'
 import { useMemo, useState } from 'react'
 import { labelAndroidApp } from '../../../rules/texts/describeRuleTarget'
-import { ChoiceGroup } from '../../forms/ChoiceGroup'
-import { TextField } from '../../forms/TextField'
+import { ChoiceGroup } from '../../forms/fields/ChoiceGroup'
+import { TextField } from '../../forms/fields/TextField'
 
-const MAX_VISIBLE_APPS = 6
+const MAX_VISIBLE_APPS = 4
 
 type AppTargetFieldProps = {
   readonly packageName: string
@@ -25,7 +25,7 @@ export function AppTargetField({ packageName, onPackageChoose }: AppTargetFieldP
   const hiddenAppCount = foundApps.length - visibleApps.length
 
   return (
-    <div className="app-target">
+    <div className="app-target stack">
       <TextField
         label="Procurar app"
         hint="Nome do app, nome do pacote (com.exemplo.app) ou link da Play Store."
@@ -48,7 +48,7 @@ export function AppTargetField({ packageName, onPackageChoose }: AppTargetFieldP
           onChoose={onPackageChoose}
         />
       )}
-      <p role="status" className="field-hint">
+      <p role="status" className="field__hint">
         {foundApps.length === 0 && 'Nenhum app com esse nome. Tente o nome do pacote ou o link da Play Store.'}
         {hiddenAppCount > 0 && `Mais ${hiddenAppCount} na lista. Digite o nome para encontrar.`}
       </p>

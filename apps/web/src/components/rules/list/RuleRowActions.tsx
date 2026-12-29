@@ -15,12 +15,12 @@ export function RuleRowActions(props: RuleRowActionsProps) {
   const { ruleName, pendingChange, busy } = props
 
   return (
-    <div className="button-row">
+    <div className="rule__actions">
       {pendingChange?.kind !== 'delete' && (
         <button
           ref={props.editButtonRef}
           type="button"
-          className="button button-quiet"
+          className="button button--text"
           aria-label={`Editar ${ruleName}`}
           aria-disabled={busy}
           onClick={props.onEdit}
@@ -31,7 +31,7 @@ export function RuleRowActions(props: RuleRowActionsProps) {
       {pendingChange ? (
         <button
           type="button"
-          className="button button-quiet"
+          className="button button--text"
           aria-label={`Cancelar pedido de ${ruleName}`}
           aria-disabled={busy}
           onClick={props.onCancelRequest}
@@ -41,7 +41,7 @@ export function RuleRowActions(props: RuleRowActionsProps) {
       ) : (
         <button
           type="button"
-          className="button button-quiet"
+          className="button button--danger-text"
           aria-label={`Remover ${ruleName}`}
           aria-disabled={busy}
           onClick={props.onAskRemoval}

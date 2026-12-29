@@ -18,10 +18,10 @@ export function ProtectionAction(props: ProtectionActionProps) {
   const { label, startAction } = chooseAction(props)
 
   return (
-    <div className="button-row">
+    <div className="rule__actions">
       <button
         type="button"
-        className={props.turnedOn ? 'button button-quiet' : 'button'}
+        className={props.turnedOn ? 'button button--text' : 'button button--quiet'}
         aria-label={`${label}: ${props.title}`}
         aria-disabled={props.busy}
         onClick={startAction}

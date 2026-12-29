@@ -1,5 +1,5 @@
 import { AccessForm } from '../../../components/forms/AccessForm'
-import { TextField } from '../../../components/forms/TextField'
+import { TextField } from '../../../components/forms/fields/TextField'
 import { PageLink } from '../../../components/layout/PageLink'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeSignInFailure } from '../../../login/failures/describeSignInFailure'
@@ -20,16 +20,17 @@ export function LoginForm(props: LoginFormProps) {
   const { submitting, errorMessage, submitWith } = useFormSubmission(describeSignInFailure)
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Entrar"
         submitLabel="Entrar"
+        submittingLabel="Entrando…"
         submitting={submitting}
         errorMessage={errorMessage ?? props.blockingNotice}
         onSubmit={submitWith(props.onSignIn)}
       >
-        <div role="status">
-          {props.successNotice && <p className="form-success">{props.successNotice}</p>}
+        <div role="status" className="live-region">
+          {props.successNotice && <p className="notice notice--success">{props.successNotice}</p>}
         </div>
         <TextField
           label="E-mail"
@@ -49,11 +50,13 @@ export function LoginForm(props: LoginFormProps) {
         />
       </AccessForm>
       <GoogleSignInButton />
-      <div className="access-links">
-        <button type="button" className="text-button" onClick={props.onForgotPassword}>
+      <div className="access__links row">
+        <button type="button" className="button button--text" onClick={props.onForgotPassword}>
           Esqueci a senha
         </button>
-        <PageLink path={PATHS.signUp}>Criar conta</PageLink>
+        <PageLink path={PATHS.signUp} className="button button--text">
+          Criar conta
+        </PageLink>
       </div>
     </div>
   )

@@ -4,7 +4,7 @@ type BackToLoginButtonProps = {
 
 export function BackToLoginButton({ onReturnToLogin }: BackToLoginButtonProps) {
   return (
-    <button type="button" className="button button-quiet" onClick={onReturnToLogin}>
+    <button type="button" className="button button--quiet" onClick={onReturnToLogin}>
       Voltar para entrar
     </button>
   )

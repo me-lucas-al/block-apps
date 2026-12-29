@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
 import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
-import { CodeField } from '../../../components/forms/CodeField'
+import { CodeField } from '../../../components/forms/fields/CodeField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
 import { useServices } from '../../../services/ServicesContext'
@@ -28,11 +28,12 @@ export function ConfirmSignUpForm({ email, onConfirmed, onReturnToLogin }: Confi
   }
 
   return (
-    <div className="access">
+    <div className="access card stack">
       <AccessForm
         title="Confirme seu e-mail"
         introduction={`Digite o código que enviamos para ${email}.`}
         submitLabel="Confirmar conta"
+        submittingLabel="Confirmando…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(confirmAccount)}

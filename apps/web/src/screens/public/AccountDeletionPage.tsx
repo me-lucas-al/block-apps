@@ -15,14 +15,14 @@ export function AccountDeletionPage({ supportEmail }: AccountDeletionPageProps) 
       <h2>Pelo app Android</h2>
       <ol>
         <li>Abra o Block Apps e entre na sua conta.</li>
-        <li>No topo da tela inicial, toque em “Excluir conta”.</li>
+        <li>Abra “Conta” e toque em “Excluir conta”.</li>
         <li>Confirme em “Excluir conta”.</li>
       </ol>
       <h2>Pela extensão do navegador</h2>
       <ol>
         <li>Clique no ícone do Block Apps no navegador e entre na sua conta.</li>
-        <li>No fim da janela, clique em “Excluir conta”.</li>
-        <li>Confirme a exclusão.</li>
+        <li>No topo da janela, abra “Conta” e clique em “Excluir conta”.</li>
+        <li>Leia o aviso e confirme em “Excluir conta”.</li>
       </ol>
       <h2>Por este site</h2>
       <ol>

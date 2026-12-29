@@ -10,7 +10,7 @@ describe('describePasswordChangeFailure', () => {
   it.each([
     ['NotAuthorizedException', WRONG_CURRENT_PASSWORD],
     ['InvalidParameterException', UNACCEPTED_PASSWORD_FORMAT],
-    ['InvalidPasswordException', 'A senha precisa de 10 caracteres'],
+    ['InvalidPasswordException', 'pelo menos 10 caracteres'],
     ['LimitExceededException', 'Muitas tentativas'],
     ['NetworkError', 'Sem conexão'],
     ['InternalErrorException', PASSWORD_CHANGE_FAILURE],

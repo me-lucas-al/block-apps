@@ -1,6 +1,5 @@
 import type { TimeWindow } from '@block-apps/core'
-import { endsOnNextDay } from '../../../rules/texts/describeRuleSchedule'
-import { TextField } from '../../forms/TextField'
+import { TextField } from '../../forms/fields/TextField'
 import { DayToggles } from './DayToggles'
 
 type WindowFieldsProps = {
@@ -10,34 +9,43 @@ type WindowFieldsProps = {
   readonly onRemove: () => void
 }
 
+function endsOnNextDay({ start, end }: TimeWindow): boolean {
+  return start !== '' && end !== '' && start > end
+}
+
 export function WindowFields({ window, windowNumber, onWindowChange, onRemove }: WindowFieldsProps) {
   return (
-    <fieldset className="window-fields">
-      <legend>Horário liberado {windowNumber}</legend>
+    <fieldset className="window">
+      <legend className="visually-hidden">Horário liberado {windowNumber}</legend>
+      <div className="window__heading">
+        <span className="field__label" aria-hidden="true">
+          Horário liberado {windowNumber}
+        </span>
+        <button
+          type="button"
+          className="button button--danger-text"
+          aria-label={`Remover horário ${windowNumber}`}
+          onClick={onRemove}
+        >
+          Remover
+        </button>
+      </div>
       <DayToggles days={window.days} onDaysChange={(days) => onWindowChange({ ...window, days })} />
-      <div className="window-times">
+      <div className="window__times">
         <TextField
-          label="Das"
+          label="Abre às"
           type="time"
           value={window.start}
           onTextChange={(start) => onWindowChange({ ...window, start })}
         />
         <TextField
-          label="Às"
+          label="Fecha às"
           type="time"
           value={window.end}
           onTextChange={(end) => onWindowChange({ ...window, end })}
         />
-        <button
-          type="button"
-          className="button button-quiet"
-          aria-label={`Tirar o horário liberado ${windowNumber}`}
-          onClick={onRemove}
-        >
-          Tirar
-        </button>
       </div>
-      {endsOnNextDay(window) && <p className="field-hint">Termina no dia seguinte.</p>}
+      {endsOnNextDay(window) && <p className="field__hint">Fecha no dia seguinte.</p>}
     </fieldset>
   )
 }

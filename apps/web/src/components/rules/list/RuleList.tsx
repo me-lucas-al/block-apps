@@ -3,7 +3,7 @@ import type { RuleChanges } from '../../../hooks/rules/useRuleChanges'
 import { filterRulesByText } from '../../../rules/overview/filterRulesByText'
 import { groupRulesForList } from '../../../rules/overview/groupRulesForList'
 import type { RulesOverview } from '../../../rules/overview/LoadRulesOverviewUseCase'
-import { TextField } from '../../forms/TextField'
+import { TextField } from '../../forms/fields/TextField'
 import { RuleGroups } from './RuleGroups'
 
 const RULE_COUNT_WITH_FILTER = 8
@@ -24,9 +24,10 @@ export function RuleList({ overview, now, ruleChanges }: RuleListProps) {
 
   if (listedRuleCount === 0) {
     return (
-      <p className="empty-rules">
-        Nenhum app, site ou palavra bloqueado. Crie a primeira regra em “Nova regra”.
-      </p>
+      <div className="empty">
+        <strong>Nada bloqueado ainda</strong>
+        <span>Crie a primeira regra em “Nova regra”: um app, um site ou uma palavra de busca.</span>
+      </div>
     )
   }
 

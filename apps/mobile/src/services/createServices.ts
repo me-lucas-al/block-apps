@@ -10,6 +10,7 @@ import { createDeviceAdapters } from '../adapters/blocker/createDeviceAdapters'
 import { createMobileServices } from '../adapters/createMobileServices'
 import { MobileDeviceIdStore } from '../device/MobileDeviceIdStore'
 import { MobileStatusReporter } from '../device/MobileStatusReporter'
+import { type DisclosureUseCases, createDisclosureUseCases } from '../disclosure/createDisclosureUseCases'
 import { ExpoBackgroundTaskPort } from '../background/ExpoBackgroundTaskPort'
 import { RulesSyncScheduler } from '../background/RulesSyncScheduler'
 import type { BlockerPort } from '../ports/blocker/BlockerPort'
@@ -31,6 +32,7 @@ export type Services = {
   readonly pendingRuleChanges: PendingRuleChangeRepository
   readonly blocker: BlockerPort
   readonly protection: ProtectionPort
+  readonly disclosureUseCases: DisclosureUseCases
   readonly appChoice: AppChoicePort
   readonly groupSelection: GroupSelectionPort | null
   readonly strictMode: StrictModeController | null
@@ -62,6 +64,7 @@ export function createServices(): Services {
     pendingRuleChanges: mobile.pendingRuleChanges,
     blocker: adapters.blocker,
     protection: adapters.protection,
+    disclosureUseCases: createDisclosureUseCases(adapters.protection, mobile.disclosureConsentStore),
     appChoice: adapters.appChoice,
     groupSelection: adapters.groupSelection,
     strictMode: createStrictMode({

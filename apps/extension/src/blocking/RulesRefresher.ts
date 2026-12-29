@@ -46,11 +46,11 @@ export class RulesRefresher {
       await rulesOwnerStore.saveOwnerId(userId)
       await ruleCache.save(rules)
     } catch (downloadFailure) {
-      if (!(await this.wasAccountDeleted())) throw downloadFailure
+      if (!(await this.releaseRulesAfterRefusal())) throw downloadFailure
     }
   }
 
-  private wasAccountDeleted(): Promise<boolean> {
+  private releaseRulesAfterRefusal(): Promise<boolean> {
     return this.dependencies.deletedAccountRules
       .releaseRulesIfAccountWasDeleted()
       .catch(() => false)

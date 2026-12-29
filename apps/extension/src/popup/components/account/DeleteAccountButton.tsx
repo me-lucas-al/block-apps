@@ -1,15 +1,21 @@
-import { useDeleteAccount } from '../../hooks/useDeleteAccount'
+import { useDeleteAccount, type AccountDeletionStep } from '../../hooks/useDeleteAccount'
+
+const LABEL_BY_STEP: Record<AccountDeletionStep, string> = {
+  idle: 'Excluir conta',
+  deleting: 'Excluindo…',
+  deleted: 'Conta excluída. Liberando os bloqueios…',
+}
 
 export function DeleteAccountButton() {
-  const { deleting, deleteAccountAfterConfirmation } = useDeleteAccount()
+  const { step, deleteAccountAfterConfirmation } = useDeleteAccount()
   return (
     <button
       type="button"
       className="secondary"
-      disabled={deleting}
+      disabled={step !== 'idle'}
       onClick={() => void deleteAccountAfterConfirmation()}
     >
-      {deleting ? 'Excluindo…' : 'Excluir conta'}
+      {LABEL_BY_STEP[step]}
     </button>
   )
 }

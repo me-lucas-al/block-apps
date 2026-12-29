@@ -7,7 +7,7 @@ Regras valem para TypeScript, Kotlin e Swift. As referências vêm da documenta�
 - No máximo cerca de **5 arquivos por pasta**. Passou disso, divida em subpastas **por tópico**, não por tipo genérico.
 - Agrupe por domínio primeiro, depois por camada, depois por tópico (`ports/browser`, `ports/data`, `schedule/evaluation`, `schedule/editing`).
 - Testes ficam numa subpasta `tests/` ao lado do código que cobrem.
-- Teste de hook com estado (`renderHook`) no mobile usa o sufixo `.dom.test.ts` e roda sob `happy-dom` pelo glob `environmentMatchGlobs` de `apps/mobile/vitest.config.ts` (Vitest 2; no Vitest 3 ou mais novo, migrar para `test.projects`). Cada arquivo chama `afterEach(cleanup)`. Os demais testes rodam em `node`.
+- Teste de hook com estado (`renderHook`) no mobile usa o sufixo `.dom.test.ts` (ou `.dom.test.tsx`, para componente, com o `react-native` trocado por `tests/helpers/reactNativeStub.tsx`) e roda sob `happy-dom` pelo glob `environmentMatchGlobs` de `apps/mobile/vitest.config.ts` (Vitest 2; no Vitest 3 ou mais novo, migrar para `test.projects`). Cada arquivo chama `afterEach(cleanup)`. Os demais testes rodam em `node`.
 - Um arquivo, uma responsabilidade, até 100 linhas. Sem comentários: o nome explica.
 - Sem duplicação entre apps: lógica comum vai para `packages/core` (regras) ou `packages/api` (acesso a dados e auth).
 
@@ -37,7 +37,7 @@ apps/
   admin/src/         ports/, adapters/, components/{account,feedback,forms,layout,totp,users}/, hooks/, login/, screens/, services/, users/
   web/src/           ports/, adapters/, routing/, services/, session/, account/{deletion,password}/, devices/protection/, rules/{overview,drafts,texts,changes,failures}/, hooks/{,interaction,rules,session}/, login/{failures,google}/, components/{account,forms,layout,schedule/{,preview},rules/{form,list,protections,schedule}}/, screens/{access/{google,login,password-reset,sign-up},account/{,devices,navigation,rules,settings},public/privacy}/, styles/
   mobile/
-    src/             ports/{appchoice,blocker,device,disclosure,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, disclosure/, rules/, errors/, sync/, services/, hooks/{device,disclosure,rules,session}/, login/, screens/{auth,home}/, components/{disclosure,home,protection,rules,ui}/, device/, background/
+    src/             ports/{appchoice,blocker,device,disclosure,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, disclosure/, rules/, errors/, sync/, services/, schedule/, theme/, hooks/{device,disclosure,navigation,rules,session}/, login/, screens/{account,auth,home}/, components/{auth,disclosure,home,layout,protection/{browser,strict-mode},rules/{apps,form,list/{,states},schedule/{,editing}},ui/{,button,fields,status}}/, device/, background/
     modules/app-blocker/
       src/                     ponte TypeScript
       android/.../appblocker/  Kotlin: admin/, service/, system/, ui/, rules/{model,evaluation,exceptions,ownership,storage}/, browsing/{address,adult,browser,decision,screen,search}/

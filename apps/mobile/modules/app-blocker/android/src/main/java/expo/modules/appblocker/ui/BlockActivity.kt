@@ -4,12 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.Typeface
 import android.os.Bundle
-import android.view.Gravity
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import expo.modules.appblocker.R
 import expo.modules.appblocker.browsing.decision.BrowsingBlockReason
 
@@ -30,41 +25,13 @@ class BlockActivity : Activity() {
   private fun showBlockContent(blockIntent: Intent) {
     val browsingMessage = blockIntent.getStringExtra(EXTRA_MESSAGE)
     val blockedPackage = blockIntent.getStringExtra(EXTRA_PACKAGE).orEmpty()
-    setContentView(buildContent(browsingMessage ?: buildAppMessage(blockedPackage)))
+    val message = browsingMessage ?: buildAppMessage(blockedPackage)
+    title = message
+    setContentView(BlockScreenBuilder(this, ::goHome).buildScreen(message))
   }
 
   private fun buildAppMessage(blockedPackage: String): String =
     getString(R.string.app_blocker_blocked_message, resolveLabel(blockedPackage))
-
-  private fun buildContent(message: String): LinearLayout {
-    val padding = (24 * resources.displayMetrics.density).toInt()
-    return LinearLayout(this).apply {
-      orientation = LinearLayout.VERTICAL
-      gravity = Gravity.CENTER
-      setPadding(padding, padding, padding, padding)
-      addView(titleView())
-      addView(messageView(message))
-      addView(homeButton())
-    }
-  }
-
-  private fun titleView() = TextView(this).apply {
-    text = getString(R.string.app_blocker_blocked_title)
-    textSize = 24f
-    setTypeface(typeface, Typeface.BOLD)
-    gravity = Gravity.CENTER
-  }
-
-  private fun messageView(message: String) = TextView(this).apply {
-    text = message
-    gravity = Gravity.CENTER
-    setPadding(0, 16, 0, 32)
-  }
-
-  private fun homeButton() = Button(this).apply {
-    text = getString(R.string.app_blocker_back_home)
-    setOnClickListener { goHome() }
-  }
 
   private fun goHome() {
     val home = Intent(Intent.ACTION_MAIN)

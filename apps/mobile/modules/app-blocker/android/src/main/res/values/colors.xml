@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="app_blocker_shut_field">#143344</color>
+  <color name="app_blocker_shut_ink">#eaf3f6</color>
+  <color name="app_blocker_shut_muted_ink">#a9c5d0</color>
+  <color name="app_blocker_shut_opening">#f5b83d</color>
+</resources>

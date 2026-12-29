@@ -30,10 +30,11 @@ class BrowsingGuard(
     block(packageName, reason)
   }
 
-  fun inspectClick(packageName: String, clickedLabel: String) {
-    if (!PrivateTabLabel.isPresentIn(clickedLabel)) return
+  fun inspectClick(packageName: String, readClickedLabel: () -> String) {
     val rules = readRulesFor(packageName) ?: return
-    if (rules.blocksPrivateBrowsing) block(packageName, BrowsingBlockReason.PRIVATE_BROWSING)
+    if (!rules.blocksPrivateBrowsing) return
+    if (!PrivateTabLabel.isPresentIn(readClickedLabel())) return
+    block(packageName, BrowsingBlockReason.PRIVATE_BROWSING)
   }
 
   fun cancelScheduledInspection() = blocker.cancelScheduledInspection()

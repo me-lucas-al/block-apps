@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="app_blocker_service_label">Block Apps</string>
-  <string name="app_blocker_service_description">Detecta o app aberto para bloquear os apps escolhidos. Nos navegadores, lê a barra de endereço e identifica abas anônimas para aplicar suas regras. Também lê o texto do item tocado, só para reconhecer o comando de abrir uma aba anônima. Nada do que é lido é guardado ou enviado.</string>
+  <string name="app_blocker_service_description">Detecta o app aberto para bloquear os apps escolhidos. Nos navegadores, lê a barra de endereço e identifica abas anônimas para aplicar suas regras. Com o bloqueio de abas anônimas ligado, também lê o texto do item tocado no navegador, só para reconhecer o comando de abrir uma delas. Nada do que é lido é guardado ou enviado.</string>
   <string name="app_blocker_admin_explanation">Impede que o Block Apps seja desinstalado sem antes desativar esta proteção.</string>
   <string name="app_blocker_admin_disable_warning">Desativar remove a proteção contra desinstalação.</string>
   <string name="app_blocker_blocked_title">Bloqueado</string>

@@ -125,8 +125,8 @@ Rode em `apps/mobile`, no PowerShell, depois do deploy de produção da AWS.
    ```
 
    O APK usa a API de produção. Guarde uma cópia da chave com `npx eas-cli@16 credentials`.
-5. No environment `production` do GitHub, crie os secrets `EXPO_TOKEN` (expo.dev > Account settings > Access tokens) e `EAS_PROJECT_ID`.
-6. Rode Actions > Android release na `main`. Baixe o AAB em expo.dev e envie à faixa de teste fechado no Play Console.
+5. No environment `production` do GitHub (seção 2), crie os secrets `EXPO_TOKEN` (expo.dev > Account settings > Access tokens) e `EAS_PROJECT_ID`.
+6. Rode Actions > Android release na `main`. Se falhar sem criar build em expo.dev, confira o token, o ID e a chave do passo 4; o log público não traz o detalhe. Baixe o AAB em expo.dev e envie à faixa de teste fechado no Play Console.
 
 ## 6. Extensões
 

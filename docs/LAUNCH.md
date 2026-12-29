@@ -75,8 +75,8 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 ## 4. Site para usuários
 
 - [ ] Criar `apps/web` (Vite + React, mesmo padrão do painel), reutilizando `packages/api` e `packages/core`.
-- [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API.
-- [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`.
+- [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API. (Código pronto; falta aplicar.)
+- [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`. (Código pronto; falta aplicar e cadastrar `WEB_COGNITO_CLIENT_ID`, ver [INFRA.md](INFRA.md).)
 - [ ] Entrar, criar conta, confirmar e-mail e recuperar senha.
 - [ ] Regras: criar, editar e pedir remoção, com a mesma espera de segurança.
 - [ ] Aparelhos: lista e estado.

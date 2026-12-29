@@ -52,7 +52,7 @@ flowchart TD
 | --- | --- | --- |
 | **Core (`packages/core`)** | ✅ Pronto | Regras de bloqueio, janelas de horário, palavras proibidas, cálculo de cooldown, decisão de mudança que só aperta o bloqueio, alvos do iOS |
 | **Backend (`packages/backend`)** | ✅ Pronto | Hono lambdalith, use cases, DynamoDB single-table, guardas administrativas, cota de regras por usuário, aperto de regra aplicado na hora, perfil de DNS e resolvedor DoH |
-| **Infraestrutura (`infra`)** | ✅ Pronto | 100% Terraform (auth, api, data, admin_site, lambda_function, bootstrap), inclusive a Lambda `dns`, as rotas abertas e os alarmes do resolvedor. O domínio e o certificado do `dns_host` ficam fora do Terraform ([docs/INFRA.md](docs/INFRA.md)) |
+| **Infraestrutura (`infra`)** | ✅ Pronto | 100% Terraform (auth, api, data, static_site, lambda_function, bootstrap), inclusive a Lambda `dns`, as rotas abertas e os alarmes do resolvedor. O domínio e o certificado do `dns_host` ficam fora do Terraform ([docs/INFRA.md](docs/INFRA.md)) |
 | **Cliente de Dados (`packages/api`)** | ✅ Pronto | `HttpApiClient` com auto-refresh, `CognitoAuthenticator` com SRP e PKCE |
 | **Extensão Chrome/Edge (`apps/extension`)** | ✅ Pronto | Declarative Net Request, palavras de busca proibidas, Google PKCE, anti-anônimo |
 | **App Android (`apps/mobile`)** | ✅ Pronto | React Native + Módulo Kotlin, sincronização em segundo plano (`expo-background-task`), Device Admin; palavras de busca, conteúdo adulto e aba anônima aplicados nos navegadores (falta validar em aparelho, veja `docs/ROADMAP.md`) |
@@ -142,7 +142,7 @@ block-apps/
 │   └── mobile/       # Aplicativo Android e iOS (React Native + módulos Kotlin e Swift)
 ├── infra/            # Infraestrutura como Código (Terraform)
 │   ├── bootstrap/    # S3 bucket para estado remoto
-│   ├── modules/      # Módulos reutilizáveis (auth, api, data, admin_site, lambda_function)
+│   ├── modules/      # Módulos reutilizáveis (auth, api, data, static_site, lambda_function)
 │   └── environments/ # Ambiente dev
 ├── scripts/          # checkNoExplicitAny.mjs (pnpm check:no-any)
 └── docs/             # Documentações detalhadas de arquitetura e infra

@@ -35,8 +35,9 @@ jobs:
           COGNITO_HOSTED_DOMAIN: ${{ vars.COGNITO_HOSTED_DOMAIN }}
           EXTENSION_COGNITO_CLIENT_ID: ${{ vars.EXTENSION_COGNITO_CLIENT_ID }}
           ADMIN_COGNITO_CLIENT_ID: ${{ vars.ADMIN_COGNITO_CLIENT_ID }}
+          WEB_COGNITO_CLIENT_ID: ${{ vars.WEB_COGNITO_CLIENT_ID }}
         run: |
-          for variable_name in API_URL COGNITO_USER_POOL_ID COGNITO_HOSTED_DOMAIN EXTENSION_COGNITO_CLIENT_ID ADMIN_COGNITO_CLIENT_ID; do
+          for variable_name in API_URL COGNITO_USER_POOL_ID COGNITO_HOSTED_DOMAIN EXTENSION_COGNITO_CLIENT_ID ADMIN_COGNITO_CLIENT_ID WEB_COGNITO_CLIENT_ID; do
             test -n "${!variable_name}" || { echo "Missing repository variable: $variable_name"; exit 1; }
           done
       - name: Package backend Lambda
@@ -93,6 +94,24 @@ jobs:
         with:
           name: admin-site-dist
           path: apps/admin/dist
+      - name: Build web site
+        run: pnpm --filter @block-apps/web build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+          VITE_COGNITO_USER_POOL_ID: ${{ vars.COGNITO_USER_POOL_ID }}
+          VITE_COGNITO_CLIENT_ID: ${{ vars.WEB_COGNITO_CLIENT_ID }}
+          VITE_COGNITO_HOSTED_DOMAIN: ${{ vars.COGNITO_HOSTED_DOMAIN }}
+          VITE_SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+          VITE_CHROME_STORE_URL: ${{ vars.CHROME_STORE_URL }}
+          VITE_EDGE_STORE_URL: ${{ vars.EDGE_STORE_URL }}
+          VITE_FIREFOX_STORE_URL: ${{ vars.FIREFOX_STORE_URL }}
+          VITE_PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
+      - name: Upload web site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-site-dist
+          path: apps/web/dist
+          if-no-files-found: error
 
   deploy-infra:
     name: Deploy AWS Infrastructure
@@ -119,6 +138,8 @@ jobs:
     outputs:
       admin_site_bucket_name: ${{ steps.read-outputs.outputs.admin_site_bucket_name }}
       admin_site_distribution_id: ${{ steps.read-outputs.outputs.admin_site_distribution_id }}
+      site_bucket_name: ${{ steps.read-outputs.outputs.site_bucket_name }}
+      site_distribution_id: ${{ steps.read-outputs.outputs.site_distribution_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -158,11 +179,13 @@ jobs:
             jq -r '(.resource_changes // [])[] | select(.change.actions != ["no-op"] and .change.actions != ["read"]) | "\(.change.actions | join("+")) \(.address)"'
       - name: Terraform apply
         run: terraform -chdir=infra/environments/production apply -input=false -no-color release.tfplan > /dev/null
-      - name: Read admin site outputs
+      - name: Read site outputs
         id: read-outputs
         run: |
           echo "admin_site_bucket_name=$(terraform -chdir=infra/environments/production output -raw admin_site_bucket_name)" >> "$GITHUB_OUTPUT"
           echo "admin_site_distribution_id=$(terraform -chdir=infra/environments/production output -raw admin_site_distribution_id)" >> "$GITHUB_OUTPUT"
+          echo "site_bucket_name=$(terraform -chdir=infra/environments/production output -raw site_bucket_name)" >> "$GITHUB_OUTPUT"
+          echo "site_distribution_id=$(terraform -chdir=infra/environments/production output -raw site_distribution_id)" >> "$GITHUB_OUTPUT"
 
   deploy-admin-site:
     name: Deploy Admin Panel to S3/CloudFront
@@ -190,6 +213,33 @@ jobs:
         run: |
           aws s3 sync apps/admin/dist "s3://$ADMIN_SITE_BUCKET_NAME" --delete
           aws cloudfront create-invalidation --distribution-id "$ADMIN_SITE_DISTRIBUTION_ID" --paths "/*"
+
+  deploy-web-site:
+    name: Deploy Web Site to S3/CloudFront
+    needs: [deploy-infra]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    if: github.repository == 'me-lucas-al/block-apps' && github.ref == 'refs/heads/main'
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      SITE_BUCKET_NAME: ${{ needs.deploy-infra.outputs.site_bucket_name }}
+      SITE_DISTRIBUTION_ID: ${{ needs.deploy-infra.outputs.site_distribution_id }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-site-dist
+          path: apps/web/dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+      - name: Sync to S3 and invalidate CloudFront
+        run: |
+          aws s3 sync apps/web/dist "s3://$SITE_BUCKET_NAME" --delete
+          aws cloudfront create-invalidation --distribution-id "$SITE_DISTRIBUTION_ID" --paths "/*"
 
   submit-ios:
     name: Build iOS on EAS and submit to TestFlight

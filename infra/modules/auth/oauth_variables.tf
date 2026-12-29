@@ -32,3 +32,13 @@ variable "firefox_redirect_urls" {
     error_message = "Cada URL deve seguir https://<hash>.extensions.allizom.org/ com barra final."
   }
 }
+
+variable "web_site_origins" {
+  description = "Origens do site de usuários, sem barra final (ex.: https://blockapps.exemplo.com). Geram o retorno /entrar/google e o logout do OAuth."
+  type        = list(string)
+
+  validation {
+    condition     = length(var.web_site_origins) > 0 && alltrue([for origin in var.web_site_origins : !endswith(origin, "/")])
+    error_message = "Informe ao menos uma origem, sem barra final."
+  }
+}

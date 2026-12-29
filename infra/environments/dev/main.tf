@@ -1,6 +1,8 @@
 locals {
   name_prefix = "block-apps-${var.environment_name}"
 
+  web_site_origins = [module.web_site.site_url, "http://localhost:5174"]
+
   tags = {
     Project     = "block-apps"
     Environment = var.environment_name
@@ -30,6 +32,7 @@ module "auth" {
   ses_from_address      = var.ses_from_address
   extension_ids         = var.extension_ids
   firefox_redirect_urls = var.firefox_redirect_urls
+  web_site_origins      = local.web_site_origins
 }
 
 module "api" {
@@ -47,7 +50,7 @@ module "api" {
   user_group_name       = module.auth.user_group_name
   issuer_url            = module.auth.issuer_url
   client_ids            = module.auth.client_ids
-  allowed_origins       = concat(var.allowed_origins, [module.admin_site.site_url])
+  allowed_origins       = concat(var.allowed_origins, [module.admin_site.site_url], local.web_site_origins)
   admin_require_mfa     = var.admin_require_mfa
   max_rules_per_user    = var.max_rules_per_user
   dns_host              = var.dns_host
@@ -58,8 +61,20 @@ module "api" {
 }
 
 module "admin_site" {
-  source = "../../modules/admin_site"
+  source = "../../modules/static_site"
 
+  site_name                  = "admin"
+  origin_access_control_name = "${local.name_prefix}-site-oac"
+  name_prefix                = local.name_prefix
+  aws_region                 = var.aws_region
+  hosted_domain_prefix       = var.hosted_domain_prefix
+  tags                       = local.tags
+}
+
+module "web_site" {
+  source = "../../modules/static_site"
+
+  site_name            = "web"
   name_prefix          = local.name_prefix
   aws_region           = var.aws_region
   hosted_domain_prefix = var.hosted_domain_prefix

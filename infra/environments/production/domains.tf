@@ -17,6 +17,18 @@ module "admin_certificate" {
   cloudflare_zone_id = var.cloudflare_zone_id
 }
 
+module "site_certificate" {
+  source = "../../modules/certificate"
+
+  providers = {
+    aws        = aws.us_east_1
+    cloudflare = cloudflare
+  }
+
+  domain_name        = local.site_host
+  cloudflare_zone_id = var.cloudflare_zone_id
+}
+
 module "email" {
   source = "../../modules/email"
 
@@ -38,6 +50,15 @@ resource "cloudflare_dns_record" "admin" {
   name    = local.admin_host
   type    = "CNAME"
   content = module.admin_site.distribution_domain_name
+  ttl     = 300
+  proxied = false
+}
+
+resource "cloudflare_dns_record" "site" {
+  zone_id = var.cloudflare_zone_id
+  name    = local.site_host
+  type    = "CNAME"
+  content = module.web_site.distribution_domain_name
   ttl     = 300
   proxied = false
 }

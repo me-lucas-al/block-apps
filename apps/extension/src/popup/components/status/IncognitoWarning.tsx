@@ -8,13 +8,13 @@ export function IncognitoWarning() {
   if (allowed !== false) return null
 
   return (
-    <div className="warning" role="alert">
+    <div className="notice notice--warning" role="alert">
       <strong>Modo anônimo desprotegido.</strong>
       <p>
-        Ative "{incognito.settingName}" nas configurações da extensão para
+        Ative “{incognito.settingName}” nas configurações da extensão para
         bloquear sites e buscas proibidas também em abas anônimas.
       </p>
-      <button type="button" onClick={() => void incognito.openSettings()}>
+      <button type="button" className="button" onClick={() => void incognito.openSettings()}>
         {incognito.openSettingsLabel}
       </button>
     </div>

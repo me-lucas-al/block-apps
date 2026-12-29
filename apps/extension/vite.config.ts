@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
+import { emitFontLicensePlugin } from '../../packages/design/vite/emitFontLicensePlugin'
 import { emitManifestPlugin } from './manifest/emitManifestPlugin'
 import { parseBrowserTarget } from './src/shared/browser/browserTarget'
 
@@ -10,7 +11,7 @@ const entry = (relativePath: string) =>
 export default defineConfig(({ mode }) => {
   const browserTarget = parseBrowserTarget(mode === 'firefox' ? mode : undefined)
   return {
-    plugins: [react(), emitManifestPlugin(browserTarget)],
+    plugins: [react(), emitManifestPlugin(browserTarget), emitFontLicensePlugin()],
     publicDir: false,
     define: {
       'import.meta.env.VITE_TARGET_BROWSER': JSON.stringify(browserTarget),

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { RULE_KINDS } from '../components/rules/ruleKinds'
 import { useServices } from '../services/ServicesContext'
 
+export type RulesLoadStatus = 'loading' | 'ready' | 'failed'
+
 function isBrowserRule(rule: BlockRule): boolean {
   if (rule.targetType === 'protection') return isBrowserProtectionTarget(rule.target)
   return RULE_KINDS.some((kind) => kind === rule.targetType)
@@ -13,36 +15,62 @@ export function useBlockRules() {
   const { ruleRepository, pendingRuleChanges, background } = useServices()
   const [rules, setRules] = useState<BlockRule[]>([])
   const [pendingChanges, setPendingChanges] = useState<PendingRuleChange[]>([])
+  const [loadStatus, setLoadStatus] = useState<RulesLoadStatus>('loading')
+  const [hasLoadedRules, setHasLoadedRules] = useState(false)
+  const [retrying, setRetrying] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const reload = useCallback(async () => {
-    await pendingRuleChanges.applyDueChanges()
-    setRules((await ruleRepository.list()).filter(isBrowserRule))
-    setPendingChanges(await pendingRuleChanges.listPendingChanges())
+  const reloadRules = useCallback(async () => {
+    try {
+      await pendingRuleChanges.applyDueChanges()
+      const loadedRules = await ruleRepository.list()
+      const loadedChanges = await pendingRuleChanges.listPendingChanges()
+      setRules(loadedRules.filter(isBrowserRule))
+      setPendingChanges(loadedChanges)
+      setHasLoadedRules(true)
+      setLoadStatus('ready')
+      setError(null)
+    } catch (failure) {
+      setError(describeApiFailure(failure))
+      setLoadStatus('failed')
+    }
   }, [ruleRepository, pendingRuleChanges])
 
   const changeRulesThenReload = useCallback(
-    async (change: () => Promise<unknown>) => {
+    async (change: () => Promise<unknown>): Promise<boolean> => {
+      setError(null)
       try {
-        setError(null)
         await change()
-        background.notifyRulesChanged()
-        await reload()
       } catch (failure) {
         setError(describeApiFailure(failure))
+        return false
       }
+      background.notifyRulesChanged()
+      await reloadRules()
+      return true
     },
-    [background, reload],
+    [background, reloadRules],
   )
 
+  const retryLoadingRules = async () => {
+    if (retrying) return
+    setRetrying(true)
+    await reloadRules()
+    setRetrying(false)
+  }
+
   useEffect(() => {
-    void reload().catch((failure: unknown) => setError(describeApiFailure(failure)))
-  }, [reload])
+    void reloadRules()
+  }, [reloadRules])
 
   return {
     rules,
     pendingChanges,
+    loadStatus,
+    hasLoadedRules,
+    retrying,
     error,
+    retryLoadingRules,
     create: (rule: NewBlockRule) => changeRulesThenReload(() => ruleRepository.create(rule)),
     requestRemoval: (ruleId: string) =>
       changeRulesThenReload(() => pendingRuleChanges.requestRemoval(ruleId)),

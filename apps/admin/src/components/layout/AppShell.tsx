@@ -1,7 +1,13 @@
 import type { ReactNode } from 'react'
 import { useSignOut } from '../../hooks/useSignOut'
+import { BrandName } from './BrandName'
 
 export type Page = 'users' | 'account'
+
+const PAGE_LABELS: ReadonlyArray<{ readonly page: Page; readonly label: string }> = [
+  { page: 'users', label: 'Usuários' },
+  { page: 'account', label: 'Minha conta' },
+]
 
 type AppShellProps = {
   email: string
@@ -10,27 +16,32 @@ type AppShellProps = {
   children: ReactNode
 }
 
-export function AppShell({ email, page, onNavigate, children }: AppShellProps) {
+export function AppShell({ email, page: currentPage, onNavigate, children }: AppShellProps) {
   const signOut = useSignOut()
 
   return (
-    <div className="shell">
-      <nav className="row between">
-        <div className="row">
-          <strong>Block Apps</strong>
-          <button type="button" className={page === 'users' ? '' : 'secondary'} onClick={() => onNavigate('users')}>
-            Usuários
-          </button>
-          <button type="button" className={page === 'account' ? '' : 'secondary'} onClick={() => onNavigate('account')}>
-            Minha conta
-          </button>
+    <>
+      <header className="topbar">
+        <div className="topbar__content">
+          <BrandName />
+          <nav className="topbar__pages" aria-label="Seções do painel">
+            {PAGE_LABELS.map(({ page, label }) => (
+              <button
+                key={page}
+                type="button"
+                className="topbar__page"
+                aria-current={page === currentPage ? 'page' : undefined}
+                onClick={() => onNavigate(page)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <span className="topbar__email muted" title={email}>{email}</span>
+          <button type="button" className="button button--quiet" onClick={() => void signOut()}>Sair</button>
         </div>
-        <div className="row">
-          <span className="hint">{email}</span>
-          <button type="button" className="secondary" onClick={() => void signOut()}>Sair</button>
-        </div>
-      </nav>
-      <main>{children}</main>
-    </div>
+      </header>
+      <main className="page">{children}</main>
+    </>
   )
 }

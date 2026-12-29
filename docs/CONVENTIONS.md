@@ -15,9 +15,10 @@ Regras valem para TypeScript, Kotlin e Swift. As referências vêm da documenta�
 
 ```
 packages/
-  core/src/          apps/{catalog,search/{matching,options}}/, cooldown/, ios/, keywords/{matching,search-engines}/, protections/{adult,state}/, rules/change/, schedule/{evaluation,editing}/, sites/, users/
-  api/src/           auth/{cognito,contracts,google,pkce,session,storage}/, config/, http/client/, polling/, repositories/{contracts,http/{admin-users,devices,pending-changes,rules}}/, subscription/
+  core/src/          apps/{catalog,search/{matching,options}}/, cooldown/, ios/, keywords/{matching,search-engines}/, protections/{adult,state}/, rules/change/, schedule/{description,evaluation,editing}/, sites/, users/
+  api/src/           auth/{cognito,contracts,failures,google,pkce,session,storage}/, config/, http/client/, polling/, repositories/{contracts,http/{admin-users,devices,pending-changes,rules}}/, subscription/
   api/tests/         testes do pacote (auth/, config/, helpers/, http/, integration/, polling/, repositories/)
+  design/            src/{colors,css,scale}/ (tokens), css/ (um arquivo por tema), fonts/, assets/ (marca)
   backend/src/       auth/, composition/{,doh/}, cooldown/{contracts,scheduling,use-cases}/, devices/, dns/, domain/{errors,rules,streams,time}/, http/, lambda/, local/, rules/{contracts,quota,use-cases}/, storage/, users/{contracts,guards,model,presentation,use-cases}/
     dns/             contracts/, errors/, profile/, resolver/, time-zone/, token/, upstream/, use-cases/
     http/            app/, auth/, doh/, errors/, parsing/{bodies,fields,users}/, responses/, routes/
@@ -32,8 +33,8 @@ infra/
   environments/dev/  main.tf, providers.tf, variables.tf, outputs.tf, versions.tf (e variáveis em arquivos separados)
 apps/
   extension/manifest/  gera o manifest.json por navegador
-  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,adult,keywords,navigation,private-browsing}/, device/, popup/{components/{auth,rules,status},hooks,login,services}/, background/, blocked/
-  admin/src/         ports/, adapters/, components/{layout,users}/, hooks/, login/, screens/, services/, users/
+  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,adult,keywords,navigation,private-browsing}/, device/, popup/{components/{account,auth/fields,layout,rules/{form,list,protections,schedule},status},hooks,login,services}/, background/, blocked/
+  admin/src/         ports/, adapters/, components/{account,feedback,forms,layout,totp,users}/, hooks/, login/, screens/, services/, users/
   web/src/           ports/, adapters/, routing/, services/, session/, account/{deletion,password}/, devices/protection/, rules/{overview,drafts,texts,changes,failures}/, hooks/{,interaction,rules,session}/, login/{failures,google}/, components/{account,forms,layout,schedule/{,preview},rules/{form,list,protections,schedule}}/, screens/{access/{google,login,password-reset,sign-up},account/{,devices,navigation,rules,settings},public/privacy}/, styles/
   mobile/
     src/             ports/{appchoice,blocker,device,disclosure,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, disclosure/, rules/, errors/, sync/, services/, hooks/{device,disclosure,rules,session}/, login/, screens/{auth,home}/, components/{disclosure,home,protection,rules,ui}/, device/, background/

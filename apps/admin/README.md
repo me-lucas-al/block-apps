@@ -14,7 +14,8 @@ Painel web em React e Vite para administradores: convidar, editar, resetar a sen
 - `services/`: `createServices.ts`, o ponto de montagem das dependências.
 - `hooks/`: estado das telas (usuários, perfil, sessão, TOTP).
 - `screens/`: telas de login, senha, TOTP e usuários.
-- `components/`: peças de interface (`layout/`, `users/`).
+- `components/`: peças de interface (`account/`, `feedback/`, `forms/`, `layout/`, `totp/`, `users/`).
+- `styles/`: só o que é próprio do painel; tokens e estilos comuns vêm de `@block-apps/design`.
 - `users/`: textos de erro e regras do formulário de usuário.
 
 ## Configuração

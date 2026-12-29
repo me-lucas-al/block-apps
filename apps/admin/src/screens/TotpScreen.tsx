@@ -1,5 +1,9 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { ErrorNotice } from '../components/feedback/ErrorNotice'
+import { AuthenticatorCodeField } from '../components/forms/AuthenticatorCodeField'
+import { SubmitButton } from '../components/forms/SubmitButton'
+import { AuthCard } from '../components/layout/AuthCard'
+import { useFormSubmission } from '../hooks/useFormSubmission'
 import { useServices } from '../services/ServicesContext'
 
 type Props = {
@@ -10,41 +14,19 @@ type Props = {
 export function TotpScreen({ onCompleted, onCancel }: Props) {
   const { authenticator } = useServices()
   const [code, setCode] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault()
-    try {
-      setError(null)
-      await authenticator.respondToMfaCode?.(code.trim())
-      onCompleted()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Código de verificação incorreto.')
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission(async () => {
+    await authenticator.respondToMfaCode?.(code.trim())
+    onCompleted()
+  })
 
   return (
-    <main className="center">
-      <form className="card stack" onSubmit={handleSubmit}>
-        <h1>Autenticação em duas etapas</h1>
-        <p className="hint">Digite o código de 6 dígitos gerado pelo seu app autenticador.</p>
-        <label>
-          Código TOTP
-          <input
-            type="text"
-            required
-            maxLength={6}
-            autoComplete="one-time-code"
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-          />
-        </label>
-        {error && <p className="error" role="alert">{error}</p>}
-        <button type="submit">Verificar e entrar</button>
-        <button type="button" className="secondary" onClick={onCancel}>
-          Voltar ao login
-        </button>
+    <AuthCard title="Confirme que é você" explanation="Digite o código que aparece no seu app autenticador.">
+      <form className="stack" onSubmit={submitForm}>
+        <AuthenticatorCodeField code={code} onCodeChange={setCode} />
+        <ErrorNotice message={error} />
+        <SubmitButton label="Verificar e entrar" submittingLabel="Verificando…" submitting={submitting} />
+        <button type="button" className="button button--text" onClick={onCancel}>Voltar ao login</button>
       </form>
-    </main>
+    </AuthCard>
   )
 }

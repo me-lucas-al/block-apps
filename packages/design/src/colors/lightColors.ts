@@ -1,0 +1,26 @@
+import type { ColorTokens } from './ColorTokens'
+
+export const lightColors: ColorTokens = {
+  canvas: '#edf2f3',
+  surface: '#ffffff',
+  sunken: '#dfe8eb',
+  line: '#c3d0d5',
+  controlLine: '#637b86',
+  ink: '#14262f',
+  mutedInk: '#47606c',
+  primary: '#1d4155',
+  primaryHover: '#122d3c',
+  onPrimary: '#ffffff',
+  primarySoft: '#d5e4ea',
+  onPrimarySoft: '#14303f',
+  danger: '#a3261b',
+  dangerHover: '#821c13',
+  onDanger: '#ffffff',
+  dangerSoft: '#fbe6e3',
+  onDangerSoft: '#821c13',
+  blocked: '#1d4155',
+  opening: '#f5b83d',
+  openingSoft: '#fdf0d2',
+  onOpeningSoft: '#694600',
+  backdrop: '#0a182099',
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '@block-apps/api'
-import { describeFailure, isMfaRequiredFailure } from '../adminErrorMessage'
+import { describeFailure, describePasswordChangeFailure, isMfaRequiredFailure } from '../adminErrorMessage'
 
 describe('describeFailure', () => {
   it('translates 401 unauthenticated error', () => {
@@ -39,9 +39,24 @@ describe('describeFailure', () => {
     expect(describeFailure(new ApiError(400, 'Invalid input'))).toBe('Confira os campos enviados.')
   })
 
+  it('explains server errors without the technical message', () => {
+    expect(describeFailure(new ApiError(500, 'Internal server error'))).toBe(
+      'O servidor não respondeu como esperado. Tente de novo em instantes.',
+    )
+  })
+
   it('falls back to standard Error message or unexpected string', () => {
     expect(describeFailure(new Error('network down'))).toBe('network down')
-    expect(describeFailure('boom')).toBe('Erro inesperado')
+    expect(describeFailure('boom')).toBe('Não foi possível concluir. Tente de novo.')
+  })
+})
+
+describe('describePasswordChangeFailure', () => {
+  it('points at the current password', () => {
+    const failure = Object.assign(new Error('Incorrect username or password.'), {
+      name: 'NotAuthorizedException',
+    })
+    expect(describePasswordChangeFailure(failure)).toBe('Senha atual incorreta.')
   })
 })
 

@@ -1,4 +1,5 @@
-import { type BlockRule, type PendingRuleChange, describePendingChange } from '@block-apps/core'
+import { type BlockRule, type PendingRuleChange, describePendingChange, describeTimeWindow } from '@block-apps/core'
+import { DayStrip } from '../schedule/DayStrip'
 
 type RuleItemProps = {
   rule: BlockRule
@@ -7,28 +8,36 @@ type RuleItemProps = {
   onCancel: (changeId: string) => void
 }
 
-function describeRule(rule: BlockRule): string {
-  if (rule.mode === 'always') return 'Sempre bloqueado'
-  const count = rule.windows.length
-  return `Permitido em ${count} ${count === 1 ? 'horário' : 'horários'}`
-}
-
 export function RuleItem({ rule, pendingChange, onRemove, onCancel }: RuleItemProps) {
+  const cancelLabel = pendingChange?.kind === 'update' ? 'Cancelar alteração' : 'Cancelar remoção'
+
   return (
     <li className="rule">
       <div>
         <strong>{rule.target}</strong>
-        <p className="hint">{describeRule(rule)}</p>
-        {pendingChange && <p className="hint">{describePendingChange(pendingChange, new Date())}</p>}
+        {rule.mode === 'always' && <p className="rule__description">Sempre bloqueado</p>}
+        {pendingChange && (
+          <span className="badge badge--opening">{describePendingChange(pendingChange, new Date())}</span>
+        )}
       </div>
       {pendingChange ? (
-        <button type="button" className="secondary" onClick={() => onCancel(pendingChange.id)}>
-          Cancelar
+        <button type="button" className="button button--text" aria-label={`${cancelLabel} de ${rule.target}`} onClick={() => onCancel(pendingChange.id)}>
+          {cancelLabel}
         </button>
       ) : (
-        <button type="button" className="secondary" onClick={() => onRemove(rule.id)}>
+        <button type="button" className="button button--danger-text" aria-label={`Remover ${rule.target}`} onClick={() => onRemove(rule.id)}>
           Remover
         </button>
+      )}
+      {rule.mode === 'schedule' && (
+        <ul className="rule__schedule">
+          {rule.windows.map((window, index) => (
+            <li key={index}>
+              <p className="rule__description">Liberado {describeTimeWindow(window)}</p>
+              <DayStrip window={window} />
+            </li>
+          ))}
+        </ul>
       )}
     </li>
   )

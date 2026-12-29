@@ -7,33 +7,37 @@ export function useUsers() {
   const { users: gateway } = useServices()
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [retrying, setRetrying] = useState(false)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const reloadUsers = useCallback(async () => {
     try {
       setUsers(await gateway.list())
+      setLoadError(null)
     } catch (failure) {
-      setError(describeFailure(failure))
+      setLoadError(describeFailure(failure))
     } finally {
       setLoading(false)
     }
   }, [gateway])
 
-  const applyUserActionThenReload = useCallback(
-    async (action: () => Promise<unknown>): Promise<boolean> => {
+  const changeUsersThenReload = useCallback(
+    async (change: () => Promise<unknown>): Promise<void> => {
       try {
-        setError(null)
-        await action()
+        await change()
+      } finally {
         await reloadUsers()
-        return true
-      } catch (failure) {
-        setError(describeFailure(failure))
-        await reloadUsers()
-        return false
       }
     },
     [reloadUsers],
   )
+
+  const retryLoadingUsers = async () => {
+    if (retrying) return
+    setRetrying(true)
+    await reloadUsers()
+    setRetrying(false)
+  }
 
   useEffect(() => {
     void reloadUsers()
@@ -42,10 +46,12 @@ export function useUsers() {
   return {
     users,
     loading,
-    error,
-    create: (newUser: CreateUserInput) => applyUserActionThenReload(() => gateway.create(newUser)),
+    loadError,
+    retrying,
+    retryLoadingUsers,
+    create: (newUser: CreateUserInput) => changeUsersThenReload(() => gateway.create(newUser)),
     update: (userId: string, changes: UpdateUserInput) =>
-      applyUserActionThenReload(() => gateway.update(userId, changes)),
-    remove: (userId: string) => applyUserActionThenReload(() => gateway.remove(userId)),
+      changeUsersThenReload(() => gateway.update(userId, changes)),
+    remove: (userId: string) => changeUsersThenReload(() => gateway.remove(userId)),
   }
 }

@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light dark;
+  --color-canvas: #edf2f3;
+  --color-surface: #ffffff;
+  --color-sunken: #dfe8eb;
+  --color-line: #c3d0d5;
+  --color-control-line: #637b86;
+  --color-ink: #14262f;
+  --color-muted-ink: #47606c;
+  --color-primary: #1d4155;
+  --color-primary-hover: #122d3c;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: #d5e4ea;
+  --color-on-primary-soft: #14303f;
+  --color-danger: #a3261b;
+  --color-danger-hover: #821c13;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: #fbe6e3;
+  --color-on-danger-soft: #821c13;
+  --color-blocked: #1d4155;
+  --color-opening: #f5b83d;
+  --color-opening-soft: #fdf0d2;
+  --color-on-opening-soft: #694600;
+  --color-backdrop: #0a182099;
+  --shut-field: #143344;
+  --shut-ink: #eaf3f6;
+  --shut-muted-ink: #a9c5d0;
+  --shut-opening: #f5b83d;
+  --shut-on-opening: #2b1d00;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 0.75rem;
+  --space-lg: 1rem;
+  --space-xl: 1.5rem;
+  --space-xxl: 2rem;
+  --space-xxxl: 3rem;
+  --radius-control: 10px;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --touch-target: 2.75rem;
+  --text-caption: 0.8125rem;
+  --text-label: 0.875rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+  --text-display: 1.75rem;
+  --text-hero: 2.75rem;
+  --font-display: 'Familjen Grotesk', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --duration-quick: 140ms;
+  --duration-calm: 260ms;
+  --easing: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: #0a1419;
+    --color-surface: #12222b;
+    --color-sunken: #1f3540;
+    --color-line: #2d4551;
+    --color-control-line: #7b95a1;
+    --color-ink: #e6eef1;
+    --color-muted-ink: #a5bac3;
+    --color-primary: #9cd0e4;
+    --color-primary-hover: #b9e0ee;
+    --color-on-primary: #0a2430;
+    --color-primary-soft: #1e4456;
+    --color-on-primary-soft: #c3e4f0;
+    --color-danger: #ffa79b;
+    --color-danger-hover: #ffbdb4;
+    --color-on-danger: #3d0a05;
+    --color-danger-soft: #4a221e;
+    --color-on-danger-soft: #ffccc5;
+    --color-blocked: #407089;
+    --color-opening: #f5b83d;
+    --color-opening-soft: #3d2f12;
+    --color-on-opening-soft: #f8da98;
+    --color-backdrop: #03080bb3;
+  }
+}

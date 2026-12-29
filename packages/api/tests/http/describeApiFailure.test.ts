@@ -23,6 +23,14 @@ describe('describeApiFailure', () => {
     expect(describeApiFailure(failure)).toBe('rule already exists')
   })
 
+  it.each([
+    [new ApiError(401, 'unauthorized'), 'Sua sessão expirou. Entre novamente.'],
+    [new ApiError(500, 'Internal server error'), 'O servidor não respondeu como esperado. Tente de novo em instantes.'],
+    [new TypeError('Failed to fetch'), 'Sem conexão. Verifique a internet e tente de novo.'],
+  ])('replaces technical messages with an explanation', (failure, expectedMessage) => {
+    expect(describeApiFailure(failure)).toBe(expectedMessage)
+  })
+
   it('keeps the message of plain errors', () => {
     expect(describeApiFailure(new Error('offline'))).toBe('offline')
   })

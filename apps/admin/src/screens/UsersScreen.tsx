@@ -1,56 +1,59 @@
-import { useState } from 'react'
-import { UserForm } from '../components/users/UserForm'
-import { UserTable } from '../components/users/UserTable'
+import { useEffect, useRef } from 'react'
+import { ErrorNotice } from '../components/feedback/ErrorNotice'
+import { UserDialogs } from '../components/users/UserDialogs'
+import { UserListSkeleton } from '../components/users/UserListSkeleton'
+import { UserSearch } from '../components/users/UserSearch'
+import { useUserEditing } from '../hooks/useUserEditing'
 import { useUsers } from '../hooks/useUsers'
-import type { AdminUser } from '../ports/userTypes'
-import { EMPTY_USER_FORM, formFromUser, toCreateInput, toUpdateInput } from '../users/userForm'
-import type { UserFormState } from '../users/userForm'
-
-type Editing = { kind: 'create' } | { kind: 'edit'; user: AdminUser } | null
 
 type UsersScreenProps = {
   currentUserId: string
 }
 
 export function UsersScreen({ currentUserId }: UsersScreenProps) {
-  const { users, loading, error, create, update, remove } = useUsers()
-  const [editing, setEditing] = useState<Editing>(null)
+  const { users, loading, loadError, retrying, retryLoadingUsers, ...userChanges } = useUsers()
+  const userEditing = useUserEditing(userChanges)
+  const { confirmation, showDialog } = userEditing
+  const headingRef = useRef<HTMLHeadingElement>(null)
 
-  const saveUserForm = async (form: UserFormState) => {
-    if (!editing) return
-    const saved =
-      editing.kind === 'create'
-        ? await create(toCreateInput(form))
-        : await update(editing.user.id, toUpdateInput(form, editing.user))
-    if (saved) setEditing(null)
-  }
+  useEffect(() => {
+    const focusWasLost = document.activeElement === document.body
+    if (confirmation && focusWasLost) headingRef.current?.focus()
+  }, [confirmation])
 
   return (
     <section className="stack">
-      <header className="row between">
-        <h1>Usuários</h1>
-        <button type="button" onClick={() => setEditing({ kind: 'create' })}>Novo usuário</button>
+      <header className="row row--between">
+        <h1 ref={headingRef} tabIndex={-1}>Usuários</h1>
+        <button type="button" className="button" onClick={() => showDialog({ kind: 'create' })}>Novo usuário</button>
       </header>
-      {error && <p className="error" role="alert">{error}</p>}
-      {editing && (
-        <UserForm
-          key={editing.kind === 'edit' ? editing.user.id : 'create'}
-          mode={editing.kind}
-          initial={editing.kind === 'edit' ? formFromUser(editing.user) : EMPTY_USER_FORM}
-          onSubmit={saveUserForm}
-          onCancel={() => setEditing(null)}
-        />
+      <div className="live-region" role="status">
+        {confirmation && <p className="notice notice--success">{confirmation}</p>}
+      </div>
+      <ErrorNotice message={loadError} />
+      {loadError && !loading && (
+        <div>
+          <button type="button" className="button button--quiet" aria-busy={retrying} onClick={() => void retryLoadingUsers()}>
+            {retrying ? 'Tentando…' : 'Tentar de novo'}
+          </button>
+        </div>
       )}
-      {loading ? (
-        <p className="hint">Carregando…</p>
-      ) : (
-        <UserTable
+      {loading && <UserListSkeleton />}
+      {!loading && !loadError && users.length === 0 && (
+        <div className="empty">
+          <strong>Nenhum usuário cadastrado</strong>
+          <span>Convide a primeira pessoa em “Novo usuário”.</span>
+        </div>
+      )}
+      {!loading && users.length > 0 && (
+        <UserSearch
           users={users}
           currentUserId={currentUserId}
-          onEdit={(user) => setEditing({ kind: 'edit', user })}
-          onRemove={(userId) => void remove(userId)}
+          onEdit={(user) => showDialog({ kind: 'edit', user })}
+          onAskRemoval={(user) => showDialog({ kind: 'remove', user })}
         />
       )}
+      <UserDialogs {...userEditing} />
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import { useFormSubmission } from '../hooks/useFormSubmission'
 import { useServices } from '../services/ServicesContext'
 import { describeNextLoginStep, type LoginStep } from './describeNextLoginStep'
 
@@ -10,20 +10,10 @@ export function useLoginFlow() {
   const [step, setStep] = useState<LoginStep>(LOGIN_STEP)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-
-  const submitLoginForm = async (event: FormEvent) => {
-    event.preventDefault()
-    setError(null)
-    try {
-      const signInResult = await authenticator.signInWithPassword(email.trim(), password)
-      const nextStep = describeNextLoginStep(signInResult)
-      if (nextStep.view === 'login') setError(nextStep.notice)
-      else setStep(nextStep)
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'E-mail ou senha incorretos.')
-    }
-  }
+  const { submitting, error, submitForm } = useFormSubmission(async () => {
+    setStep(LOGIN_STEP)
+    setStep(describeNextLoginStep(await authenticator.signInWithPassword(email.trim(), password)))
+  })
 
   const returnToLogin = () => setStep(LOGIN_STEP)
   const openPasswordReset = () => setStep({ view: 'reset_password' })
@@ -32,10 +22,11 @@ export function useLoginFlow() {
     step,
     email,
     password,
-    error,
+    submitting,
+    error: error ?? (step.view === 'login' ? step.notice : null),
     setEmail,
     setPassword,
-    submitLoginForm,
+    submitLoginForm: submitForm,
     returnToLogin,
     openPasswordReset,
   }

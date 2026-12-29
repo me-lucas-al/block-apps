@@ -1,41 +1,29 @@
-function readQueryParameter(name: string): string | null {
-  return new URLSearchParams(window.location.search).get(name)
+type BlockedPageProps = {
+  readonly blockedSite: string | null
+  readonly blockedKeyword: string | null
+  readonly onLeave: () => void
 }
 
-function BlockedKeywordMessage({ blockedKeyword }: { blockedKeyword: string }) {
-  return (
-    <>
-      <h1>Busca bloqueada</h1>
-      <p>
-        Pesquisar por <strong>{blockedKeyword}</strong> está bloqueado agora pelas suas regras.
-      </p>
-      <p className="hint">Tente outra pesquisa ou volte mais tarde.</p>
-    </>
-  )
-}
-
-function BlockedSiteMessage({ blockedSite }: { blockedSite: string }) {
-  return (
-    <>
-      <h1>Site bloqueado</h1>
-      <p>
-        <strong>{blockedSite}</strong> está bloqueado agora pelas suas regras.
-      </p>
-      <p className="hint">Volte quando estiver dentro do horário permitido.</p>
-    </>
-  )
-}
-
-export function BlockedPage() {
-  const blockedKeyword = readQueryParameter('keyword')
-
+export function BlockedPage({ blockedSite, blockedKeyword, onLeave }: BlockedPageProps) {
   return (
     <main className="blocked">
-      {blockedKeyword ? (
-        <BlockedKeywordMessage blockedKeyword={blockedKeyword} />
-      ) : (
-        <BlockedSiteMessage blockedSite={readQueryParameter('site') ?? 'este site'} />
-      )}
+      <div className="blocked__message">
+        <p className="blocked__brand">Block Apps</p>
+        {blockedKeyword ? (
+          <>
+            <h1>A busca por “{blockedKeyword}” está bloqueada</h1>
+            <p>É uma das suas regras. Tente pesquisar outra coisa.</p>
+          </>
+        ) : (
+          <>
+            <h1>{blockedSite ?? 'Este site'} está bloqueado agora</h1>
+            <p>É uma das suas regras. Se ela tiver horários permitidos, o site abre neles.</p>
+          </>
+        )}
+        <button type="button" className="button blocked__leave" onClick={onLeave}>
+          Sair desta página
+        </button>
+      </div>
     </main>
   )
 }

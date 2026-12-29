@@ -14,6 +14,7 @@
   "dependencies": {
     "@block-apps/api": "workspace:*",
     "@block-apps/core": "workspace:*",
+    "@block-apps/design": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

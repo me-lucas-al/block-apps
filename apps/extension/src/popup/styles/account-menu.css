@@ -1,0 +1,20 @@
+.account-menu summary { display: flex; list-style: none; margin-left: auto; width: fit-content; }
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu[open] summary { background: var(--color-sunken); }
+
+.popup__header { position: relative; min-height: var(--touch-target); }
+.popup__header > .brand { position: absolute; top: var(--space-sm); left: 0; }
+
+.account-menu__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  font-size: var(--text-label);
+}
+
+.account-menu__panel > p { overflow-wrap: anywhere; }

@@ -1,23 +1,15 @@
+import type { MouseEvent } from 'react'
 import { useLoginFlow } from '../../login/useLoginFlow'
+import { TextField } from '../layout/TextField'
+import { AuthForm } from './AuthForm'
 import { ConfirmSignUpForm } from './ConfirmSignUpForm'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 import { NewPasswordForm } from './NewPasswordForm'
 import { TotpForm } from './TotpForm'
 
 export function LoginForm() {
-  const {
-    step,
-    email,
-    password,
-    error,
-    setEmail,
-    setPassword,
-    submitLoginForm,
-    startAccountSignUp,
-    startGoogleSignIn,
-    returnToLogin,
-    openPasswordReset,
-  } = useLoginFlow()
+  const loginFlow = useLoginFlow()
+  const { step, email, password, submitting, returnToLogin } = loginFlow
 
   if (step.view === 'confirm_signup') {
     return <ConfirmSignUpForm email={email} onConfirmed={returnToLogin} onCancel={returnToLogin} />
@@ -28,20 +20,33 @@ export function LoginForm() {
     return <ForgotPasswordForm initialEmail={email} onCancel={returnToLogin} onCompleted={returnToLogin} />
   }
 
+  const signUpWithFilledFields = (event: MouseEvent<HTMLButtonElement>) => {
+    if (!event.currentTarget.form?.reportValidity()) return
+    void loginFlow.startAccountSignUp()
+  }
+
   return (
-    <form className="stack" onSubmit={submitLoginForm}>
-      <h2>Entrar</h2>
-      <input type="email" placeholder="E-mail" value={email} required onChange={(e) => setEmail(e.target.value)} />
-      <input type="password" placeholder="Senha" value={password} required minLength={6} onChange={(e) => setPassword(e.target.value)} />
-      {error && <p className="error">{error}</p>}
-      <div className="row">
-        <button type="submit">Entrar</button>
-        <button type="button" className="secondary" onClick={startAccountSignUp}>Criar conta</button>
-      </div>
-      <div className="row">
-        <button type="button" className="secondary" onClick={startGoogleSignIn}>Entrar com Google</button>
-        <button type="button" className="secondary" onClick={openPasswordReset}>Esqueci a senha</button>
-      </div>
-    </form>
+    <AuthForm
+      title="Entrar"
+      explanation="Para criar uma conta, preencha os campos e escolha “Criar conta”."
+      submitLabel="Entrar"
+      submitting={submitting}
+      error={loginFlow.error}
+      onSubmit={loginFlow.submitLoginForm}
+      secondaryActions={
+        <>
+          <button type="button" className="button button--quiet" disabled={submitting} onClick={() => void loginFlow.startGoogleSignIn()}>
+            Entrar com Google
+          </button>
+          <div className="popup__sign-in">
+            <button type="button" className="button button--text" disabled={submitting} onClick={signUpWithFilledFields}>Criar conta</button>
+            <button type="button" className="button button--text" onClick={loginFlow.openPasswordReset}>Esqueci a senha</button>
+          </div>
+        </>
+      }
+    >
+      <TextField label="E-mail" type="email" autoComplete="username" required value={email} onTextChange={loginFlow.setEmail} />
+      <TextField label="Senha" type="password" autoComplete="current-password" required minLength={6} value={password} onTextChange={loginFlow.setPassword} />
+    </AuthForm>
   )
 }

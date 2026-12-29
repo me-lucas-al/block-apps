@@ -1,11 +1,6 @@
 import type { TimeWindow } from '@block-apps/core'
 import { WindowRow } from './WindowRow'
-
-const DEFAULT_WINDOW: TimeWindow = {
-  days: [1, 2, 3, 4, 5],
-  start: '18:00',
-  end: '20:00',
-}
+import { DEFAULT_WINDOW } from './defaultWindow'
 
 type WindowEditorProps = {
   windows: readonly TimeWindow[]
@@ -20,8 +15,8 @@ export function WindowEditor({ windows, onChange }: WindowEditorProps) {
     onChange(windows.filter((_, i) => i !== index))
 
   return (
-    <div className="stack">
-      <p className="hint">Horários em que o acesso é permitido:</p>
+    <div className="stack stack--snug">
+      <p className="field__hint">O acesso abre só nestes horários. No resto do tempo, fica bloqueado.</p>
       {windows.map((window, index) => (
         <WindowRow
           key={index}
@@ -30,7 +25,7 @@ export function WindowEditor({ windows, onChange }: WindowEditorProps) {
           onRemove={() => removeAt(index)}
         />
       ))}
-      <button type="button" className="secondary"
+      <button type="button" className="button button--quiet"
         onClick={() => onChange([...windows, DEFAULT_WINDOW])}>
         Adicionar horário
       </button>

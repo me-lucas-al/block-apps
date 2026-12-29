@@ -75,8 +75,8 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 ## 4. Site para usuários
 
 - [x] Criar `apps/web` (Vite + React, mesmo padrão do painel), reutilizando `packages/api` e `packages/core`.
-- [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API.
-- [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`.
+- [ ] Client próprio no Cognito, com retorno do login Google, e origem liberada no CORS da API. (Código pronto; falta aplicar.)
+- [ ] Hospedagem em S3 + CloudFront e passo de deploy no `release.yml`. (Código pronto; falta aplicar e cadastrar `WEB_COGNITO_CLIENT_ID`, ver [INFRA.md](INFRA.md).)
 - [x] Entrar, criar conta, confirmar e-mail e recuperar senha.
 - [ ] Regras: criar, editar e pedir remoção, com a mesma espera de segurança.
 - [ ] Aparelhos: lista e estado.
@@ -88,7 +88,7 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 - [ ] `eas init` e variáveis `EXPO_PUBLIC_*` de produção no EAS.
 - [ ] Job de build Android no `release.yml` (`eas build --platform android --profile production`).
 - [x] Botão de excluir conta no app e limpeza das regras depois da exclusão.
-- [ ] Trocar o aviso de acessibilidade (hoje um diálogo com aceite, já pronto) por uma tela própria, exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
+- [x] Trocar o aviso de acessibilidade por uma tela própria de divulgação e consentimento (código pronto; falta conferir em aparelho), exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
 - [ ] Declaração de acessibilidade no Play Console. É o maior risco de reprovação.
 - [ ] Teste em aparelho real com a API de produção, incluindo conteúdo adulto e aba anônima no Chrome e no Samsung Internet.
 - [ ] Ficha da loja, segurança dos dados, classificação indicativa e link de exclusão de conta.

@@ -15,7 +15,7 @@ Toda a infraestrutura AWS do Block Apps: DynamoDB, Cognito, Lambdas, API Gateway
 - `modules/auth/`: Cognito (user pool, grupos, clients, Google, primeiro admin, gatilho PreSignUp).
 - `modules/lambda_function/`: uma função Lambda com role, logs e tracing.
 - `modules/api/`: as Lambdas `api`, `admin`, `dns` e `scheduler`, a HTTP API, as rotas, os alarmes e o agendamento de 5 minutos.
-- `modules/admin_site/`: S3 privado e CloudFront para o painel administrativo.
+- `modules/static_site/`: S3 privado e CloudFront, usado pelo painel administrativo e pelo site de usuários.
 - `modules/certificate/`: certificado ACM validado por DNS na Cloudflare.
 - `modules/email/`: domínio remetente no SES e seus registros DNS.
 - `github_access/`: provedor OIDC e role de deploy do GitHub Actions.

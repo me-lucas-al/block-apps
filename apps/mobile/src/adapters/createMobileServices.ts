@@ -9,6 +9,7 @@ import {
 } from '@block-apps/api'
 import { ExpoPkceCrypto } from './auth/ExpoPkceCrypto'
 import { readMobileConfig } from './readMobileConfig'
+import { SecureDisclosureConsentStore } from './secure-store/SecureDisclosureConsentStore'
 import { SecureRulesOwnerStore } from './secure-store/SecureRulesOwnerStore'
 import { SecureSessionStorage } from './secure-store/SecureSessionStorage'
 
@@ -47,6 +48,7 @@ export function createMobileServices() {
     pendingRuleChanges: new HttpPendingRuleChangeRepository(http),
     deviceRepository: new HttpDeviceRepository(http),
     accountGateway: new HttpAccountGateway(http),
+    disclosureConsentStore: new SecureDisclosureConsentStore(),
     rulesOwnerStore: new SecureRulesOwnerStore(),
   }
 }

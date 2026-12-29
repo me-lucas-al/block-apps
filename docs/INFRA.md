@@ -119,7 +119,7 @@ Contas do Google e contas com senha são vinculadas pelo gatilho **PreSignUp** q
 
 ## Deploy de produção pelo GitHub
 
-O `release.yml` só roda por disparo manual, aplica `infra/environments/production` e usa o environment `production`. **Os logs do Actions são públicos**: por isso o plano aparece só como lista de recursos e ações, sem valores, e os dados pessoais ficam em secrets.
+O `release.yml` só roda por disparo manual, aplica `infra/environments/production` e usa o environment `production`. **Os logs do Actions são públicos**: por isso o plano aparece só como lista de recursos e ações, sem valores, e os dados pessoais ficam em secrets. As mensagens de erro do Terraform ainda vão para o log; o GitHub mascara os secrets que aparecerem com o texto exato.
 
 ### 1. Acesso do GitHub à AWS (uma vez, na sua máquina)
 
@@ -134,7 +134,7 @@ terraform apply plan.tfplan
 Cria o provedor OIDC e a role `block-apps-github-release`, que só aceita o environment `production` deste repositório. A AWS permite um único provedor OIDC do GitHub por conta: se já existir, importe-o com `terraform import aws_iam_openid_connect_provider.github <arn>`.
 
 - O repositório usa o [formato imutável do `sub`](https://docs.github.com/en/actions/reference/security/oidc), com os IDs do dono e do repositório. Confira com `gh api repos/<dono>/<repo>/actions/oidc/customization/sub`.
-- A role não altera a si mesma nem lê o estado do `dev`. Cognito, API Gateway, SES, ACM e CloudFront usam identificadores gerados, então nesses serviços ela alcança também os recursos do `dev`. Ela também cria roles `block-apps-production-*`, o que na prática permite ampliar os próprios poderes. A proteção é o revisor obrigatório.
+- A role não altera a si mesma nem lê o estado do `dev`. Cognito, API Gateway, SES, ACM e CloudFront usam identificadores gerados, então nesses serviços ela alcança também os recursos do `dev`. A entrega de logs do API Gateway vale para a conta inteira. Ela também cria roles `block-apps-production-*`, o que na prática permite ampliar os próprios poderes. A proteção é o revisor obrigatório.
 
 ### 2. Environment `production`
 
@@ -148,7 +148,7 @@ Em Settings > Environments > `production`:
 
 O build da extensão e do painel não usa o environment. Crie no nível do repositório `API_URL`, `COGNITO_USER_POOL_ID`, `COGNITO_HOSTED_DOMAIN`, `EXTENSION_COGNITO_CLIENT_ID` e `ADMIN_COGNITO_CLIENT_ID`, com os outputs do Terraform de produção. O `release.yml` falha se alguma estiver vazia, então o primeiro `apply` de produção é feito na sua máquina.
 
-O `Terraform Plan` das PRs é do `dev` e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
+O `Terraform Plan` das PRs é do `dev`, também lista só recursos e ações, e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
 
 ### Ordem segura ao publicar a restrição por client das rotas /admin
 

@@ -6,8 +6,9 @@ import {
   buildProtectionRule,
   readProtectionState,
 } from '@block-apps/core'
-import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '../../../theme'
+import { Text, View } from 'react-native'
+import { useCardStyles } from '../../../theme/useCardStyles'
+import { useTextStyles } from '../../../theme/useTextStyles'
 import { BrowserProtectionRow } from './BrowserProtectionRow'
 
 const BROWSER_NOTICE =
@@ -24,9 +25,11 @@ type BrowserProtectionsCardProps = {
 
 export function BrowserProtectionsCard(props: BrowserProtectionsCardProps) {
   const { rules, pendingChanges, onCreate, onRemove, onCancel } = props
+  const cardStyles = useCardStyles()
+  const textStyles = useTextStyles()
 
   return (
-    <View style={styles.card}>
+    <View style={cardStyles.card}>
       {BROWSER_PROTECTION_TARGETS.map((target) => (
         <BrowserProtectionRow
           key={target}
@@ -37,12 +40,7 @@ export function BrowserProtectionsCard(props: BrowserProtectionsCardProps) {
           onCancelTurnOff={onCancel}
         />
       ))}
-      <Text style={styles.notice}>{BROWSER_NOTICE}</Text>
+      <Text style={textStyles.muted}>{BROWSER_NOTICE}</Text>
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  card: { gap: 12, padding: 12, borderRadius: 8, backgroundColor: colors.surface },
-  notice: { color: colors.muted, fontSize: 12 },
-})

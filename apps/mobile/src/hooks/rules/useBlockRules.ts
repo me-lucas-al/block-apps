@@ -1,60 +1,24 @@
 import type { NewBlockRule } from '@block-apps/api'
-import type { BlockRule, PendingRuleChange } from '@block-apps/core'
-import { useCallback, useEffect, useState } from 'react'
+import type { BlockRule } from '@block-apps/core'
 import { describeAppFailure } from '../../errors/describeAppFailure'
-import { keepListedTypes } from '../../rules/keepListedTypes'
 import { useServices } from '../../services/ServicesContext'
+import { useRuleList } from './useRuleList'
 
 export function useBlockRules() {
-  const {
-    ruleRepository,
-    pendingRuleChanges,
-    rulesSync,
-    groupSelection,
-    listedTargetTypes,
-    userSession,
-    selectionRemovalHolder,
-  } = useServices()
-  const [rules, setRules] = useState<BlockRule[]>([])
-  const [pendingChanges, setPendingChanges] = useState<PendingRuleChange[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [appliedVersion, setAppliedVersion] = useState(0)
+  const { ruleRepository, pendingRuleChanges, groupSelection, selectionRemovalHolder } = useServices()
+  const ruleList = useRuleList()
+  const { reloadRules, setError } = ruleList
 
-  const reload = useCallback(async () => {
-    await pendingRuleChanges.applyDueChanges().catch(() => undefined)
-    const allRules = await ruleRepository.list()
-    const currentPendingChanges = await pendingRuleChanges.listPendingChanges()
-    setRules(keepListedTypes(allRules, listedTargetTypes))
-    setPendingChanges(currentPendingChanges)
+  const changeRulesThenReload = async (change: () => Promise<unknown>) => {
     try {
-      const accountId = await userSession.currentUserId()
-      if (accountId) await rulesSync.push(allRules, currentPendingChanges, accountId)
-    } catch (failure) {
+      setError(null)
+      await change()
+      await reloadRules()
+    } catch (failure: unknown) {
       setError(describeAppFailure(failure))
+      throw failure
     }
-    setAppliedVersion((version) => version + 1)
-  }, [ruleRepository, pendingRuleChanges, rulesSync, listedTargetTypes, userSession])
-
-  const runAndReloadRules = useCallback(
-    async (change: () => Promise<unknown>) => {
-      try {
-        setError(null)
-        await change()
-        await reload()
-      } catch (failure: unknown) {
-        setError(describeAppFailure(failure))
-        throw failure
-      }
-    },
-    [reload],
-  )
-
-  useEffect(() => {
-    const refresh = () =>
-      void reload().catch((failure: unknown) => setError(describeAppFailure(failure)))
-    refresh()
-    return ruleRepository.subscribeToRuleChanges(refresh)
-  }, [reload, ruleRepository])
+  }
 
   const cancelPendingChangeAndSelectionRemoval = async (ruleId: string) => {
     await pendingRuleChanges.cancelPendingChange(ruleId)
@@ -64,7 +28,7 @@ export function useBlockRules() {
   const keepOrCancelHold = async (ruleId: string, effectiveAt: string) => {
     try {
       await groupSelection?.holdPendingRemoval(ruleId, effectiveAt)
-    } catch (failure) {
+    } catch (failure: unknown) {
       await pendingRuleChanges.cancelPendingChange(ruleId).catch(() => undefined)
       throw failure
     }
@@ -74,24 +38,21 @@ export function useBlockRules() {
     try {
       const change = await selectionRemovalHolder.holdRemovalOf(rule)
       await keepOrCancelHold(rule.id, change.effectiveAt)
-      await reload()
+      await reloadRules()
       return true
-    } catch (failure) {
+    } catch (failure: unknown) {
       setError(describeAppFailure(failure))
       return false
     }
   }
 
   return {
-    rules,
-    pendingChanges,
-    error,
-    appliedVersion,
-    create: (rule: NewBlockRule) => runAndReloadRules(() => ruleRepository.create(rule)),
+    ...ruleList,
+    create: (rule: NewBlockRule) => changeRulesThenReload(() => ruleRepository.create(rule)),
     requestRemoval: (ruleId: string) =>
-      runAndReloadRules(() => pendingRuleChanges.requestRemoval(ruleId)).catch(() => undefined),
+      changeRulesThenReload(() => pendingRuleChanges.requestRemoval(ruleId)).catch(() => undefined),
     cancelChange: (ruleId: string) =>
-      runAndReloadRules(() => cancelPendingChangeAndSelectionRemoval(ruleId)).catch(
+      changeRulesThenReload(() => cancelPendingChangeAndSelectionRemoval(ruleId)).catch(
         () => undefined,
       ),
     holdSelectionRemovalUntilCooldownEnds: holdSelectionRemoval,

@@ -1,11 +1,11 @@
 import type { NewBlockRule } from '@block-apps/api'
-import { ScrollView, StyleSheet, Text } from 'react-native'
-import { RuleModeSelector } from '../components/rules/RuleModeSelector'
-import { Button } from '../components/ui/Button'
-import { TextField } from '../components/ui/TextField'
+import { FormScreen } from '../components/layout/FormScreen'
+import { RuleModeSelector } from '../components/rules/form/RuleModeSelector'
+import { Button } from '../components/ui/button/Button'
+import { TextField } from '../components/ui/fields/TextField'
+import { Notice } from '../components/ui/Notice'
 import { useIosGroupRuleForm } from '../hooks/rules/useIosGroupRuleForm'
 import type { GroupSelectionPort } from '../ports/groupselection/GroupSelectionPort'
-import { colors } from '../theme'
 
 type AddGroupRuleScreenProps = {
   groupSelection: GroupSelectionPort
@@ -21,16 +21,16 @@ export function AddGroupRuleScreen({ groupSelection, onSubmit, onCancel }: AddGr
   })
 
   return (
-    <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-      <Text style={styles.title}>Bloquear grupo de apps</Text>
+    <FormScreen title="Bloquear grupo de apps" onBack={onCancel}>
       <TextField
-        placeholder="Nome do grupo, por exemplo Redes sociais"
+        label="Nome do grupo"
+        placeholder="Ex.: Redes sociais"
         value={form.groupName}
         onChangeText={form.changeGroupName}
       />
       <Button
         label={form.appsChosen ? 'Apps escolhidos (alterar)' : 'Escolher apps'}
-        variant={form.appsChosen ? 'secondary' : 'primary'}
+        variant="secondary"
         onPress={() => void form.chooseAppsForGroup()}
       />
       <RuleModeSelector
@@ -39,15 +39,9 @@ export function AddGroupRuleScreen({ groupSelection, onSubmit, onCancel }: AddGr
         onModeChange={form.setMode}
         onWindowsChange={form.setWindows}
       />
-      {form.error && <Text style={styles.error}>{form.error}</Text>}
+      <Notice tone="danger" message={form.error} />
       <Button label="Bloquear" onPress={() => void form.submitGroupRule()} />
       <Button label="Cancelar" variant="secondary" onPress={onCancel} />
-    </ScrollView>
+    </FormScreen>
   )
 }
-
-const styles = StyleSheet.create({
-  container: { gap: 14, padding: 20 },
-  title: { fontSize: 22, fontWeight: '700', color: colors.text },
-  error: { color: colors.danger },
-})

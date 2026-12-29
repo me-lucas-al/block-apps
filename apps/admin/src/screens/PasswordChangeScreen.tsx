@@ -7,6 +7,7 @@ import { AuthCard } from '../components/layout/AuthCard'
 import { useFormSubmission } from '../hooks/useFormSubmission'
 import { useSignOut } from '../hooks/useSignOut'
 import { useServices } from '../services/ServicesContext'
+import { describePasswordChangeFailure } from '../users/adminErrorMessage'
 
 type PasswordChangeScreenProps = {
   onPasswordChanged: () => Promise<void>
@@ -20,7 +21,7 @@ export function PasswordChangeScreen({ onPasswordChanged }: PasswordChangeScreen
   const { submitting, error, submitForm } = useFormSubmission(async () => {
     await profileGateway.changePassword(currentPassword, newPassword)
     await onPasswordChanged()
-  })
+  }, describePasswordChangeFailure)
 
   return (
     <AuthCard title="Defina uma nova senha" explanation="Informe a senha temporária e escolha uma nova para continuar.">

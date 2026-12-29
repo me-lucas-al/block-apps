@@ -3,11 +3,12 @@ import type { ReactNode, SyntheticEvent } from 'react'
 
 type ModalDialogProps = {
   readonly title: string
+  readonly locked: boolean
   readonly onDismiss: () => void
   readonly children: ReactNode
 }
 
-export function ModalDialog({ title, onDismiss, children }: ModalDialogProps) {
+export function ModalDialog({ title, locked, onDismiss, children }: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -19,7 +20,7 @@ export function ModalDialog({ title, onDismiss, children }: ModalDialogProps) {
 
   const dismissWithEscape = (event: SyntheticEvent) => {
     event.preventDefault()
-    onDismiss()
+    if (!locked) onDismiss()
   }
 
   return (

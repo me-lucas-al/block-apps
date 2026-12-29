@@ -1,5 +1,11 @@
 import { ApiError, describeAuthenticationFailure, SERVER_FAILURE_MESSAGE } from '@block-apps/api'
 
+const UNEXPLAINED_FAILURE_MESSAGE = 'Não foi possível concluir. Tente de novo.'
+
+export function describePasswordChangeFailure(failure: unknown): string {
+  return describeAuthenticationFailure(failure, UNEXPLAINED_FAILURE_MESSAGE, 'Senha atual incorreta.')
+}
+
 export function describeFailure(failure: unknown): string {
   if (failure instanceof ApiError) {
     if (failure.status === 401) return 'Sua sessão expirou. Entre novamente.'
@@ -27,7 +33,7 @@ export function describeFailure(failure: unknown): string {
     return failure.message
   }
 
-  return describeAuthenticationFailure(failure, 'Erro inesperado')
+  return describeAuthenticationFailure(failure, UNEXPLAINED_FAILURE_MESSAGE)
 }
 
 export function isMfaRequiredFailure(failure: unknown): boolean {

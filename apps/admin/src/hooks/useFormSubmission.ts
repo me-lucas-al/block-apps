@@ -2,7 +2,10 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { describeFailure } from '../users/adminErrorMessage'
 
-export function useFormSubmission(sendForm: () => Promise<void>) {
+export function useFormSubmission(
+  sendForm: () => Promise<void>,
+  describeSubmissionFailure: (failure: unknown) => string = describeFailure,
+) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -14,7 +17,7 @@ export function useFormSubmission(sendForm: () => Promise<void>) {
     try {
       await sendForm()
     } catch (failure) {
-      setError(describeFailure(failure))
+      setError(describeSubmissionFailure(failure))
     } finally {
       setSubmitting(false)
     }

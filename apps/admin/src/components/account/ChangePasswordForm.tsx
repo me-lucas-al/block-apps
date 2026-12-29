@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useFormSubmission } from '../../hooks/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
+import { describePasswordChangeFailure } from '../../users/adminErrorMessage'
 import { ErrorNotice } from '../feedback/ErrorNotice'
 import { NewPasswordField } from '../forms/NewPasswordField'
 import { SubmitButton } from '../forms/SubmitButton'
@@ -17,7 +18,7 @@ export function ChangePasswordForm() {
     setCurrentPassword('')
     setNewPassword('')
     setChanged(true)
-  })
+  }, describePasswordChangeFailure)
 
   return (
     <form className="card stack" onSubmit={submitForm}>

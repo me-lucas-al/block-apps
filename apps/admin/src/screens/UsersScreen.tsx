@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ErrorNotice } from '../components/feedback/ErrorNotice'
 import { UserDialogs } from '../components/users/UserDialogs'
 import { UserListSkeleton } from '../components/users/UserListSkeleton'
@@ -13,14 +14,22 @@ export function UsersScreen({ currentUserId }: UsersScreenProps) {
   const { users, loading, loadError, retryLoadingUsers, ...userChanges } = useUsers()
   const userEditing = useUserEditing(userChanges)
   const { confirmation, showDialog } = userEditing
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    const focusWasLost = document.activeElement === document.body
+    if (confirmation && focusWasLost) headingRef.current?.focus()
+  }, [confirmation])
 
   return (
     <section className="stack">
       <header className="row row--between">
-        <h1>Usuários</h1>
+        <h1 ref={headingRef} tabIndex={-1}>Usuários</h1>
         <button type="button" className="button" onClick={() => showDialog({ kind: 'create' })}>Novo usuário</button>
       </header>
-      {confirmation && <p className="notice notice--success" role="status">{confirmation}</p>}
+      <div className="live-region" role="status">
+        {confirmation && <p className="notice notice--success">{confirmation}</p>}
+      </div>
       <ErrorNotice message={loadError} />
       {loadError && !loading && (
         <div>

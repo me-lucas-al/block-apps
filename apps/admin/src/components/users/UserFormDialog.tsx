@@ -19,7 +19,7 @@ export function UserFormDialog({ mode, initial, onSave, onDismiss }: UserFormDia
   const isNewUser = mode === 'create'
 
   return (
-    <ModalDialog title={isNewUser ? 'Novo usuário' : 'Editar usuário'} onDismiss={onDismiss}>
+    <ModalDialog title={isNewUser ? 'Novo usuário' : 'Editar usuário'} locked={submitting} onDismiss={onDismiss}>
       <form className="stack" onSubmit={submitForm}>
         {isNewUser && (
           <p className="muted">A pessoa recebe um convite por e-mail com uma senha temporária.</p>
@@ -32,7 +32,7 @@ export function UserFormDialog({ mode, initial, onSave, onDismiss }: UserFormDia
             submittingLabel={isNewUser ? 'Enviando…' : 'Salvando…'}
             submitting={submitting}
           />
-          <button type="button" className="button button--quiet" onClick={onDismiss}>Cancelar</button>
+          <button type="button" className="button button--quiet" disabled={submitting} onClick={onDismiss}>Cancelar</button>
         </div>
       </form>
     </ModalDialog>

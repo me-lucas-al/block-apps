@@ -6,7 +6,7 @@ import type { PopupSection } from '../popupSections'
 import { ProtectionList } from '../protections/ProtectionList'
 import { RuleList } from './RuleList'
 import { RuleListSkeleton } from './RuleListSkeleton'
-import { SectionTabs } from './SectionTabs'
+import { buildTabId, SectionTabs } from './SectionTabs'
 
 export function RulesPanel() {
   const blockRules = useBlockRules()
@@ -23,7 +23,7 @@ export function RulesPanel() {
   return (
     <>
       <SectionTabs panelId={panelId} selectedSection={selectedSection} onSelect={setSelectedSection} />
-      <section id={panelId} role="tabpanel" className="stack">
+      <section id={panelId} role="tabpanel" aria-labelledby={buildTabId(panelId, selectedSection)} className="stack">
         {selectedSection !== 'protection' && (
           <RuleForm key={selectedSection} kind={selectedSection} onSubmit={create} />
         )}

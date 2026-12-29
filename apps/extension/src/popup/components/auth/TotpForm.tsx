@@ -6,9 +6,10 @@ import { CodeField } from './fields/CodeField'
 
 type Props = {
   readonly onCompleted: () => void
+  readonly onCancel: () => void
 }
 
-export function TotpForm({ onCompleted }: Props) {
+export function TotpForm({ onCompleted, onCancel }: Props) {
   const { authenticator } = useServices()
   const [totpCode, setTotpCode] = useState('')
   const { submitting, error, submitForm } = useFormSubmission('Código inválido.', async () => {
@@ -24,6 +25,7 @@ export function TotpForm({ onCompleted }: Props) {
       submitting={submitting}
       error={error}
       onSubmit={submitForm}
+      onCancel={onCancel}
     >
       <CodeField label="Código de 6 dígitos" code={totpCode} onCodeChange={setTotpCode} />
     </AuthForm>

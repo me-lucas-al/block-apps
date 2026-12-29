@@ -6,9 +6,10 @@ import { NewPasswordField } from './fields/NewPasswordField'
 
 type Props = {
   readonly onCompleted: () => void
+  readonly onCancel: () => void
 }
 
-export function NewPasswordForm({ onCompleted }: Props) {
+export function NewPasswordForm({ onCompleted, onCancel }: Props) {
   const { authenticator } = useServices()
   const [newPassword, setNewPassword] = useState('')
   const { submitting, error, submitForm } = useFormSubmission('Falha ao redefinir senha.', async () => {
@@ -24,6 +25,7 @@ export function NewPasswordForm({ onCompleted }: Props) {
       submitting={submitting}
       error={error}
       onSubmit={submitForm}
+      onCancel={onCancel}
     >
       <NewPasswordField password={newPassword} onPasswordChange={setNewPassword} />
     </AuthForm>

@@ -4,6 +4,10 @@ import { POPUP_SECTIONS, type PopupSection } from '../popupSections'
 
 const FOCUS_STEP_BY_KEY: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowLeft: -1 }
 
+export function buildTabId(panelId: string, section: PopupSection): string {
+  return `${panelId}-${section}`
+}
+
 type SectionTabsProps = {
   readonly panelId: string
   readonly selectedSection: PopupSection
@@ -30,6 +34,7 @@ export function SectionTabs({ panelId, selectedSection, onSelect }: SectionTabsP
       {POPUP_SECTIONS.map(({ section, label }) => (
         <button
           key={section}
+          id={buildTabId(panelId, section)}
           type="button"
           role="tab"
           className="segmented__option"

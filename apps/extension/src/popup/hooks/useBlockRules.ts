@@ -24,9 +24,10 @@ export function useBlockRules() {
       setRules((await ruleRepository.list()).filter(isBrowserRule))
       setPendingChanges(await pendingRuleChanges.listPendingChanges())
       setLoadStatus('ready')
+      setError(null)
     } catch (failure) {
       setError(describeApiFailure(failure))
-      setLoadStatus((status) => (status === 'loading' ? 'failed' : status))
+      setLoadStatus('failed')
     }
   }, [ruleRepository, pendingRuleChanges])
 

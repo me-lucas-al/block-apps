@@ -14,8 +14,8 @@ export function LoginForm() {
   if (step.view === 'confirm_signup') {
     return <ConfirmSignUpForm email={email} onConfirmed={returnToLogin} onCancel={returnToLogin} />
   }
-  if (step.view === 'new_password') return <NewPasswordForm onCompleted={returnToLogin} />
-  if (step.view === 'totp') return <TotpForm onCompleted={returnToLogin} />
+  if (step.view === 'new_password') return <NewPasswordForm onCompleted={returnToLogin} onCancel={returnToLogin} />
+  if (step.view === 'totp') return <TotpForm onCompleted={returnToLogin} onCancel={returnToLogin} />
   if (step.view === 'forgot_password') {
     return <ForgotPasswordForm initialEmail={email} onCancel={returnToLogin} onCompleted={returnToLogin} />
   }

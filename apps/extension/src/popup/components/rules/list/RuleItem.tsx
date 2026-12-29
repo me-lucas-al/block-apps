@@ -31,8 +31,8 @@ export function RuleItem({ rule, pendingChange, onRemove, onCancel }: RuleItemPr
       )}
       {rule.mode === 'schedule' && (
         <ul className="rule__schedule">
-          {rule.windows.map((window) => (
-            <li key={describeTimeWindow(window)}>
+          {rule.windows.map((window, index) => (
+            <li key={index}>
               <p className="rule__description">Liberado {describeTimeWindow(window)}</p>
               <DayStrip window={window} />
             </li>

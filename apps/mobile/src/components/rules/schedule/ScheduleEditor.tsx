@@ -1,14 +1,8 @@
-import type { TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type TimeWindow } from '@block-apps/core'
 import { StyleSheet, Text, View } from 'react-native'
 import { colors } from '../../../theme'
 import { Button } from '../../ui/Button'
 import { WindowCard } from './WindowCard'
-
-const DEFAULT_WINDOW: TimeWindow = {
-  days: [1, 2, 3, 4, 5],
-  start: '18:00',
-  end: '20:00',
-}
 
 type ScheduleEditorProps = {
   windows: readonly TimeWindow[]
@@ -35,7 +29,7 @@ export function ScheduleEditor({ windows, onChange }: ScheduleEditorProps) {
       <Button
         label="Adicionar horário"
         variant="secondary"
-        onPress={() => onChange([...windows, DEFAULT_WINDOW])}
+        onPress={() => onChange([...windows, BLANK_WINDOW])}
       />
     </View>
   )

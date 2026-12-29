@@ -1,6 +1,5 @@
-import type { TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type TimeWindow } from '@block-apps/core'
 import { useRef } from 'react'
-import { DEFAULT_WINDOW } from '../../../rules/drafts/initialSchedule'
 import { WeekPreview } from '../../schedule/preview/WeekPreview'
 import { WindowFields } from './WindowFields'
 
@@ -35,7 +34,7 @@ export function WindowsEditor({ windows, onWindowsChange }: WindowsEditorProps) 
         ref={addButtonRef}
         type="button"
         className="button button-quiet"
-        onClick={() => onWindowsChange([...windows, DEFAULT_WINDOW])}
+        onClick={() => onWindowsChange([...windows, BLANK_WINDOW])}
       >
         Adicionar horário liberado
       </button>

@@ -1,12 +1,11 @@
 import type { NewBlockRule } from '@block-apps/api'
-import type { BlockMode, TimeWindow } from '@block-apps/core'
+import { BLANK_WINDOW, type BlockMode, type TimeWindow } from '@block-apps/core'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { ErrorNotice } from '../../layout/ErrorNotice'
 import { TextField } from '../../layout/TextField'
 import { RULE_KIND_LABELS, type RuleKind } from '../ruleKinds'
 import { WindowEditor } from '../schedule/WindowEditor'
-import { DEFAULT_WINDOW } from '../schedule/defaultWindow'
 import { BlockModePicker } from './BlockModePicker'
 import { buildBlockRule } from './buildBlockRule'
 import { ruleErrorMessage } from './ruleErrorMessage'
@@ -19,7 +18,7 @@ type RuleFormProps = {
 export function RuleForm({ kind, onSubmit }: RuleFormProps) {
   const [target, setTarget] = useState('')
   const [mode, setMode] = useState<BlockMode>('always')
-  const [windows, setWindows] = useState<TimeWindow[]>([DEFAULT_WINDOW])
+  const [windows, setWindows] = useState<TimeWindow[]>([BLANK_WINDOW])
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const labels = RULE_KIND_LABELS[kind]
@@ -27,7 +26,7 @@ export function RuleForm({ kind, onSubmit }: RuleFormProps) {
   const clearRuleForm = () => {
     setTarget('')
     setMode('always')
-    setWindows([DEFAULT_WINDOW])
+    setWindows([BLANK_WINDOW])
   }
 
   const submitRuleForm = async (event: FormEvent) => {

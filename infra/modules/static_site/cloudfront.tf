@@ -1,17 +1,25 @@
 locals {
   api_connect_src = var.api_connect_src != "" ? var.api_connect_src : "https://*.execute-api.${var.aws_region}.amazonaws.com"
+
+  origin_access_control_name = coalesce(var.origin_access_control_name, "${var.name_prefix}-${var.site_name}-site-oac")
+
+  connect_sources = join(" ", [
+    "'self'",
+    local.api_connect_src,
+    "https://${var.hosted_domain_prefix}.auth.${var.aws_region}.amazoncognito.com",
+  ])
 }
 
 resource "aws_cloudfront_origin_access_control" "site" {
-  name                              = "${var.name_prefix}-site-oac"
-  description                       = "OAC for admin site bucket"
+  name                              = local.origin_access_control_name
+  description                       = "OAC for ${var.site_name} site bucket"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
 }
 
 resource "aws_cloudfront_response_headers_policy" "security_headers" {
-  name = "${var.name_prefix}-admin-headers"
+  name = "${var.name_prefix}-${var.site_name}-headers"
 
   security_headers_config {
     content_type_options {
@@ -26,7 +34,7 @@ resource "aws_cloudfront_response_headers_policy" "security_headers" {
       override        = true
     }
     content_security_policy {
-      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' ${local.api_connect_src} https://${var.hosted_domain_prefix}.auth.${var.aws_region}.amazoncognito.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ${local.connect_sources}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
       override                = true
     }
   }

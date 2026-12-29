@@ -44,7 +44,7 @@ variable "client_ids" {
 }
 
 variable "allowed_origins" {
-  description = "Origens autorizadas no CORS (painel admin)."
+  description = "Origens autorizadas no CORS (painel e site)."
   type        = list(string)
 }
 

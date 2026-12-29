@@ -20,6 +20,7 @@ module "auth" {
   ses_from_address      = var.send_email_with_ses ? "Block Apps <nao-responda@${local.site_host}>" : ""
   extension_ids         = var.extension_ids
   firefox_redirect_urls = var.firefox_redirect_urls
+  web_site_origins      = ["https://${local.site_host}"]
 }
 
 module "api" {
@@ -37,7 +38,7 @@ module "api" {
   user_group_name       = module.auth.user_group_name
   issuer_url            = module.auth.issuer_url
   client_ids            = module.auth.client_ids
-  allowed_origins       = ["https://${local.admin_host}"]
+  allowed_origins       = ["https://${local.admin_host}", "https://${local.site_host}"]
   budget_limit_usd      = var.budget_limit_usd
   budget_alert_email    = var.alarm_email
   alarm_email           = var.alarm_email
@@ -49,8 +50,26 @@ module "api" {
 }
 
 module "admin_site" {
-  source = "../../modules/admin_site"
+  source = "../../modules/static_site"
 
+  site_name                  = "admin"
+  origin_access_control_name = "${local.name_prefix}-site-oac"
+  name_prefix                = local.name_prefix
+  aws_region                 = var.aws_region
+  api_connect_src            = "https://${local.api_host}"
+  hosted_domain_prefix       = var.hosted_domain_prefix
+  tags                       = local.tags
+
+  custom_domain = {
+    host            = local.admin_host
+    certificate_arn = module.admin_certificate.certificate_arn
+  }
+}
+
+module "web_site" {
+  source = "../../modules/static_site"
+
+  site_name            = "web"
   name_prefix          = local.name_prefix
   aws_region           = var.aws_region
   api_connect_src      = "https://${local.api_host}"
@@ -58,7 +77,7 @@ module "admin_site" {
   tags                 = local.tags
 
   custom_domain = {
-    host            = local.admin_host
-    certificate_arn = module.admin_certificate.certificate_arn
+    host            = local.site_host
+    certificate_arn = module.site_certificate.certificate_arn
   }
 }

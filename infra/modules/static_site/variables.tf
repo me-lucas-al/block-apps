@@ -3,8 +3,19 @@ variable "name_prefix" {
   type        = string
 }
 
+variable "site_name" {
+  description = "Nome curto do site, usado no bucket e na política de cabeçalhos, por exemplo admin ou web."
+  type        = string
+}
+
+variable "origin_access_control_name" {
+  description = "Nome do Origin Access Control. Nulo usa <prefixo>-<site>-site-oac."
+  type        = string
+  default     = null
+}
+
 variable "aws_region" {
-  description = "Região da AWS para compor o domínio do Cognito."
+  description = "Região da AWS para compor as origens do Cognito no CSP."
   type        = string
   default     = "sa-east-1"
 }
@@ -21,7 +32,7 @@ variable "hosted_domain_prefix" {
 }
 
 variable "custom_domain" {
-  description = "Domínio próprio do painel e o certificado de us-east-1 que o cobre. Nulo usa o endereço do CloudFront."
+  description = "Domínio próprio do site e o certificado de us-east-1 que o cobre. Nulo usa o endereço do CloudFront."
   type = object({
     host            = string
     certificate_arn = string

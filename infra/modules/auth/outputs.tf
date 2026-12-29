@@ -33,9 +33,18 @@ output "device_client_id" {
   value       = aws_cognito_user_pool_client.device.id
 }
 
+output "web_client_id" {
+  description = "Client do site de usuários."
+  value       = aws_cognito_user_pool_client.web.id
+}
+
 output "client_ids" {
   description = "Todos os clients aceitos pela API."
-  value       = [aws_cognito_user_pool_client.admin_web.id, aws_cognito_user_pool_client.device.id]
+  value = [
+    aws_cognito_user_pool_client.admin_web.id,
+    aws_cognito_user_pool_client.device.id,
+    aws_cognito_user_pool_client.web.id,
+  ]
 }
 
 output "hosted_login_domain" {

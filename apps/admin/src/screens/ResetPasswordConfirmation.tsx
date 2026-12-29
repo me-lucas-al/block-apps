@@ -1,3 +1,4 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { ErrorNotice } from '../components/feedback/ErrorNotice'
 import { NewPasswordField } from '../components/forms/NewPasswordField'
@@ -20,7 +21,7 @@ export function ResetPasswordConfirmation({ email, onCompleted, onCancel }: Prop
   const { submitting, error, submitForm } = useFormSubmission(async () => {
     await authenticator.confirmPasswordReset?.(email, code.trim(), newPassword)
     onCompleted()
-  })
+  }, describePasswordResetFailure)
 
   return (
     <AuthCard title="Redefinir senha" explanation={<>Código enviado para <strong>{email}</strong>.</>}>

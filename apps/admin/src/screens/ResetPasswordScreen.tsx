@@ -1,3 +1,4 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { ErrorNotice } from '../components/feedback/ErrorNotice'
 import { SubmitButton } from '../components/forms/SubmitButton'
@@ -20,7 +21,7 @@ export function ResetPasswordScreen({ initialEmail, onCompleted, onCancel }: Pro
   const { submitting, error, submitForm } = useFormSubmission(async () => {
     await authenticator.requestPasswordReset?.(email.trim())
     setCodeSent(true)
-  })
+  }, describePasswordResetFailure)
 
   if (codeSent) {
     return <ResetPasswordConfirmation email={email.trim()} onCompleted={onCompleted} onCancel={onCancel} />

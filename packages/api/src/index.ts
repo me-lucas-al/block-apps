@@ -21,6 +21,7 @@ export {
   describeAccountDeletionFailure,
 } from './account/accountDeletionTexts'
 export { buildTotpUri } from './auth/buildTotpUri'
+export { describePasswordResetFailure } from './auth/failures/describePasswordResetFailure'
 export { describeAuthenticationFailure } from './auth/failures/describeAuthenticationFailure'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'
 export {

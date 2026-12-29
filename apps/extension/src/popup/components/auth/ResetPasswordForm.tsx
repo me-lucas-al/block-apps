@@ -1,3 +1,4 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { useFormSubmission } from '../../hooks/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
@@ -18,7 +19,7 @@ export function ResetPasswordForm({ email, onCancel, onCompleted }: Props) {
   const { submitting, error, submitForm } = useFormSubmission('Falha ao redefinir senha.', async () => {
     await authenticator.confirmPasswordReset?.(email, code.trim(), newPassword)
     onCompleted()
-  })
+  }, describePasswordResetFailure)
 
   return (
     <AuthForm

@@ -1,3 +1,4 @@
+import { describePasswordResetFailure } from '@block-apps/api'
 import { useState } from 'react'
 import { useFormSubmission } from '../../hooks/useFormSubmission'
 import { useServices } from '../../services/ServicesContext'
@@ -18,7 +19,7 @@ export function ForgotPasswordForm({ initialEmail, onCancel, onCompleted }: Prop
   const { submitting, error, submitForm } = useFormSubmission('Falha ao solicitar código.', async () => {
     await authenticator.requestPasswordReset?.(email.trim())
     setCodeSent(true)
-  })
+  }, describePasswordResetFailure)
 
   if (codeSent) {
     return <ResetPasswordForm email={email.trim()} onCancel={onCancel} onCompleted={onCompleted} />

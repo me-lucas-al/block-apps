@@ -2,7 +2,11 @@ import { describeAuthenticationFailure } from '@block-apps/api'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-export function useFormSubmission(fallbackMessage: string, sendForm: () => Promise<void>) {
+export function useFormSubmission(
+  fallbackMessage: string,
+  sendForm: () => Promise<void>,
+  describeSubmissionFailure: (failure: unknown, fallbackMessage: string) => string = describeAuthenticationFailure,
+) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -14,7 +18,7 @@ export function useFormSubmission(fallbackMessage: string, sendForm: () => Promi
     try {
       await sendForm()
     } catch (failure) {
-      setError(describeAuthenticationFailure(failure, fallbackMessage))
+      setError(describeSubmissionFailure(failure, fallbackMessage))
     } finally {
       setSubmitting(false)
     }

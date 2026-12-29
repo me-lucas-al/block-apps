@@ -17,7 +17,7 @@ export class LoadRulesOverviewUseCase {
   ) {}
 
   async loadRulesOverview(): Promise<RulesOverview> {
-    await this.pendingRuleChanges.applyDueChanges()
+    await this.pendingRuleChanges.applyDueChanges().catch(() => undefined)
     const [rules, pendingChanges] = await Promise.all([
       this.ruleRepository.list(),
       this.pendingRuleChanges.listPendingChanges(),

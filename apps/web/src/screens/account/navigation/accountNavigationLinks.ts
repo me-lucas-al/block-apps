@@ -1,4 +1,4 @@
-import type { SignedInRouteName } from '../../routing/routes'
+import type { SignedInRouteName } from '../../../routing/routes'
 
 export type AccountNavigationLink = {
   readonly routeName: SignedInRouteName

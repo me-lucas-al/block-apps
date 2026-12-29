@@ -1,8 +1,8 @@
 import type { BlockRule, PendingRuleChange } from '@block-apps/core'
 import { useRef, useState } from 'react'
 import type { RuleChanges } from '../../../hooks/rules/useRuleChanges'
-import { useBusyAction } from '../../../hooks/useBusyAction'
-import { useFocusReturn } from '../../../hooks/useFocusReturn'
+import { useBusyAction } from '../../../hooks/interaction/useBusyAction'
+import { useFocusReturn } from '../../../hooks/interaction/useFocusReturn'
 import { describeRuleTarget } from '../../../rules/texts/describeRuleTarget'
 import { EditScheduleForm } from '../form/EditScheduleForm'
 import { ConfirmRemovalDialog } from './ConfirmRemovalDialog'
@@ -56,8 +56,8 @@ export function RuleRow({ rule, pendingChange, now, ruleChanges }: RuleRowProps)
         pendingChange={pendingChange}
         busy={busy}
         editButtonRef={editButtonRef}
-        onEdit={openEditForm}
-        onAskRemoval={() => setConfirmingRemoval(true)}
+        onEdit={() => !busy && openEditForm()}
+        onAskRemoval={() => !busy && setConfirmingRemoval(true)}
         onCancelRequest={() => changeRuleThenFocusName(() => ruleChanges.cancelRequest(rule))}
       />
       {confirmingRemoval && (

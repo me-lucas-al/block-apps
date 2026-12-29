@@ -4,14 +4,14 @@ import { hasDueChange } from '../../rules/overview/hasDueChange'
 
 export function useOutdatedRulesReload(
   pendingChanges: readonly PendingRuleChange[],
-  now: Date,
+  lastTick: Date,
   reloadRules: () => Promise<void>,
 ): void {
-  const changeIsDue = hasDueChange(pendingChanges, now)
+  const changeIsDue = hasDueChange(pendingChanges, lastTick)
 
   useEffect(() => {
     if (changeIsDue) void reloadRules()
-  }, [changeIsDue, reloadRules])
+  }, [changeIsDue, lastTick, reloadRules])
 
   useEffect(() => {
     const reloadWhenPageIsVisible = () => {

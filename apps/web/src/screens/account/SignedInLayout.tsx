@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useSignOut } from '../../hooks/useSignOut'
 import type { SignedInRouteName } from '../../routing/routes'
-import { AccountNavigation } from './AccountNavigation'
+import { AccountNavigation } from './navigation/AccountNavigation'
 
 type SignedInLayoutProps = {
   readonly email: string

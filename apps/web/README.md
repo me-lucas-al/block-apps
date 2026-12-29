@@ -17,7 +17,7 @@ Site em React e Vite para quem usa o Block Apps: apresentação, política de pr
 | `/conta` | tela inicial da conta; sem login vai para `/entrar` |
 | `/conta/regras` | listar, criar, editar e pedir remoção de regras; sem login vai para `/entrar` |
 
-São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`. Rota da área logada entra em `SIGNED_IN_ROUTE_NAMES`, em `AccountRoutes.tsx` e no menu, em `screens/account/accountNavigationLinks.ts`.
+São URLs reais: a hospedagem precisa devolver `index.html` para caminhos desconhecidos. Para criar uma rota, acrescente o caminho e o título em `src/routing/routes.ts`. Rota da área logada entra em `SIGNED_IN_ROUTE_NAMES`, em `AccountRoutes.tsx` e no menu, em `screens/account/navigation/accountNavigationLinks.ts`.
 
 ## Regras
 
@@ -35,7 +35,7 @@ São URLs reais: a hospedagem precisa devolver `index.html` para caminhos descon
 - `login/`: passos do login, use cases do Google (`google/`) e textos de erro (`failures/`).
 - `rules/`: lógica das regras sem React: leitura e agrupamento (`overview/`), montagem (`drafts/`), textos (`texts/`), espera (`changes/`) e erros (`failures/`).
 - `session/`: fim da sessão por conta excluída ou login expirado.
-- `hooks/`: estado das telas (`rules/` para a tela de regras).
+- `hooks/`: estado das telas (`rules/`, `session/` e `interaction/` por tópico).
 - `screens/`: `public/`, `access/` (login e cadastro) e `account/` (área logada, carregada à parte).
 - `components/`: `layout/`, `forms/`, `rules/` e `schedule/` (a semana de exemplo da página inicial e a prévia dos horários).
 

@@ -45,6 +45,16 @@ describe('LoadRulesOverviewUseCase', () => {
     })
     expect(calls[0]).toBe('apply')
   })
+
+  it('still lists the rules when the due changes cannot be applied', async () => {
+    const applyDueChanges = async () => Promise.reject(new Error('busy'))
+    const loadRulesOverview = new LoadRulesOverviewUseCase(
+      { list: async () => RULES },
+      { applyDueChanges, listPendingChanges: async () => [] },
+    )
+
+    expect((await loadRulesOverview.loadRulesOverview()).rules).toEqual(RULES)
+  })
 })
 
 describe('groupRulesForList', () => {

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { LoadingNotice } from '../../components/layout/LoadingNotice'
 import { useSessionEmail } from '../../hooks/useSessionEmail'
-import { useSessionEndNotice } from '../../hooks/useSessionEndNotice'
+import { useSessionEndNotice } from '../../hooks/session/useSessionEndNotice'
 import { findAccountRedirect } from '../../routing/findAccountRedirect'
 import { replacePath } from '../../routing/navigation'
 import { type AccountRouteName, isSignedInRoute } from '../../routing/routes'
@@ -9,7 +9,7 @@ import { AccessScreen } from '../access/AccessScreen'
 import { GoogleCallbackScreen } from '../access/google/GoogleCallbackScreen'
 import { AccountHomeScreen } from './AccountHomeScreen'
 import { RulesScreen } from './rules/RulesScreen'
-import { SessionEndNotice } from './SessionEndNotice'
+import { SessionEndNotice } from '../access/SessionEndNotice'
 import { SignedInLayout } from './SignedInLayout'
 
 type AccountRoutesProps = {

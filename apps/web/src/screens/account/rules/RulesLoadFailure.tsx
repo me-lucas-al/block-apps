@@ -1,4 +1,4 @@
-import { useBusyAction } from '../../../hooks/useBusyAction'
+import { useBusyAction } from '../../../hooks/interaction/useBusyAction'
 
 type RulesLoadFailureProps = {
   readonly message: string

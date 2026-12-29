@@ -5,7 +5,7 @@ import {
 } from '@block-apps/core'
 import { useRef, useState } from 'react'
 import type { RuleChanges } from '../../../hooks/rules/useRuleChanges'
-import { useBusyAction } from '../../../hooks/useBusyAction'
+import { useBusyAction } from '../../../hooks/interaction/useBusyAction'
 import { describePendingRequest } from '../../../rules/changes/describePendingRequest'
 import type { ProtectionOverview } from '../../../rules/overview/readProtectionOverview'
 import { ConfirmRemovalDialog } from '../list/ConfirmRemovalDialog'
@@ -50,7 +50,7 @@ export function ProtectionRow({ target, protection, now, ruleChanges }: Protecti
         onTurnOn={() =>
           changeProtectionThenFocusTitle(() => ruleChanges.turnOnProtection(buildProtectionRule(target)))
         }
-        onAskTurnOff={() => setConfirmingTurnOff(true)}
+        onAskTurnOff={() => !busy && setConfirmingTurnOff(true)}
         onCancelTurnOff={() =>
           rule && changeProtectionThenFocusTitle(() => ruleChanges.cancelRequest(rule))
         }

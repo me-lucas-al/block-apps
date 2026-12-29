@@ -1,5 +1,5 @@
-import { PageLink } from '../../components/layout/PageLink'
-import { PATHS, type SignedInRouteName } from '../../routing/routes'
+import { PageLink } from '../../../components/layout/PageLink'
+import { PATHS, type SignedInRouteName } from '../../../routing/routes'
 import { ACCOUNT_NAVIGATION_LINKS } from './accountNavigationLinks'
 
 type AccountNavigationProps = {

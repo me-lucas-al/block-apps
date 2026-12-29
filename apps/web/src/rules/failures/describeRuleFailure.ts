@@ -18,7 +18,7 @@ function describeConflict(failure: ApiError): string {
     return 'A exclusão desta conta está em andamento. Não dá mais para mudar as regras.'
   }
   if (failure.message === DUPLICATED_RULE_ERROR) {
-    return 'Já existe uma regra para este bloqueio. Edite a que está na lista.'
+    return 'Já existe uma regra para este bloqueio. Procure por ela na lista.'
   }
   return 'As regras mudaram ao mesmo tempo em outro lugar. A lista foi atualizada; confira e tente de novo.'
 }

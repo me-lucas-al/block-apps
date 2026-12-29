@@ -6,7 +6,8 @@ import { useOutdatedRulesReload } from '../../../hooks/rules/useOutdatedRulesRel
 import { useRuleChanges } from '../../../hooks/rules/useRuleChanges'
 import type { ChangeRulesThenReload } from '../../../hooks/rules/useRules'
 import { useCurrentTime } from '../../../hooks/useCurrentTime'
-import { useFocusReturn } from '../../../hooks/useFocusReturn'
+import { useFocusReturn } from '../../../hooks/interaction/useFocusReturn'
+import { useLostFocusRecovery } from '../../../hooks/interaction/useLostFocusRecovery'
 import type { RulesOverview } from '../../../rules/overview/LoadRulesOverviewUseCase'
 import { RulesNoticeBar } from './RulesNoticeBar'
 
@@ -22,7 +23,8 @@ export function LoadedRules({ overview, reloadRules, changeRulesThenReload }: Lo
   const ruleChanges = useRuleChanges(changeRulesThenReload)
   const lastTick = useCurrentTime()
   const now = overview.loadedAt > lastTick ? overview.loadedAt : lastTick
-  useOutdatedRulesReload(overview.pendingChanges, now, reloadRules)
+  useOutdatedRulesReload(overview.pendingChanges, lastTick, reloadRules)
+  useLostFocusRecovery(ruleChanges.notice, newRuleButtonRef)
 
   const openNewRuleForm = () => {
     ruleChanges.dismissNotice()

@@ -66,7 +66,7 @@ export function useRuleChanges(changeRulesThenReload: ChangeRulesThenReload) {
   const cancelRequest = (rule: BlockRule) =>
     announceFailureOf(async () => {
       await changeRulesThenReload(() => pendingRuleChanges.cancelPendingChange(rule.id))
-      announceSuccess(`Pedido cancelado: ${describeRuleTarget(rule)}. A regra continua como está.`)
+      announceSuccess(`Pedido cancelado: ${describeRuleTarget(rule)}.`)
     })
 
   const turnOnProtection = (newRule: NewBlockRule) => announceFailureOf(() => createRule(newRule))

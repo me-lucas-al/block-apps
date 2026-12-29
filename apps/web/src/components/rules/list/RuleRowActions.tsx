@@ -22,6 +22,7 @@ export function RuleRowActions(props: RuleRowActionsProps) {
           type="button"
           className="button button-quiet"
           aria-label={`Editar ${ruleName}`}
+          aria-disabled={busy}
           onClick={props.onEdit}
         >
           Editar

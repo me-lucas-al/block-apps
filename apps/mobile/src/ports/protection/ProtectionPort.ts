@@ -1,6 +1,13 @@
+export type DisclosureSection = {
+  readonly heading: string
+  readonly paragraphs: readonly string[]
+}
+
 export type ProtectionDisclosure = {
+  readonly version: number
   readonly title: string
-  readonly message: string
+  readonly introduction: string
+  readonly sections: readonly DisclosureSection[]
 }
 
 export type ProtectionCheck = {
@@ -11,6 +18,10 @@ export type ProtectionCheck = {
   readonly actionLabel: string
   readonly disclosure?: ProtectionDisclosure
   readonly performAction: () => void | Promise<void>
+}
+
+export type DisclosedProtectionCheck = ProtectionCheck & {
+  readonly disclosure: ProtectionDisclosure
 }
 
 export interface ProtectionPort {

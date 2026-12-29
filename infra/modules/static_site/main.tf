@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "site" {
-  bucket        = "${var.name_prefix}-admin-site"
+  bucket        = "${var.name_prefix}-${var.site_name}-site"
   force_destroy = false
   tags          = var.tags
 }

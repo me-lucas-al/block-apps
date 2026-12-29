@@ -28,14 +28,14 @@ packages/
   backend/scripts/   empacota a Lambda (packageLambda.mjs) e o servidor local (buildLocal.mjs)
 infra/
   bootstrap/         bucket S3 do estado remoto (aplicado uma vez)
-  modules/           auth/, api/, data/, admin_site/, lambda_function/
+  modules/           auth/, api/, data/, static_site/, lambda_function/
   environments/dev/  main.tf, providers.tf, variables.tf, outputs.tf, versions.tf (e variáveis em arquivos separados)
 apps/
   extension/manifest/  gera o manifest.json por navegador
   extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,adult,keywords,navigation,private-browsing}/, device/, popup/{components/{auth,rules,status},hooks,login,services}/, background/, blocked/
   admin/src/         ports/, adapters/, components/{layout,users}/, hooks/, login/, screens/, services/, users/
   mobile/
-    src/             ports/{appchoice,blocker,device,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, rules/, errors/, sync/, services/, hooks/{device,rules,session}/, login/, screens/{auth,home}/, components/{home,protection,rules,ui}/, device/, background/
+    src/             ports/{appchoice,blocker,device,disclosure,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, disclosure/, rules/, errors/, sync/, services/, hooks/{device,disclosure,rules,session}/, login/, screens/{auth,home}/, components/{disclosure,home,protection,rules,ui}/, device/, background/
     modules/app-blocker/
       src/                     ponte TypeScript
       android/.../appblocker/  Kotlin: admin/, service/, system/, ui/, rules/{model,evaluation,exceptions,ownership,storage}/, browsing/{address,adult,browser,decision,screen,search}/

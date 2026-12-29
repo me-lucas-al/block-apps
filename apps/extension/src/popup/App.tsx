@@ -1,3 +1,4 @@
+import { DeleteAccountButton } from './components/account/DeleteAccountButton'
 import { LoginForm } from './components/auth/LoginForm'
 import { RulesPanel } from './components/rules/list/RulesPanel'
 import { HostAccessWarning } from './components/status/HostAccessWarning'
@@ -27,6 +28,7 @@ export function App() {
       <HostAccessWarning />
       <IncognitoWarning />
       <RulesPanel />
+      <DeleteAccountButton />
     </main>
   )
 }

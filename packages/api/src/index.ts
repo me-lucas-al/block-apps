@@ -11,6 +11,15 @@ export {
   SignOutUseCase,
   type SignOutOutcome,
 } from './auth/SignOutUseCase'
+export type { RulesOwnerStore } from './account/contracts/RulesOwnerStore'
+export {
+  ReleaseDeletedAccountRulesUseCase,
+  type ReleaseDeletedAccountRulesDependencies,
+} from './account/ReleaseDeletedAccountRulesUseCase'
+export {
+  ACCOUNT_DELETION_CONFIRMATION,
+  describeAccountDeletionFailure,
+} from './account/accountDeletionTexts'
 export { buildTotpUri } from './auth/buildTotpUri'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'
 export { LocalUserSession } from './auth/session/LocalUserSession'
@@ -43,11 +52,13 @@ export type {
   DeviceStatus,
 } from './repositories/contracts/DeviceRepository'
 export type { PendingRuleChangeRepository } from './repositories/contracts/PendingRuleChangeRepository'
+export type { AccountGateway } from './repositories/contracts/AccountGateway'
 export type { AdminUsersGateway } from './repositories/contracts/AdminUsersGateway'
 export type { MyProfile, ProfileGateway } from './repositories/contracts/ProfileGateway'
 export { HttpBlockRuleRepository } from './repositories/http/rules/HttpBlockRuleRepository'
 export { HttpPendingRuleChangeRepository } from './repositories/http/pending-changes/HttpPendingRuleChangeRepository'
 export { HttpDeviceRepository } from './repositories/http/devices/HttpDeviceRepository'
+export { HttpAccountGateway } from './repositories/http/account/HttpAccountGateway'
 export { HttpAdminUsersGateway } from './repositories/http/admin-users/HttpAdminUsersGateway'
 export { RulePoller, type RulePollerConfig } from './polling/RulePoller'
 export type { Unsubscribe } from './subscription/Unsubscribe'

@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
 import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native'
 import { useBackgroundRulesSync } from './src/hooks/session/useBackgroundRulesSync'
+import { useReleaseRulesWhenSignedOut } from './src/hooks/session/useReleaseRulesWhenSignedOut'
 import { useSessionEmail } from './src/hooks/session/useSessionEmail'
 import { useRequestAuthorizationOnFirstOpen } from './src/hooks/session/useRequestAuthorizationOnFirstOpen'
 import { useSyncWhenAppIsActive } from './src/hooks/session/useSyncWhenAppIsActive'
@@ -17,6 +18,7 @@ function Root() {
   const { syncFailure } = useSyncWhenAppIsActive(email)
   const { authorizationFailure } = useRequestAuthorizationOnFirstOpen(email)
   useBackgroundRulesSync(email, loading)
+  useReleaseRulesWhenSignedOut(email, loading)
 
   if (loading) return <ActivityIndicator style={styles.loading} />
   if (!email) return <LoginScreen />

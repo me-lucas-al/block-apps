@@ -1,37 +1,5 @@
-import type { BlockRule } from '@block-apps/core'
-import { describe, expect, it, vi } from 'vitest'
-import { AppRulesSync } from '../AppRulesSync'
-
-const appRule: BlockRule = {
-  id: 'rule-1',
-  targetType: 'app',
-  target: 'com.instagram.android',
-  mode: 'always',
-  windows: [],
-}
-
-function createSync(userId: string | null) {
-  const calls: string[] = []
-  const applyRules = vi.fn()
-  const applyDueChanges = vi.fn(async () => {
-    calls.push('apply')
-  })
-  const list = vi.fn(async () => {
-    calls.push('list')
-    return [appRule]
-  })
-  const sync = new AppRulesSync({
-    ruleRepository: { list },
-    pendingRuleChanges: { applyDueChanges, listPendingChanges: async () => [] },
-    userSession: {
-      currentUserId: async () => userId,
-      currentUserEmail: async () => (userId ? '  User@Example.com ' : null),
-    },
-    serverClock: { lastServerTimeIso: () => '2026-11-16T12:00:00.000Z' },
-    blocker: { applyRules, refreshEnforcement: vi.fn(), markAppOpened: vi.fn() },
-  })
-  return { sync, applyRules, list, applyDueChanges, calls }
-}
+import { describe, expect, it } from 'vitest'
+import { appRule, createSync } from './appRulesSyncKit'
 
 describe('AppRulesSync', () => {
   it('applies due changes first, then hands the rules to the blocker', async () => {
@@ -45,6 +13,31 @@ describe('AppRulesSync', () => {
       legacyAccountId: 'user@example.com',
       serverNowIso: '2026-11-16T12:00:00.000Z',
     })
+  })
+
+  it('remembers the owner only after the device accepted the rules', async () => {
+    const { sync, applyRules, saveOwnerId } = createSync('user-sub-1')
+    applyRules.mockRejectedValueOnce(new Error('another account owns the rules'))
+    await expect(sync.sync()).rejects.toThrow('another account')
+    expect(saveOwnerId).not.toHaveBeenCalled()
+    await sync.sync()
+    expect(saveOwnerId).toHaveBeenCalledWith('user-sub-1')
+  })
+
+  it('checks for a deleted account when signed out', async () => {
+    const { sync, releaseRulesIfAccountWasDeleted } = createSync(null)
+    await sync.sync()
+    expect(releaseRulesIfAccountWasDeleted).toHaveBeenCalledOnce()
+  })
+
+  it('finishes without an error when the refusal came from a deleted account', async () => {
+    const { sync } = createSync('user-sub-1', { listFails: true, accountDeleted: true })
+    await expect(sync.sync()).resolves.toBeUndefined()
+  })
+
+  it('reports the failure when the account still exists', async () => {
+    const { sync } = createSync('user-sub-1', { listFails: true })
+    await expect(sync.sync()).rejects.toThrow('refused')
   })
 
   it('keeps blocker rules untouched when signed out', async () => {

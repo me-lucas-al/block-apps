@@ -1,5 +1,6 @@
 import {
   CognitoAuthenticator,
+  HttpAccountGateway,
   HttpApiClient,
   HttpBlockRuleRepository,
   HttpDeviceRepository,
@@ -41,5 +42,6 @@ export function createExtensionServices() {
     ruleRepository: new HttpBlockRuleRepository(http),
     pendingRuleChanges: new HttpPendingRuleChangeRepository(http),
     deviceRepository: new HttpDeviceRepository(http),
+    accountGateway: new HttpAccountGateway(http),
   }
 }

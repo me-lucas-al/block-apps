@@ -1,5 +1,6 @@
 import {
   CognitoAuthenticator,
+  HttpAccountGateway,
   HttpApiClient,
   HttpBlockRuleRepository,
   HttpDeviceRepository,
@@ -8,6 +9,7 @@ import {
 } from '@block-apps/api'
 import { ExpoPkceCrypto } from './auth/ExpoPkceCrypto'
 import { readMobileConfig } from './readMobileConfig'
+import { SecureRulesOwnerStore } from './secure-store/SecureRulesOwnerStore'
 import { SecureSessionStorage } from './secure-store/SecureSessionStorage'
 
 export function createMobileServices() {
@@ -44,5 +46,7 @@ export function createMobileServices() {
     ruleRepository: new HttpBlockRuleRepository(http),
     pendingRuleChanges: new HttpPendingRuleChangeRepository(http),
     deviceRepository: new HttpDeviceRepository(http),
+    accountGateway: new HttpAccountGateway(http),
+    rulesOwnerStore: new SecureRulesOwnerStore(),
   }
 }

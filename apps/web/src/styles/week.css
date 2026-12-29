@@ -13,4 +13,4 @@
   font-variant-numeric: tabular-nums;
 }
 
-.day-strip__now { fill: var(--color-ink); }
+.day-strip__now { fill: var(--color-ink); stroke: var(--shut-field); stroke-width: 14; paint-order: stroke; }

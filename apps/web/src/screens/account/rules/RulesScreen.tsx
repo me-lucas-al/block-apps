@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
 import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { useRules } from '../../../hooks/rules/useRules'
@@ -14,11 +15,19 @@ function describeLoadFailure(reason: string, showingEarlierRules: boolean): stri
 
 export function RulesScreen({ onSessionLost }: RulesScreenProps) {
   const { overview, loadFailureMessage, reloadRules, changeRulesThenReload } = useRules(onSessionLost)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+
+  const reloadRulesKeepingFocus = async () => {
+    headingRef.current?.focus()
+    await reloadRules()
+  }
 
   return (
     <div className="rules-screen">
       <header className="page-heading">
-        <h1>Regras</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          Regras
+        </h1>
         <p className="muted">
           Bloquear mais vale na hora. Bloquear menos, ou remover uma regra, só vale depois da espera de
           segurança da conta, de 24 horas por padrão.
@@ -28,7 +37,7 @@ export function RulesScreen({ onSessionLost }: RulesScreenProps) {
         {loadFailureMessage && (
           <LoadFailure
             failureMessage={describeLoadFailure(loadFailureMessage, overview !== null)}
-            onRetry={reloadRules}
+            onRetry={reloadRulesKeepingFocus}
           />
         )}
       </div>

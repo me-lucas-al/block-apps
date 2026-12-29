@@ -53,6 +53,10 @@ export function BlockingTargets() {
           </div>
         ))}
       </dl>
+      <p className="muted home__introduction">
+        No Android, com o bloqueio de conteúdo adulto ou de abas anônimas ligado, navegadores sem suporte
+        ficam bloqueados por inteiro. O bloqueio de abas anônimas também bloqueia o Samsung Internet.
+      </p>
     </section>
   )
 }

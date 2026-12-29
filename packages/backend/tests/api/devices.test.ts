@@ -22,6 +22,35 @@ describe.each(backendFactories)('devices ($name)', (factory) => {
     expect(reply.status).toBe(204)
   })
 
+  function getDevices(userId?: string | null) {
+    return callApi(backend().app, { method: 'GET', path: '/devices', userId })
+  }
+
+  it('lists nothing before the first report', async () => {
+    expect(await getDevices()).toEqual({ status: 200, json: [] })
+  })
+
+  it('lists the latest status of each device, most recently seen first', async () => {
+    const firstReportAt = backend().clock.now().toISOString()
+    await putStatus('browser-1', STATUS_BODY)
+    backend().clock.advanceHours(1)
+    const secondReportAt = backend().clock.now().toISOString()
+    await putStatus('phone-1', { platform: 'android', incognitoAllowed: null, adminActive: true })
+    expect((await getDevices()).json).toEqual([
+      { deviceId: 'phone-1', platform: 'android', incognitoAllowed: null, adminActive: true, lastSeen: secondReportAt },
+      { deviceId: 'browser-1', ...STATUS_BODY, lastSeen: firstReportAt },
+    ])
+  })
+
+  it('never lists devices of another user', async () => {
+    await putStatus('browser-1', STATUS_BODY)
+    expect((await getDevices('user-2')).json).toEqual([])
+  })
+
+  it('refuses to list devices without a signed in user', async () => {
+    expect((await getDevices(null)).status).toBe(401)
+  })
+
   it.each([
     ['unknown platform', 'browser-1', { ...STATUS_BODY, platform: 'toaster' }],
     ['flag that is not a boolean', 'browser-1', { ...STATUS_BODY, adminActive: 'yes' }],

@@ -60,6 +60,7 @@ Há uma mudança pendente por regra (a chave usa o `ruleId`), então pedir de no
 | `POST /rules/:ruleId/update-requests` | pede mudança de modo/janelas. Responde `{ status: 'applied', rule }` quando a mudança só aperta o bloqueio (vale na hora, sem cooldown) ou `{ status: 'pending', change }` quando afrouxa (espera o cooldown). Ver "Mudanças que apertam o bloqueio" |
 | `POST /rules/:ruleId/removal-requests` | pede remoção (cooldown) |
 | `GET /pending-changes`, `POST /pending-changes/apply-due`, `DELETE /pending-changes/:ruleId` | ver, aplicar vencidas, cancelar |
+| `GET /devices` | lista os dispositivos do usuário com o último status e o `lastSeen`, do visto mais recentemente para o mais antigo |
 | `PUT /devices/:deviceId/status` | informa status do dispositivo |
 | `POST /dns/profile`, `POST /dns/rotate` | cria ou devolve o token de DNS do usuário (e grava o fuso IANA enviado em `timeZone`), troca o token |
 | `GET /dns/profile.mobileconfig` | devolve o perfil iOS (`.mobileconfig`) com o DNS seguro do usuário; exige JWT e que o perfil já tenha sido criado (ver "Perfil de DNS no iPhone") |

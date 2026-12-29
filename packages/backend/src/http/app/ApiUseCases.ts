@@ -7,6 +7,7 @@ import type { RequestSelectionRemovalUseCase } from '../../cooldown/use-cases/Re
 import type { BuildDnsProfileUseCase } from '../../dns/use-cases/BuildDnsProfileUseCase'
 import type { EnsureDnsProfileUseCase } from '../../dns/use-cases/EnsureDnsProfileUseCase'
 import type { RotateDnsTokenUseCase } from '../../dns/use-cases/RotateDnsTokenUseCase'
+import type { ListDevicesUseCase } from '../../devices/use-cases/ListDevicesUseCase'
 import type { ReportDeviceStatusUseCase } from '../../devices/use-cases/ReportDeviceStatusUseCase'
 import type { CreateBlockRuleUseCase } from '../../rules/use-cases/CreateBlockRuleUseCase'
 import type { ListBlockRulesUseCase } from '../../rules/use-cases/ListBlockRulesUseCase'
@@ -20,6 +21,7 @@ export type ApiUseCases = {
   readonly listPendingChanges: ListPendingChangesUseCase
   readonly applyDueChangesForUser: ApplyDueChangesForUserUseCase
   readonly cancelPendingChange: CancelPendingChangeUseCase
+  readonly listDevices: ListDevicesUseCase
   readonly reportDeviceStatus: ReportDeviceStatusUseCase
   readonly ensureDnsProfile: EnsureDnsProfileUseCase
   readonly rotateDnsToken: RotateDnsTokenUseCase

@@ -7,6 +7,10 @@ import { readJsonBody } from '../parsing/bodies/readJsonBody'
 export function createDevicesRoutes(useCases: ApiUseCases) {
   const routes = new Hono<ApiEnv>()
 
+  routes.get('/', async (context) => {
+    return context.json(await useCases.listDevices.listDevices(context.var.user.userId))
+  })
+
   routes.put('/:deviceId/status', async (context) => {
     const status = parseDeviceStatusBody(
       context.req.param('deviceId'),

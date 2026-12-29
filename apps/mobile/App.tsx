@@ -2,6 +2,7 @@ import 'react-native-url-polyfill/auto'
 import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
 import { ActivityIndicator, SafeAreaView, StyleSheet } from 'react-native'
+import { DisclosureGate } from './src/components/disclosure/DisclosureGate'
 import { useBackgroundRulesSync } from './src/hooks/session/useBackgroundRulesSync'
 import { useReleaseRulesWhenSignedOut } from './src/hooks/session/useReleaseRulesWhenSignedOut'
 import { useSessionEmail } from './src/hooks/session/useSessionEmail'
@@ -21,8 +22,15 @@ function Root() {
   useReleaseRulesWhenSignedOut(email, loading)
 
   if (loading) return <ActivityIndicator style={styles.loading} />
-  if (!email) return <LoginScreen />
-  return <HomeScreen email={email} syncFailure={syncFailure ?? authorizationFailure} />
+  return (
+    <DisclosureGate>
+      {email ? (
+        <HomeScreen email={email} syncFailure={syncFailure ?? authorizationFailure} />
+      ) : (
+        <LoginScreen />
+      )}
+    </DisclosureGate>
+  )
 }
 
 export default function App() {

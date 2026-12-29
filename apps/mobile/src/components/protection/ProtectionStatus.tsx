@@ -1,19 +1,24 @@
 import { useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { isDisclosedCheck } from '../../disclosure/isDisclosedCheck'
 import { describeAppFailure } from '../../errors/describeAppFailure'
 import type { ProtectionCheck } from '../../ports/protection/ProtectionPort'
 import { useProtectionStatus } from '../../hooks/device/useProtectionStatus'
 import { colors } from '../../theme'
-import { confirmDisclosure } from './confirmDisclosure'
+import { useOpenDisclosure } from '../disclosure/OpenDisclosureContext'
 import { ProtectionRow } from './ProtectionRow'
 
 export function ProtectionStatus() {
   const checks = useProtectionStatus()
+  const openDisclosure = useOpenDisclosure()
   const [actionFailure, setActionFailure] = useState<string | null>(null)
 
   const performCheckAction = async (check: ProtectionCheck) => {
     setActionFailure(null)
-    if (check.disclosure && !(await confirmDisclosure(check.disclosure))) return
+    if (isDisclosedCheck(check)) {
+      openDisclosure(check)
+      return
+    }
     try {
       await check.performAction()
     } catch (failure: unknown) {

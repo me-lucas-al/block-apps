@@ -1,28 +1,26 @@
-import { ApiError, type Authenticator, type UserSession } from '@block-apps/api'
-import { readFailureCode } from './readFailureCode'
+import type { UserSession } from '@block-apps/api'
+import type { LeaveDeletedAccountUseCase } from '../account/deletion/LeaveDeletedAccountUseCase'
+import { isAccountDeletedFailure } from './accountDeletionFailures'
 
-export const ACCOUNT_DELETED_NOTICE =
-  'Esta conta foi excluída, e a sessão foi encerrada neste navegador.'
 export const SESSION_EXPIRED_NOTICE =
   'Sua sessão expirou. Entre de novo; suas regras continuam valendo nos aparelhos.'
 
-function isAccountDeletedFailure(failure: ApiError): boolean {
-  return failure.status === 410 && readFailureCode(failure) === 'account-deleted'
+export type EndLostSessionDependencies = {
+  readonly leaveDeletedAccount: Pick<LeaveDeletedAccountUseCase, 'leaveDeletedAccount'>
+  readonly userSession: Pick<UserSession, 'currentIdToken'>
+  readonly reloadSession: () => Promise<void>
 }
 
 export class EndLostSessionUseCase {
-  constructor(
-    private readonly authenticator: Pick<Authenticator, 'signOut'>,
-    private readonly userSession: Pick<UserSession, 'currentIdToken'>,
-  ) {}
+  constructor(private readonly dependencies: EndLostSessionDependencies) {}
 
   async endLostSession(failure: unknown): Promise<string | null> {
-    if (!(failure instanceof ApiError)) return null
+    const { leaveDeletedAccount, userSession, reloadSession } = this.dependencies
     if (isAccountDeletedFailure(failure)) {
-      await this.authenticator.signOut().catch(() => undefined)
-      return ACCOUNT_DELETED_NOTICE
+      await leaveDeletedAccount.leaveDeletedAccount()
+      return null
     }
-    if (failure.status !== 401) return null
-    return (await this.userSession.currentIdToken()) ? null : SESSION_EXPIRED_NOTICE
+    await reloadSession()
+    return (await userSession.currentIdToken()) ? null : SESSION_EXPIRED_NOTICE
   }
 }

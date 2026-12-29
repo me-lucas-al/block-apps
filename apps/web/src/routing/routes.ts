@@ -3,14 +3,17 @@ export const PATHS = {
   privacy: '/privacidade',
   terms: '/termos',
   accountDeletion: '/excluir-conta',
+  accountDeleted: '/conta-excluida',
   signIn: '/entrar',
   signUp: '/criar-conta',
   googleCallback: '/entrar/google',
   account: '/conta',
   rules: '/conta/regras',
+  accountDevices: '/conta/aparelhos',
+  accountSettings: '/conta/configuracoes',
 } as const
 
-const SIGNED_IN_ROUTE_NAMES = ['account', 'rules'] as const
+const SIGNED_IN_ROUTE_NAMES = ['account', 'rules', 'accountDevices', 'accountSettings'] as const
 const ACCOUNT_ROUTE_NAMES = [
   'signIn',
   'signUp',
@@ -28,11 +31,14 @@ const PAGE_TITLES: Readonly<Record<RouteName, string>> = {
   privacy: 'Política de privacidade · Block Apps',
   terms: 'Termos de uso · Block Apps',
   accountDeletion: 'Como excluir a conta · Block Apps',
+  accountDeleted: 'Conta excluída · Block Apps',
   signIn: 'Entrar · Block Apps',
   signUp: 'Criar conta · Block Apps',
   googleCallback: 'Entrando com o Google · Block Apps',
   account: 'Sua conta · Block Apps',
   rules: 'Regras · Block Apps',
+  accountDevices: 'Aparelhos · Block Apps',
+  accountSettings: 'Configurações da conta · Block Apps',
   notFound: 'Página não encontrada · Block Apps',
 }
 

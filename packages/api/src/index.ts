@@ -20,6 +20,7 @@ export {
   ACCOUNT_DELETION_CONFIRMATION,
   describeAccountDeletionFailure,
 } from './account/accountDeletionTexts'
+export { isGoogleOnlyIdToken } from './auth/session/isGoogleOnlyIdToken'
 export { buildTotpUri } from './auth/buildTotpUri'
 export { assertUnreachableSignInResult } from './auth/assertUnreachableSignInResult'
 export {
@@ -56,6 +57,8 @@ export type {
   DevicePlatform,
   DeviceRepository,
   DeviceStatus,
+  ReportedDevice,
+  ReportedDeviceReader,
 } from './repositories/contracts/DeviceRepository'
 export type { PendingRuleChangeRepository } from './repositories/contracts/PendingRuleChangeRepository'
 export type { AccountGateway } from './repositories/contracts/AccountGateway'

@@ -8,4 +8,6 @@ export type AccountNavigationLink = {
 export const ACCOUNT_NAVIGATION_LINKS: readonly AccountNavigationLink[] = [
   { routeName: 'account', label: 'Início' },
   { routeName: 'rules', label: 'Regras' },
+  { routeName: 'accountDevices', label: 'Aparelhos' },
+  { routeName: 'accountSettings', label: 'Configurações' },
 ]

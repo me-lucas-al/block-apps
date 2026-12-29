@@ -1,3 +1,4 @@
+import { DeletedDataSummary } from '../../components/account/DeletedDataSummary'
 import { PageLink } from '../../components/layout/PageLink'
 import { SupportContact } from '../../components/layout/SupportContact'
 import { PATHS } from '../../routing/routes'
@@ -24,23 +25,14 @@ export function AccountDeletionPage({ supportEmail }: AccountDeletionPageProps) 
         <li>Confirme a exclusão.</li>
       </ol>
       <h2>Por este site</h2>
-      <p>Em breve. Por enquanto, use o app ou a extensão.</p>
-      <h2>O que é apagado</h2>
-      <ul>
-        <li>Seu login: e-mail, senha e nome, se houver.</li>
-        <li>Suas regras e os pedidos de mudança em espera.</li>
-        <li>A lista dos seus aparelhos e as configurações.</li>
-      </ul>
-      <p>Cada aparelho libera os bloqueios quando voltar a se conectar ao serviço.</p>
-      <h2>O que fica</h2>
-      <ul>
-        <li>Cópias de segurança do banco de dados, por até 35 dias.</li>
-        <li>Registros técnicos dos pedidos ao servidor, por 30 dias.</li>
+      <ol>
         <li>
-          Um marcador com o identificador aleatório da conta e a data, sem e-mail e sem prazo para sair. Ele
-          avisa os aparelhos de que a conta foi excluída.
+          Entre na sua conta e abra <PageLink path={PATHS.accountSettings}>Configurações</PageLink>.
         </li>
-      </ul>
+        <li>No fim da página, clique em “Excluir conta”.</li>
+        <li>Digite o e-mail da conta e clique em “Excluir conta agora”.</li>
+      </ol>
+      <DeletedDataSummary headingTag="h2" />
       <SupportContact supportEmail={supportEmail} purpose="Se você não consegue entrar na conta" />
       <p>
         Mais detalhes na <PageLink path={PATHS.privacy}>política de privacidade</PageLink>.

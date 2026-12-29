@@ -3,22 +3,16 @@ import { describeRuleFailure } from '../../rules/failures/describeRuleFailure'
 import { showsOutdatedRules } from '../../rules/failures/showsOutdatedRules'
 import type { RulesOverview } from '../../rules/overview/LoadRulesOverviewUseCase'
 import { useServices } from '../../services/ServicesContext'
+import { useLostSessionReport } from '../session/useLostSessionReport'
 
 export type ChangeRulesThenReload = <Outcome>(change: () => Promise<Outcome>) => Promise<Outcome>
 
 export function useRules(onSessionLost: (notice: string) => void) {
-  const { loadRulesOverview, endLostSession } = useServices()
+  const { loadRulesOverview } = useServices()
+  const reportLostSession = useLostSessionReport(onSessionLost)
   const [overview, setOverview] = useState<RulesOverview | null>(null)
   const [loadFailureMessage, setLoadFailureMessage] = useState<string | null>(null)
   const latestLoadNumber = useRef(0)
-
-  const reportLostSession = useCallback(
-    async (failure: unknown) => {
-      const notice = await endLostSession.endLostSession(failure)
-      if (notice) onSessionLost(notice)
-    },
-    [endLostSession, onSessionLost],
-  )
 
   const reloadRules = useCallback(async () => {
     latestLoadNumber.current += 1

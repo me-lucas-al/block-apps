@@ -1,16 +1,15 @@
 import { useEffect } from 'react'
 import { LoadingNotice } from '../../components/layout/LoadingNotice'
-import { useSessionEmail } from '../../hooks/useSessionEmail'
 import { useSessionEndNotice } from '../../hooks/session/useSessionEndNotice'
+import { useSessionEmail } from '../../hooks/useSessionEmail'
 import { findAccountRedirect } from '../../routing/findAccountRedirect'
 import { replacePath } from '../../routing/navigation'
 import { type AccountRouteName, isSignedInRoute } from '../../routing/routes'
 import { AccessScreen } from '../access/AccessScreen'
 import { GoogleCallbackScreen } from '../access/google/GoogleCallbackScreen'
-import { AccountHomeScreen } from './AccountHomeScreen'
-import { RulesScreen } from './rules/RulesScreen'
 import { SessionEndNotice } from '../access/SessionEndNotice'
 import { SignedInLayout } from './SignedInLayout'
+import { SignedInScreen } from './SignedInScreen'
 
 type AccountRoutesProps = {
   readonly routeName: AccountRouteName
@@ -38,8 +37,7 @@ export function AccountRoutes({ routeName }: AccountRoutesProps) {
 
   return (
     <SignedInLayout email={email} routeName={routeName}>
-      {routeName === 'account' && <AccountHomeScreen />}
-      {routeName === 'rules' && <RulesScreen onSessionLost={announceSessionEnd} />}
+      <SignedInScreen routeName={routeName} email={email} onSessionLost={announceSessionEnd} />
     </SignedInLayout>
   )
 }

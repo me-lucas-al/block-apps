@@ -2,6 +2,14 @@ locals {
   bounce_domain = "mail.${var.sending_domain}"
 }
 
+resource "cloudflare_dns_record" "ownership" {
+  zone_id = var.cloudflare_zone_id
+  name    = "_amazonses.${var.sending_domain}"
+  type    = "TXT"
+  content = "\"${aws_ses_domain_identity.sending_domain.verification_token}\""
+  ttl     = 300
+}
+
 resource "cloudflare_dns_record" "dkim" {
   count   = 3
   zone_id = var.cloudflare_zone_id

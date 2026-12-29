@@ -7,12 +7,20 @@ export const PATHS = {
   signUp: '/criar-conta',
   googleCallback: '/entrar/google',
   account: '/conta',
+  rules: '/conta/regras',
 } as const
 
-const ACCOUNT_ROUTE_NAMES = ['signIn', 'signUp', 'googleCallback', 'account'] as const
+const SIGNED_IN_ROUTE_NAMES = ['account', 'rules'] as const
+const ACCOUNT_ROUTE_NAMES = [
+  'signIn',
+  'signUp',
+  'googleCallback',
+  ...SIGNED_IN_ROUTE_NAMES,
+] as const
 
 export type RouteName = keyof typeof PATHS | 'notFound'
 export type AccountRouteName = (typeof ACCOUNT_ROUTE_NAMES)[number]
+export type SignedInRouteName = (typeof SIGNED_IN_ROUTE_NAMES)[number]
 export type PublicRouteName = Exclude<RouteName, AccountRouteName>
 
 const PAGE_TITLES: Readonly<Record<RouteName, string>> = {
@@ -24,6 +32,7 @@ const PAGE_TITLES: Readonly<Record<RouteName, string>> = {
   signUp: 'Criar conta · Block Apps',
   googleCallback: 'Entrando com o Google · Block Apps',
   account: 'Sua conta · Block Apps',
+  rules: 'Regras · Block Apps',
   notFound: 'Página não encontrada · Block Apps',
 }
 
@@ -42,4 +51,8 @@ export function readPageTitle(routeName: RouteName): string {
 
 export function isAccountRoute(routeName: RouteName): routeName is AccountRouteName {
   return ACCOUNT_ROUTE_NAMES.some((accountRouteName) => accountRouteName === routeName)
+}
+
+export function isSignedInRoute(routeName: RouteName): routeName is SignedInRouteName {
+  return SIGNED_IN_ROUTE_NAMES.some((signedInRouteName) => signedInRouteName === routeName)
 }

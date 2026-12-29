@@ -6,8 +6,9 @@ export function AccountHomeScreen() {
     <section className="prose">
       <h1>Sua conta</h1>
       <p>
-        Por enquanto, crie e mude suas regras no app Android ou na extensão do navegador, com este mesmo
-        login. As regras chegam a todos os aparelhos ligados à conta.
+        Em <PageLink path={PATHS.rules}>Regras</PageLink>, escolha o que bloquear e em quais horários
+        liberar. As regras chegam a todos os aparelhos ligados à conta: o app Android e a extensão do
+        navegador, com este mesmo login.
       </p>
       <p>
         Para encerrar a conta, veja <PageLink path={PATHS.accountDeletion}>como excluir a conta</PageLink>.

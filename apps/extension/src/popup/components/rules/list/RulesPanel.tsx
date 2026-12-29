@@ -10,7 +10,8 @@ import { buildTabId, SectionTabs } from './SectionTabs'
 
 export function RulesPanel() {
   const blockRules = useBlockRules()
-  const { rules, pendingChanges, loadStatus, create, requestRemoval, cancelChange } = blockRules
+  const { rules, pendingChanges, hasLoadedRules, retrying, create, requestRemoval, cancelChange } = blockRules
+  const loadFailed = blockRules.loadStatus === 'failed'
   const [selectedSection, setSelectedSection] = useState<PopupSection>('site')
   const panelId = useId()
   const listProps = {
@@ -28,16 +29,16 @@ export function RulesPanel() {
           <RuleForm key={selectedSection} kind={selectedSection} onSubmit={create} />
         )}
         <ErrorNotice message={blockRules.error} />
-        {loadStatus === 'loading' && <RuleListSkeleton />}
-        {loadStatus === 'failed' && (
-          <button type="button" className="button button--quiet" onClick={() => void blockRules.retryLoadingRules()}>
-            Tentar de novo
+        {!hasLoadedRules && !loadFailed && <RuleListSkeleton />}
+        {loadFailed && (
+          <button type="button" className="button button--quiet" aria-busy={retrying} onClick={() => void blockRules.retryLoadingRules()}>
+            {retrying ? 'Tentando…' : 'Tentar de novo'}
           </button>
         )}
-        {loadStatus === 'ready' && selectedSection === 'protection' && (
+        {hasLoadedRules && selectedSection === 'protection' && (
           <ProtectionList {...listProps} onCreate={create} />
         )}
-        {loadStatus === 'ready' && selectedSection !== 'protection' && (
+        {hasLoadedRules && selectedSection !== 'protection' && (
           <RuleList {...listProps} kind={selectedSection} />
         )}
       </section>

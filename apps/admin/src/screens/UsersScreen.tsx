@@ -11,7 +11,7 @@ type UsersScreenProps = {
 }
 
 export function UsersScreen({ currentUserId }: UsersScreenProps) {
-  const { users, loading, loadError, retryLoadingUsers, ...userChanges } = useUsers()
+  const { users, loading, loadError, retrying, retryLoadingUsers, ...userChanges } = useUsers()
   const userEditing = useUserEditing(userChanges)
   const { confirmation, showDialog } = userEditing
   const headingRef = useRef<HTMLHeadingElement>(null)
@@ -33,7 +33,9 @@ export function UsersScreen({ currentUserId }: UsersScreenProps) {
       <ErrorNotice message={loadError} />
       {loadError && !loading && (
         <div>
-          <button type="button" className="button button--quiet" onClick={() => void retryLoadingUsers()}>Tentar de novo</button>
+          <button type="button" className="button button--quiet" aria-busy={retrying} onClick={() => void retryLoadingUsers()}>
+            {retrying ? 'Tentando…' : 'Tentar de novo'}
+          </button>
         </div>
       )}
       {loading && <UserListSkeleton />}

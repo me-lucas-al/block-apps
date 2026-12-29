@@ -7,6 +7,7 @@ export function useUsers() {
   const { users: gateway } = useServices()
   const [users, setUsers] = useState<AdminUser[]>([])
   const [loading, setLoading] = useState(true)
+  const [retrying, setRetrying] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   const reloadUsers = useCallback(async () => {
@@ -32,8 +33,10 @@ export function useUsers() {
   )
 
   const retryLoadingUsers = async () => {
-    setLoading(true)
+    if (retrying) return
+    setRetrying(true)
     await reloadUsers()
+    setRetrying(false)
   }
 
   useEffect(() => {
@@ -44,6 +47,7 @@ export function useUsers() {
     users,
     loading,
     loadError,
+    retrying,
     retryLoadingUsers,
     create: (newUser: CreateUserInput) => changeUsersThenReload(() => gateway.create(newUser)),
     update: (userId: string, changes: UpdateUserInput) =>

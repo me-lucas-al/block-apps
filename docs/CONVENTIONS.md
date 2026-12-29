@@ -15,7 +15,7 @@ Regras valem para TypeScript, Kotlin e Swift. As referências vêm da documenta�
 
 ```
 packages/
-  core/src/          apps/{catalog,search/{matching,options}}/, cooldown/, ios/, keywords/{matching,search-engines}/, rules/change/, schedule/{evaluation,editing}/, sites/, users/
+  core/src/          apps/{catalog,search/{matching,options}}/, cooldown/, ios/, keywords/{matching,search-engines}/, protections/{adult,state}/, rules/change/, schedule/{evaluation,editing}/, sites/, users/
   api/src/           auth/{cognito,contracts,google,pkce,session,storage}/, config/, http/client/, polling/, repositories/{contracts,http/{admin-users,devices,pending-changes,rules}}/, subscription/
   api/tests/         testes do pacote (auth/, config/, helpers/, http/, integration/, polling/, repositories/)
   backend/src/       auth/, composition/{,doh/}, cooldown/{contracts,scheduling,use-cases}/, devices/, dns/, domain/{errors,rules,streams,time}/, http/, lambda/, local/, rules/{contracts,quota,use-cases}/, storage/, users/{contracts,guards,model,presentation,use-cases}/
@@ -32,13 +32,13 @@ infra/
   environments/dev/  main.tf, providers.tf, variables.tf, outputs.tf, versions.tf (e variáveis em arquivos separados)
 apps/
   extension/manifest/  gera o manifest.json por navegador
-  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,keywords/}, device/, popup/{components/{auth,rules,status},hooks,login,services}/, background/, blocked/
+  extension/src/     ports/{browser,data}/, adapters/{browser,chrome/{browser,identity,storage},firefox}/, shared/browser/, blocking/{,adult,keywords,navigation,private-browsing}/, device/, popup/{components/{auth,rules,status},hooks,login,services}/, background/, blocked/
   admin/src/         ports/, adapters/, components/{layout,users}/, hooks/, login/, screens/, services/, users/
   mobile/
     src/             ports/{appchoice,blocker,device,groupselection,protection,strictmode}/, adapters/{auth,secure-store,blocker/{android,ios}}/, strictmode/, rules/, errors/, sync/, services/, hooks/{device,rules,session}/, login/, screens/{auth,home}/, components/{home,protection,rules,ui}/, device/, background/
     modules/app-blocker/
       src/                     ponte TypeScript
-      android/.../appblocker/  Kotlin: admin/, service/, system/, ui/, rules/{model,evaluation,exceptions,ownership,storage}/
+      android/.../appblocker/  Kotlin: admin/, service/, system/, ui/, rules/{model,evaluation,exceptions,ownership,storage}/, browsing/{address,adult,browser,decision,screen,search}/
       ios/                     Swift: BlockingCore/ (pacote puro), Shared/, Authorization/, Schedule/, Picker/, UseCases/, Exceptions/, Module/
     targets/                 extensões iOS (device-activity-monitor, shield-config, shield-action)
     scripts/                 syncIosSharedSources.mjs (copia o Swift compartilhado para targets/_shared)

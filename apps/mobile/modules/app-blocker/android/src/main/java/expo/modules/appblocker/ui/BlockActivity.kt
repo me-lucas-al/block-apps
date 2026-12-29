@@ -11,25 +11,39 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import expo.modules.appblocker.R
+import expo.modules.appblocker.browsing.decision.BrowsingBlockReason
 
 class BlockActivity : Activity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
-    val blockedPackage = intent.getStringExtra(EXTRA_PACKAGE).orEmpty()
-    setContentView(buildContent(resolveLabel(blockedPackage)))
+    showBlockContent(intent)
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    showBlockContent(intent)
   }
 
   @Deprecated("Back navigation must not return to the blocked app")
   override fun onBackPressed() = goHome()
 
-  private fun buildContent(appLabel: String): LinearLayout {
+  private fun showBlockContent(blockIntent: Intent) {
+    val browsingMessage = blockIntent.getStringExtra(EXTRA_MESSAGE)
+    val blockedPackage = blockIntent.getStringExtra(EXTRA_PACKAGE).orEmpty()
+    setContentView(buildContent(browsingMessage ?: buildAppMessage(blockedPackage)))
+  }
+
+  private fun buildAppMessage(blockedPackage: String): String =
+    getString(R.string.app_blocker_blocked_message, resolveLabel(blockedPackage))
+
+  private fun buildContent(message: String): LinearLayout {
     val padding = (24 * resources.displayMetrics.density).toInt()
     return LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER
       setPadding(padding, padding, padding, padding)
       addView(titleView())
-      addView(messageView(appLabel))
+      addView(messageView(message))
       addView(homeButton())
     }
   }
@@ -41,8 +55,8 @@ class BlockActivity : Activity() {
     gravity = Gravity.CENTER
   }
 
-  private fun messageView(appLabel: String) = TextView(this).apply {
-    text = getString(R.string.app_blocker_blocked_message, appLabel)
+  private fun messageView(message: String) = TextView(this).apply {
+    text = message
     gravity = Gravity.CENTER
     setPadding(0, 16, 0, 32)
   }
@@ -68,10 +82,17 @@ class BlockActivity : Activity() {
 
   companion object {
     private const val EXTRA_PACKAGE = "blockedPackage"
+    private const val EXTRA_MESSAGE = "blockMessage"
 
     fun createIntent(context: Context, blockedPackage: String): Intent =
+      createBlockIntent(context).putExtra(EXTRA_PACKAGE, blockedPackage)
+
+    fun createBrowsingIntent(context: Context, reason: BrowsingBlockReason): Intent =
+      createBlockIntent(context)
+        .putExtra(EXTRA_MESSAGE, context.getString(BrowsingBlockTexts.messageOf(reason)))
+
+    private fun createBlockIntent(context: Context): Intent =
       Intent(context, BlockActivity::class.java)
-        .putExtra(EXTRA_PACKAGE, blockedPackage)
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
   }
 }

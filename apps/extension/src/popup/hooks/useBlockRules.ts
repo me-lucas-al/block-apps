@@ -1,11 +1,12 @@
 import { describeApiFailure, type NewBlockRule } from '@block-apps/api'
-import type { BlockRule, PendingRuleChange } from '@block-apps/core'
+import { type BlockRule, type PendingRuleChange, isBrowserProtectionTarget } from '@block-apps/core'
 import { useCallback, useEffect, useState } from 'react'
 import { RULE_KINDS } from '../components/rules/ruleKinds'
 import { useServices } from '../services/ServicesContext'
 
-function onlyBrowserRules(rules: BlockRule[]): BlockRule[] {
-  return rules.filter((rule) => RULE_KINDS.some((kind) => kind === rule.targetType))
+function isBrowserRule(rule: BlockRule): boolean {
+  if (rule.targetType === 'protection') return isBrowserProtectionTarget(rule.target)
+  return RULE_KINDS.some((kind) => kind === rule.targetType)
 }
 
 export function useBlockRules() {
@@ -16,7 +17,7 @@ export function useBlockRules() {
 
   const reload = useCallback(async () => {
     await pendingRuleChanges.applyDueChanges()
-    setRules(onlyBrowserRules(await ruleRepository.list()))
+    setRules((await ruleRepository.list()).filter(isBrowserRule))
     setPendingChanges(await pendingRuleChanges.listPendingChanges())
   }, [ruleRepository, pendingRuleChanges])
 

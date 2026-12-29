@@ -1,4 +1,5 @@
 import type { ProtectionCheck, ProtectionPort } from '../../../ports/protection/ProtectionPort'
+import { ACCESSIBILITY_DISCLOSURE } from './accessibilityDisclosure'
 import type { AndroidNativeModule } from './module/AndroidNativeModule'
 
 type ProtectionNativeModule = Pick<
@@ -17,9 +18,10 @@ export class AndroidProtectionAdapter implements ProtectionPort {
       {
         id: 'accessibility',
         title: 'Serviço de acessibilidade',
-        description: 'Necessário para detectar e bloquear os apps.',
+        description: 'Necessário para bloquear apps, sites e pesquisas.',
         active: this.nativeModule.isAccessibilityEnabled(),
         actionLabel: 'Ativar',
+        disclosure: ACCESSIBILITY_DISCLOSURE,
         performAction: () => this.nativeModule.openAccessibilitySettings(),
       },
       {

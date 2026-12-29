@@ -4,6 +4,7 @@ import { describeAppFailure } from '../../errors/describeAppFailure'
 import type { ProtectionCheck } from '../../ports/protection/ProtectionPort'
 import { useProtectionStatus } from '../../hooks/device/useProtectionStatus'
 import { colors } from '../../theme'
+import { confirmDisclosure } from './confirmDisclosure'
 import { ProtectionRow } from './ProtectionRow'
 
 export function ProtectionStatus() {
@@ -12,6 +13,7 @@ export function ProtectionStatus() {
 
   const performCheckAction = async (check: ProtectionCheck) => {
     setActionFailure(null)
+    if (check.disclosure && !(await confirmDisclosure(check.disclosure))) return
     try {
       await check.performAction()
     } catch (failure: unknown) {

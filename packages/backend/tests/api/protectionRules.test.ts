@@ -30,6 +30,14 @@ describe.each(backendFactories)('protection rules stay always on ($name)', (fact
     expect((await requestUpdate({ mode: 'always' })).status).toBe(200)
   })
 
+  it.each(['adult-content', 'private-browsing'])('makes turning off %s wait for the cooldown', async (target) => {
+    await postRule(backend(), { ...PROTECTION_BODY, target })
+    const path = `/rules/protection~${target}/removal-requests`
+    expect((await callApi(backend().app, { method: 'POST', path })).status).toBe(200)
+    const rules = await callApi(backend().app, { method: 'GET', path: '/rules' })
+    expect(JSON.stringify(rules.json)).toContain(target)
+  })
+
   it('still lets other rules follow a schedule', async () => {
     const body = { targetType: 'iosSelection', target: 'redes', mode: 'schedule', windows: [WORKDAY_WINDOW] }
     expect((await postRule(backend(), body)).status).toBe(201)

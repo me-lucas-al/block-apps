@@ -1,4 +1,4 @@
-import type { BlockRule } from '@block-apps/core'
+import { ADULT_HOSTS, type BlockRule } from '@block-apps/core'
 import { describe, expect, it } from 'vitest'
 import { buildRedirectRules } from '../buildRedirectRules'
 
@@ -53,6 +53,14 @@ describe('buildRedirectRules', () => {
       windows: [{ days: [1], start: '18:00', end: '20:00' }],
     })
     expect(buildRedirectRules([blockedNow], MONDAY_NOON)).toHaveLength(1)
+  })
+
+  it('redirects every listed adult site while that protection is on', () => {
+    const adultRule = rule({ targetType: 'protection', target: 'adult-content' })
+    const hosts = buildRedirectRules([adultRule], MONDAY_NOON).flatMap(
+      (redirect) => redirect.condition.requestDomains,
+    )
+    expect(hosts).toEqual(ADULT_HOSTS)
   })
 
   it('assigns unique incremental ids', () => {

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useBlockRules } from '../../../hooks/useBlockRules'
 import { RuleForm } from '../form/RuleForm'
+import { ProtectionList } from '../protections/ProtectionList'
 import { RULE_KIND_LABELS, type RuleKind } from '../ruleKinds'
 import { RuleItem } from './RuleItem'
 import { RuleKindTabs } from './RuleKindTabs'
@@ -12,6 +13,13 @@ export function RulesPanel() {
 
   return (
     <section className="stack">
+      <ProtectionList
+        rules={rules}
+        pendingChanges={pendingChanges}
+        onCreate={create}
+        onRemove={(ruleId) => void requestRemoval(ruleId)}
+        onCancel={(changeId) => void cancelChange(changeId)}
+      />
       <RuleKindTabs selectedKind={selectedKind} onSelect={setSelectedKind} />
       <RuleForm key={selectedKind} kind={selectedKind} onSubmit={create} />
       {error && <p className="error">{error}</p>}

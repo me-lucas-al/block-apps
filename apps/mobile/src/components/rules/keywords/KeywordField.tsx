@@ -16,8 +16,8 @@ export function KeywordField({ keyword, onKeywordChange }: KeywordFieldProps) {
         placeholder="Palavra ou frase, ex.: aposta online"
       />
       <Text style={styles.notice}>
-        A palavra fica salva na sua conta e bloqueia buscas nos navegadores com a extensão. Neste
-        celular o bloqueio de buscas ainda não é aplicado.
+        Bloqueia pesquisas com essa palavra no Google Chrome e no Samsung Internet deste celular, e
+        nos navegadores do computador com a extensão.
       </Text>
     </View>
   )

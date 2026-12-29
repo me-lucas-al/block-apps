@@ -27,14 +27,33 @@ const keywordRule: BlockRule = {
 }
 
 describe('toNativeRulesJson', () => {
-  it('never sends keyword rules to the native blocker', () => {
-    expect(toNativeRulesJson([keywordRule])).toBe('[]')
+  it('sends keyword rules and browser protections', () => {
+    const protectionRule: BlockRule = {
+      ...keywordRule,
+      id: 'rule-4',
+      targetType: 'protection',
+      target: 'adult-content',
+    }
+    expect(JSON.parse(toNativeRulesJson([keywordRule, protectionRule]))).toEqual([
+      keywordRule,
+      protectionRule,
+    ])
   })
 
-  it('keeps only app rules and keeps their ids for the ownership proof', () => {
+  it('never sends the iOS strict mode', () => {
+    const strictMode: BlockRule = {
+      ...keywordRule,
+      targetType: 'protection',
+      target: 'ios-deny-app-removal',
+    }
+    expect(toNativeRulesJson([strictMode])).toBe('[]')
+  })
+
+  it('leaves site rules out and keeps their ids for the ownership proof', () => {
     expect(JSON.parse(toNativeRulesJson([appRule, siteRule]))).toEqual([
       {
         id: 'rule-1',
+        targetType: 'app',
         target: 'com.instagram.android',
         mode: 'schedule',
         windows: [{ days: [1, 2], start: '18:00', end: '20:00' }],

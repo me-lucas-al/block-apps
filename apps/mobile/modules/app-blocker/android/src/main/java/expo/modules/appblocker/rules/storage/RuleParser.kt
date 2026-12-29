@@ -1,6 +1,7 @@
 package expo.modules.appblocker.rules.storage
 
 import expo.modules.appblocker.rules.model.NativeRule
+import expo.modules.appblocker.rules.model.RuleTargetType
 import expo.modules.appblocker.rules.model.TimeWindow
 
 import org.json.JSONArray
@@ -16,6 +17,7 @@ object RuleParser {
     target = rule.getString("target"),
     always = rule.getString("mode") == "always",
     windows = parseWindows(rule.getJSONArray("windows")),
+    targetType = rule.optString("targetType", RuleTargetType.APP),
   )
 
   private fun parseWindows(windows: JSONArray): List<TimeWindow> =

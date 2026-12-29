@@ -1,5 +1,7 @@
 package expo.modules.appblocker.rules.evaluation
 
+import expo.modules.appblocker.rules.model.RuleTargetType
+import expo.modules.appblocker.rules.model.WeekMoment
 import expo.modules.appblocker.rules.storage.RuleStore
 import java.util.Calendar
 
@@ -11,11 +13,11 @@ class BlockDecider(
   fun shouldBlock(packageName: String): Boolean {
     if (packageName == ownPackageName) return false
 
-    val now = clock()
-    val dayOfWeek = now.get(Calendar.DAY_OF_WEEK) - 1
-    val minuteOfDay = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE)
+    val now = WeekMoment.from(clock())
     return store.load().any { rule ->
-      rule.target == packageName && RuleEvaluator.isBlocked(rule, dayOfWeek, minuteOfDay)
+      rule.targetType == RuleTargetType.APP &&
+        rule.target == packageName &&
+        RuleEvaluator.isBlocked(rule, now.dayOfWeek, now.minuteOfDay)
     }
   }
 }

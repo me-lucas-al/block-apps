@@ -1,5 +1,5 @@
 import { SEARCH_ENGINE_HOST_FRAGMENTS } from '@block-apps/core'
-import type { NavigationAttempt } from '../blocking/keywords/SearchNavigationGuard'
+import type { NavigationAttempt } from '../blocking/navigation/navigationAttempt'
 import type { BackgroundServices } from './composition'
 import { logFailure } from './logFailure'
 

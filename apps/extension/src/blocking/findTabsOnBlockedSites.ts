@@ -1,18 +1,9 @@
 import type { OpenTab } from '../ports/browser/OpenTabsPort'
+import { readWebHostname } from './navigation/readWebHostname'
 
 export type TabOnBlockedSite = {
   readonly tabId: number
   readonly blockedHost: string
-}
-
-function readWebHostname(url: string): string | null {
-  try {
-    const parsed = new URL(url)
-    const isWebPage = parsed.protocol === 'https:' || parsed.protocol === 'http:'
-    return isWebPage ? parsed.hostname : null
-  } catch {
-    return null
-  }
 }
 
 function isSameSiteOrSubdomain(hostname: string, blockedHost: string): boolean {

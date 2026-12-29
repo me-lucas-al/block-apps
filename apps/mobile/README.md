@@ -5,7 +5,7 @@ Aplicativo React Native (Expo) com uma interface só e código nativo por plataf
 ## O que não faz
 
 - Não decide regra de bloqueio nem valida mudanças: usa `packages/core` e o backend.
-- Não aplica palavras de busca (só a extensão) e não chama as rotas de DNS do iPhone ainda.
+- Não chama as rotas de DNS do iPhone ainda. Palavras de busca, conteúdo adulto e aba anônima só valem no Android.
 - O iOS está em validação, sem teste em aparelho ([docs/IOS.md](../../docs/IOS.md)).
 
 ## `src/`
@@ -22,7 +22,7 @@ Aplicativo React Native (Expo) com uma interface só e código nativo por plataf
 
 Módulo Expo com a mesma API nos dois sistemas.
 - `src/`: a ponte TypeScript (`AppBlockerModule.ts`).
-- `android/`: Kotlin. Serviço de acessibilidade, Device Admin e regras (`rules/`, sem dependência de Android nas classes de decisão).
+- `android/`: Kotlin. Serviço de acessibilidade, Device Admin, regras (`rules/`) e navegadores (`browsing/`). As classes de decisão não dependem de Android; só `browsing/screen/` lê a tela. As listas em Kotlin copiam `packages/core`, e `kotlinCatalogsMatchCore.test.ts` falha se divergirem.
 - `ios/`: Swift. `BlockingCore/` é um pacote puro, testado em Linux; `Shared/` é compilado também nas extensões; `UseCases/`, `Picker/`, `Schedule/` e `Authorization/` ficam só no módulo.
 
 ## `targets/`

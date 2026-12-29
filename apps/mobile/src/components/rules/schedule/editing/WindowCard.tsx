@@ -6,7 +6,7 @@ import { Button } from '../../../ui/button/Button'
 import { DayStrip } from '../DayStrip'
 import { DayChips } from './DayChips'
 import { HourMarks } from './HourMarks'
-import { TimeField } from './TimeField'
+import { WindowTimes } from './WindowTimes'
 
 type WindowCardProps = {
   window: TimeWindow
@@ -21,22 +21,7 @@ export function WindowCard({ window, position, onChange, onRemove }: WindowCardP
   return (
     <View style={styles.card}>
       <DayChips days={window.days} onChange={(days) => onChange({ ...window, days })} />
-      <View style={styles.times}>
-        <View style={styles.time}>
-          <TimeField
-            label="Abre às"
-            timeOfDay={window.start}
-            onTimeChosen={(start) => onChange({ ...window, start })}
-          />
-        </View>
-        <View style={styles.time}>
-          <TimeField
-            label="Fecha às"
-            timeOfDay={window.end}
-            onTimeChosen={(end) => onChange({ ...window, end })}
-          />
-        </View>
-      </View>
+      <WindowTimes window={window} onChange={onChange} />
       <View style={styles.day}>
         <DayStrip window={window} />
         <HourMarks />
@@ -62,7 +47,5 @@ const useWindowCardStyles = createThemedStyles((colors) => ({
     borderRadius: radius.card,
     backgroundColor: colors.surface,
   },
-  times: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  time: { flexGrow: 1, flexBasis: 120 },
   day: { gap: spacing.xs },
 }))

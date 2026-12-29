@@ -88,7 +88,7 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 - [ ] `eas init` e variáveis `EXPO_PUBLIC_*` de produção no EAS.
 - [ ] Job de build Android no `release.yml` (`eas build --platform android --profile production`).
 - [x] Botão de excluir conta no app e limpeza das regras depois da exclusão.
-- [ ] Trocar o aviso de acessibilidade (hoje um diálogo com aceite, já pronto) por uma tela própria, exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
+- [x] Trocar o aviso de acessibilidade por uma tela própria de divulgação e consentimento (código pronto; falta conferir em aparelho), exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
 - [ ] Declaração de acessibilidade no Play Console. É o maior risco de reprovação.
 - [ ] Teste em aparelho real com a API de produção, incluindo conteúdo adulto e aba anônima no Chrome e no Samsung Internet.
 - [ ] Ficha da loja, segurança dos dados, classificação indicativa e link de exclusão de conta.

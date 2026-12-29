@@ -17,6 +17,6 @@ export function createDisclosureUseCases(
 ): DisclosureUseCases {
   return {
     findAwaitingConsent: new FindDisclosureAwaitingConsentUseCase(protection, consentStore),
-    accept: new AcceptDisclosureUseCase(consentStore),
+    accept: new AcceptDisclosureUseCase(protection, consentStore),
   }
 }

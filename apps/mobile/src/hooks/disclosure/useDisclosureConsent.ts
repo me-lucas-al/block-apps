@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import type { DisclosureUseCases } from '../../disclosure/createDisclosureUseCases'
 import { describeAppFailure } from '../../errors/describeAppFailure'
@@ -9,9 +9,14 @@ export function useDisclosureConsent({ findAwaitingConsent, accept }: Disclosure
   const [accepting, setAccepting] = useState(false)
   const [consentFailure, setConsentFailure] = useState<string | null>(null)
 
+  const latestSearch = useRef(0)
+
   const showDisclosureAwaitingConsent = useCallback(async () => {
+    latestSearch.current += 1
+    const thisSearch = latestSearch.current
     const awaitingCheck = await findAwaitingConsent.findDisclosureAwaitingConsent()
-    if (awaitingCheck) setDisclosedCheck(awaitingCheck)
+    if (!awaitingCheck || thisSearch !== latestSearch.current) return
+    setDisclosedCheck(awaitingCheck)
   }, [findAwaitingConsent])
 
   useEffect(() => {
@@ -23,6 +28,7 @@ export function useDisclosureConsent({ findAwaitingConsent, accept }: Disclosure
   }, [showDisclosureAwaitingConsent])
 
   const closeDisclosure = () => {
+    latestSearch.current += 1
     setConsentFailure(null)
     setDisclosedCheck(null)
   }

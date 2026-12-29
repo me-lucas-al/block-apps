@@ -51,6 +51,21 @@ describe('useDisclosureConsent', () => {
     expect(consent.current.disclosedCheck).toBe(check)
   })
 
+  it('ignores a search that finishes after the disclosure was closed', async () => {
+    const { check, consentStore, consent } = renderConsent(true)
+    await waitFor(() => expect(consent.current.disclosedCheck).toBe(check))
+    let finishSearch = (): void => undefined
+    consentStore.loadAcceptedVersion.mockImplementationOnce(
+      () => new Promise((resolve) => (finishSearch = () => resolve(null))),
+    )
+    await returnToApp()
+
+    await act(() => consent.current.acceptDisclosure())
+    await act(async () => finishSearch())
+
+    expect(consent.current.disclosedCheck).toBeNull()
+  })
+
   it('opens the settings only after the opened disclosure is accepted', async () => {
     const { check, consent } = renderConsent(false)
     await returnToApp()

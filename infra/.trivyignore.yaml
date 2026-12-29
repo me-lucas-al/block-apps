@@ -1,4 +1,14 @@
 misconfigurations:
+  - id: AWS-0057
+    statement: The release role manages whole services, gated by the production environment (required reviewer and main only) and scoped by name or region.
+    paths:
+      - github_access/named_resources_policy.tf
+      - github_access/shared_services_policy.tf
+      - github_access/function_roles_policy.tf
+  - id: AWS-0342
+    statement: PassRole is limited to production roles and to the Lambda and Scheduler services.
+    paths:
+      - github_access/function_roles_policy.tf
   - id: AWS-0132
     statement: Use AWS-managed KMS/AES256 on S3 buckets to avoid fixed monthly CMK costs.
     paths:

@@ -18,6 +18,7 @@ Toda a infraestrutura AWS do Block Apps: DynamoDB, Cognito, Lambdas, API Gateway
 - `modules/admin_site/`: S3 privado e CloudFront para o painel administrativo.
 - `modules/certificate/`: certificado ACM validado por DNS na Cloudflare.
 - `modules/email/`: domínio remetente no SES e seus registros DNS.
+- `github_access/`: provedor OIDC e role de deploy do GitHub Actions.
 - `environments/dev/` e `environments/production/`: juntam os módulos. Rode os comandos de dentro de cada um.
 
 `.tflint.hcl` e `.trivyignore.yaml` configuram o lint e o scanner de segurança do CI.

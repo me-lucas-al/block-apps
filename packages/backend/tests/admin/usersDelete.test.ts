@@ -13,15 +13,22 @@ describe('delete user', () => {
     const backend = buildAdminBackend()
     expect((await deleteUser(USER_ONE, backend)).status).toBe(204)
     expect(backend.cognito.users.has(USER_ONE)).toBe(false)
-    expect(backend.settings.erasedUserIds).toEqual([USER_ONE])
-    expect(await backend.deletedAccounts.isAccountDeleted(USER_ONE)).toBe(true)
+    expect(backend.settings.erasedUserIds).toContain(USER_ONE)
+    expect(await backend.deletedAccounts.readDeletionState(USER_ONE)).toBe('finished')
   })
 
   it('erases by sub and removes by username for a federated account', async () => {
     const backend = buildAdminBackend()
     await deleteUser(FEDERATED_ADMIN, backend)
     expect(backend.cognito.users.has('Google_104')).toBe(false)
-    expect(backend.settings.erasedUserIds).toEqual([FEDERATED_ADMIN])
+    expect(backend.settings.erasedUserIds).toContain(FEDERATED_ADMIN)
+  })
+
+  it('never reports a finished deletion while the user is still in the directory', async () => {
+    const backend = buildAdminBackend()
+    backend.cognito.failingCommands.add('AdminDeleteUserCommand')
+    expect((await deleteUser(USER_ONE, backend)).status).toBe(500)
+    expect(await backend.deletedAccounts.readDeletionState(USER_ONE)).toBe('started')
   })
 
   it('does not let an admin delete their own account', async () => {

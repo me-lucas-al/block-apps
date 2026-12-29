@@ -1,13 +1,16 @@
-import type { DeletedAccountStore } from '../../../src/accounts/contracts/DeletedAccountStore'
+import type {
+  AccountDeletionState,
+  DeletedAccountStore,
+} from '../../../src/accounts/contracts/DeletedAccountStore'
 
 export class InMemoryDeletedAccounts implements DeletedAccountStore {
-  private readonly deletedAtByUser = new Map<string, string>()
+  private readonly deletionStateByUser = new Map<string, AccountDeletionState>()
 
-  async markAccountAsDeleted(userId: string, deletedAt: string): Promise<void> {
-    this.deletedAtByUser.set(userId, deletedAt)
+  async saveDeletionState(userId: string, state: AccountDeletionState): Promise<void> {
+    this.deletionStateByUser.set(userId, state)
   }
 
-  async isAccountDeleted(userId: string): Promise<boolean> {
-    return this.deletedAtByUser.has(userId)
+  async readDeletionState(userId: string): Promise<AccountDeletionState | null> {
+    return this.deletionStateByUser.get(userId) ?? null
   }
 }

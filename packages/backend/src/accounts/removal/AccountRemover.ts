@@ -2,7 +2,7 @@ import type { Clock } from '../../domain/time/Clock'
 import type { UserDataEraser } from '../../users/contracts/UserDataEraser'
 import type { UserRemover } from '../../users/contracts/UserRemover'
 import type { DirectoryUser } from '../../users/model/DirectoryUser'
-import type { DeletedAccountStore } from '../contracts/DeletedAccountStore'
+import type { AccountDeletionState, DeletedAccountStore } from '../contracts/DeletedAccountStore'
 
 export class AccountRemover {
   constructor(
@@ -13,12 +13,18 @@ export class AccountRemover {
   ) {}
 
   async removeAccount(account: DirectoryUser): Promise<void> {
-    await this.eraseAccountData(account.id)
+    await this.saveDeletionState(account.id, 'started')
+    await this.userDataEraser.eraseAllDataOf(account.id)
     await this.userRemover.remove(account.username)
+    await this.finishRemoval(account.id)
   }
 
-  async eraseAccountData(userId: string): Promise<void> {
-    await this.deletedAccountStore.markAccountAsDeleted(userId, this.clock().toISOString())
+  async finishRemoval(userId: string): Promise<void> {
     await this.userDataEraser.eraseAllDataOf(userId)
+    await this.saveDeletionState(userId, 'finished')
+  }
+
+  private saveDeletionState(userId: string, state: AccountDeletionState): Promise<void> {
+    return this.deletedAccountStore.saveDeletionState(userId, state, this.clock().toISOString())
   }
 }

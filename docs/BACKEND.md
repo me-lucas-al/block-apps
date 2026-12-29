@@ -30,7 +30,7 @@ Uma única tabela DynamoDB (`<prefixo>-data`), cobrança por demanda, com recupe
 | Dispositivo | `USER#<userId>` | `DEVICE#<deviceId>` | `deviceId`, `platform`, `incognitoAllowed`, `adminActive`, `lastSeen` |
 | Perfil de DNS | `USER#<userId>` | `DNS` | `token`, `tokenHash` (SHA-256 hex), `timeZone` (IANA), `createdAt` (criação do perfil, nunca muda), `tokenCreatedAt` (criação ou última rotação do token) |
 | Busca do token de DNS | `DNSTOKEN#<tokenHash>` | `DNSTOKEN` | `userId` (índice de busca: não vale sozinho, ver "Token de DNS") |
-| Conta excluída | `DELETEDACCOUNT#<userId>` | `DELETEDACCOUNT` | `deletedAt` |
+| Conta excluída | `DELETEDACCOUNT#<userId>` | `DELETEDACCOUNT` | `state` (`started` ou `finished`), `changedAt` |
 
 Há uma mudança pendente por regra (a chave usa o `ruleId`), então pedir de novo substitui o pedido anterior.
 
@@ -76,8 +76,8 @@ O `userId` vem sempre do `sub` do token validado pelo API Gateway; nenhuma rota 
 | `DELETE /account` | exclui na hora a conta do usuário do token: dados na tabela e usuário no Cognito. O último administrador recebe 409 |
 | `GET /deleted-accounts/:userId` | sem token; responde `{ deleted }` para um `userId` (UUID) |
 
-- **Ordem.** `AccountRemover` grava o marcador, apaga os dados e só então remove o usuário do Cognito. Com o marcador gravado, a função `api` recusa novas gravações dessa conta. Se algo falhar no meio, repetir o pedido termina a exclusão. A exclusão feita por um administrador segue o mesmo caminho.
-- **Sinal para os aparelhos.** Enquanto o token ainda vale, as rotas da função `api` respondem `410` com `code: "account-deleted"`. Depois que a sessão é recusada, o aparelho consulta `GET /deleted-accounts/:userId` com o `userId` que já conhece. Só essas duas respostas podem limpar os bloqueios; `401` e sessão expirada mantêm as regras.
+- **Ordem.** `AccountRemover` grava o marcador como `started`, apaga os dados, remove o usuário do Cognito, apaga de novo (para pegar gravações que estavam em andamento) e só então grava `finished`. Com `started`, a função `api` responde `409` com `code: "account-deletion-in-progress"`, que não libera bloqueios. Se algo falhar no meio, repetir o pedido termina a exclusão. A exclusão feita por um administrador segue o mesmo caminho.
+- **Sinal para os aparelhos.** Com a exclusão em `finished` e enquanto o token ainda vale, as rotas da função `api` respondem `410` com `code: "account-deleted"`. Depois que a sessão é recusada, o aparelho consulta `GET /deleted-accounts/:userId` com o `userId` que já conhece. Só essas duas respostas podem limpar os bloqueios; `401` e sessão expirada mantêm as regras.
 - **O que fica.** O marcador guarda só o `userId` aleatório e a data, sem e-mail, e não expira: um aparelho pode ficar meses desligado. O backup contínuo retém versões antigas dos dados por até 35 dias.
 - **Consulta aberta.** O `userId` é um UUID aleatório e a resposta não traz outro dado. A rota tem limite próprio (10 por segundo, rajada de 20).
 - **Efeito no cooldown.** Excluir a conta libera os bloqueios sem esperar. É uma decisão do produto (`docs/LAUNCH.md`).

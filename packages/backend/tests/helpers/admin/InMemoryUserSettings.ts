@@ -8,6 +8,7 @@ export class InMemoryUserSettings
   readonly cooldownHoursByUser = new Map<string, number>()
   readonly erasedUserIds: string[] = []
   failWrites = false
+  failErasures = false
 
   async readCooldownHours(userId: string): Promise<number> {
     return this.cooldownHoursByUser.get(userId) ?? 24
@@ -19,6 +20,7 @@ export class InMemoryUserSettings
   }
 
   async eraseAllDataOf(userId: string): Promise<void> {
+    if (this.failErasures) throw new Error('injected failure')
     this.erasedUserIds.push(userId)
   }
 }

@@ -18,8 +18,10 @@ export function createAccountApp(useCases: AccountUseCases) {
   })
 
   app.get('/deleted-accounts/:userId', forbidResponseCaching, async (context) => {
-    const deleted = await useCases.checkAccountDeletion.isAccountDeleted(readUserIdParam(context))
-    return context.json({ deleted })
+    const deletionState = await useCases.checkAccountDeletion.readDeletionState(
+      readUserIdParam(context),
+    )
+    return context.json({ deleted: deletionState === 'finished' })
   })
 
   return app

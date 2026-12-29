@@ -12,7 +12,7 @@ export class DeleteOwnAccountUseCase {
 
   async deleteOwnAccount(userId: string): Promise<void> {
     const account = await this.userReader.find(userId)
-    if (!account) return this.accountRemover.eraseAccountData(userId)
+    if (!account) return this.accountRemover.finishRemoval(userId)
     if (isUsableAdmin(account)) await this.lastAdminGuard.requireAnotherAdmin()
     await this.accountRemover.removeAccount(account)
   }

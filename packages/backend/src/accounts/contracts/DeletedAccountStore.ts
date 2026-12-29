@@ -1,4 +1,6 @@
+export type AccountDeletionState = 'started' | 'finished'
+
 export interface DeletedAccountStore {
-  markAccountAsDeleted(userId: string, deletedAt: string): Promise<void>
-  isAccountDeleted(userId: string): Promise<boolean>
+  saveDeletionState(userId: string, state: AccountDeletionState, changedAt: string): Promise<void>
+  readDeletionState(userId: string): Promise<AccountDeletionState | null>
 }

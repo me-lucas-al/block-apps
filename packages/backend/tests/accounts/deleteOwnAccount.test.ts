@@ -15,7 +15,7 @@ describe('delete own account', () => {
     expect((await readDeletion(backend, USER_ONE)).json).toEqual({ deleted: false })
     expect((await deleteAccount(backend, USER_ONE)).status).toBe(204)
     expect(backend.cognito.users.has(USER_ONE)).toBe(false)
-    expect(backend.settings.erasedUserIds).toEqual([USER_ONE])
+    expect(backend.settings.erasedUserIds).toContain(USER_ONE)
     expect((await readDeletion(backend, USER_ONE)).json).toEqual({ deleted: true })
   })
 
@@ -23,9 +23,25 @@ describe('delete own account', () => {
     const backend = buildAdminBackend()
     backend.cognito.failingCommands.add('AdminDeleteUserCommand')
     expect((await deleteAccount(backend, USER_ONE)).status).toBe(500)
+    expect((await readDeletion(backend, USER_ONE)).json).toEqual({ deleted: false })
     backend.cognito.failingCommands.clear()
     expect((await deleteAccount(backend, USER_ONE)).status).toBe(204)
     expect(backend.cognito.users.has(USER_ONE)).toBe(false)
+    expect((await readDeletion(backend, USER_ONE)).json).toEqual({ deleted: true })
+  })
+
+  it('keeps the user and reports no deletion when the data cannot be erased', async () => {
+    const backend = buildAdminBackend()
+    backend.settings.failErasures = true
+    expect((await deleteAccount(backend, USER_ONE)).status).toBe(500)
+    expect(backend.cognito.users.has(USER_ONE)).toBe(true)
+    expect((await readDeletion(backend, USER_ONE)).json).toEqual({ deleted: false })
+  })
+
+  it('erases again after the user left, to catch writes that were in flight', async () => {
+    const backend = buildAdminBackend()
+    await deleteAccount(backend, USER_ONE)
+    expect(backend.settings.erasedUserIds).toEqual([USER_ONE, USER_ONE])
   })
 
   it('finishes the deletion of a user that already left the directory', async () => {

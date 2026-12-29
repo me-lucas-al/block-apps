@@ -5,7 +5,6 @@ data "aws_iam_policy_document" "account_function" {
     actions = [
       "dynamodb:GetItem",
       "dynamodb:PutItem",
-      "dynamodb:DeleteItem",
       "dynamodb:Query",
       "dynamodb:BatchWriteItem",
     ]

@@ -36,7 +36,7 @@ Use o mesmo e-mail em todas, ative a verificação em duas etapas e guarde os c�
   3. Reúna pelo menos 12 testadores com conta Google. Conta pessoal nova só publica depois de um teste fechado com 12 pessoas inscritas por 14 dias seguidos ([regra](https://support.google.com/googleplay/android-developer/answer/14151465)).
 - [x] **Expo/EAS** (conta criada em 28/12/2026; falta o token)
   1. Crie a conta em <https://expo.dev/signup>.
-  2. Em Account settings > Access tokens, gere um token e salve no GitHub como secret `EXPO_TOKEN`.
+  2. Gere o token e ligue o projeto (seção 5, "Ligar o projeto à EAS").
 - [x] **Chrome Web Store** (conta criada e taxa paga em 28/12/2026)
   1. Acesse <https://chrome.google.com/webstore/devconsole>, aceite os termos e pague a taxa única (US$ 5; confira na tela).
   2. Escolha bem o e-mail: ele [não pode ser trocado depois](https://developer.chrome.com/docs/webstore/register).
@@ -85,14 +85,48 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 
 ## 5. Android
 
-- [ ] `eas init` e variáveis `EXPO_PUBLIC_*` de produção no EAS.
-- [ ] Job de build Android no `release.yml` (`eas build --platform android --profile production`).
+- [x] Workflow manual `android-release.yml`, que gera o AAB na EAS, e perfil `preview`, que gera APK para teste. O envio à Play Store é manual.
+- [ ] Ligar o projeto à EAS e gerar o primeiro build (passo a passo abaixo, só o dono).
 - [x] Botão de excluir conta no app e limpeza das regras depois da exclusão.
 - [ ] Trocar o aviso de acessibilidade (hoje um diálogo com aceite, já pronto) por uma tela própria, exigida pela [política da Google](https://support.google.com/googleplay/android-developer/answer/10964491).
 - [ ] Declaração de acessibilidade no Play Console. É o maior risco de reprovação.
 - [ ] Teste em aparelho real com a API de produção, incluindo conteúdo adulto e aba anônima no Chrome e no Samsung Internet.
-- [ ] Ficha da loja, segurança dos dados, classificação indicativa e link de exclusão de conta.
+- [x] Textos e respostas da ficha, segurança dos dados, classificação indicativa e acessibilidade em [STORES.md](STORES.md).
+- [ ] Resolver as pendências e os itens **[DONO]** do STORES.md (ícone, imagens, vídeo, e-mail, conta de teste) e preencher o Play Console.
 - [ ] Teste fechado (12 pessoas, 14 dias) e pedido de acesso à produção.
+
+### Ligar o projeto à EAS (uma vez, na sua máquina)
+
+Rode em `apps/mobile`, no PowerShell, depois do deploy de produção da AWS.
+
+1. Entre e crie o projeto:
+
+   ```powershell
+   npx eas-cli@16 login
+   npx eas-cli@16 init
+   ```
+
+2. Copie o ID do projeto que o comando mostra. Ele também grava o ID e o nome da conta em `app.json`: desfaça com `git restore app.json`, porque o repositório é público.
+3. Crie as quatro variáveis no ambiente `production` da EAS, em expo.dev > projeto > Environment variables, com visibilidade **Sensitive**. Com **Secret** a conferência do workflow falha. O build não herda variáveis do GitHub.
+
+   | Variável na EAS | Valor |
+   | --- | --- |
+   | `EXPO_PUBLIC_API_URL` | o mesmo de `API_URL` no GitHub, com `https://` |
+   | `EXPO_PUBLIC_COGNITO_USER_POOL_ID` | o mesmo de `COGNITO_USER_POOL_ID` |
+   | `EXPO_PUBLIC_COGNITO_CLIENT_ID` | o mesmo de `EXTENSION_COGNITO_CLIENT_ID` (app e extensão usam o client `device`) |
+   | `EXPO_PUBLIC_COGNITO_HOSTED_DOMAIN` | o mesmo de `COGNITO_HOSTED_DOMAIN`, sem `https://` |
+
+   Não crie `EXPO_PUBLIC_STRICT_MODE_ENABLED`: é só do iOS. Esses valores vão dentro do app, então não são segredos de verdade.
+4. Gere o APK de teste. Este primeiro build cria a chave de assinatura (responda sim quando a EAS perguntar), e sem ela o GitHub Actions falha:
+
+   ```powershell
+   $env:EAS_PROJECT_ID = '<id do projeto>'
+   npx eas-cli@16 build --platform android --profile preview
+   ```
+
+   O APK usa a API de produção. Guarde uma cópia da chave com `npx eas-cli@16 credentials`.
+5. No environment `production` do GitHub, crie os secrets `EXPO_TOKEN` (expo.dev > Account settings > Access tokens) e `EAS_PROJECT_ID`.
+6. Rode Actions > Android release na `main`. Baixe o AAB em expo.dev e envie à faixa de teste fechado no Play Console.
 
 ## 6. Extensões
 
@@ -100,6 +134,8 @@ Endereços sugeridos: `blockapps.<dominio>` (site), `admin.blockapps.<dominio>` 
 - [ ] Testar em navegador real o bloqueio de sites adultos e o fechamento de janelas anônimas (exige permitir a extensão no modo anônimo).
 - [ ] Confirmar o ID do Firefox (`block-apps@block-apps.dev`) antes do primeiro envio; ele não muda depois.
 - [ ] Testar o Firefox em navegador real, inclusive o login com Google.
+- [x] Textos, justificativas de permissão e respostas de privacidade em [STORES.md](STORES.md).
+- [ ] Incluir o ícone no pacote e corrigir a descrição do manifesto (STORES.md, seção 1). Sem o ícone a Chrome Web Store não aceita o envio.
 - [ ] Enviar os pacotes às três lojas (ver [apps/extension/README.md](../apps/extension/README.md)).
 - [ ] Cadastrar `EXTENSION_IDS` e `FIREFOX_REDIRECT_URLS` e refazer o deploy.
 

@@ -2,6 +2,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { zipSync } from 'fflate'
+import { assertBundleLoads } from './assertBundleLoads.mjs'
+import { LAMBDA_BUNDLE_OPTIONS } from './lambdaBundleOptions.mjs'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const distDirectory = `${packageRoot}dist`
@@ -12,15 +14,10 @@ mkdirSync(distDirectory, { recursive: true })
 await build({
   entryPoints: [`${packageRoot}src/index.ts`],
   outfile: bundlePath,
-  bundle: true,
-  minify: true,
-  platform: 'node',
-  target: 'node24',
-  format: 'esm',
-  external: ['@aws-sdk/*'],
-  legalComments: 'none',
-  sourcemap: 'linked',
+  ...LAMBDA_BUNDLE_OPTIONS,
 })
+
+await assertBundleLoads(bundlePath)
 
 const zipBytes = zipSync(
   {

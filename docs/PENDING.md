@@ -8,14 +8,14 @@ O repositório é público: use `<dominio>` aqui, e nunca coloque domínio real,
 
 | Frente | Situação |
 | --- | --- |
-| Backend, site, hospedagem e fluxo de publicação | Código pronto na `main` |
+| Backend, site e painel | Publicados em produção |
 | Visual novo do painel e da extensão ([#126](https://github.com/me-lucas-al/block-apps/pull/126)) e ícones ([#127](https://github.com/me-lucas-al/block-apps/pull/127)) | Na `main` |
-| Visual novo no site | Pronto |
-| Visual novo no app Android | Falta fazer |
-| Produção na AWS | Nada foi aplicado ainda |
+| Visual novo no site | Pronto, falta publicar |
+| Visual novo no app Android | Em andamento |
+| Chamadas autenticadas em produção | O navegador não consegue fazê-las até o deploy da [#132](https://github.com/me-lucas-al/block-apps/pull/132) |
 | Lojas | Textos prontos em [STORES.md](STORES.md); faltam contas, imagens e testes |
 
-Nada foi testado em celular real, com a extensão instalada, nem com o login real de produção.
+Nada foi testado em celular real, com a extensão instalada, nem com o login real do começo ao fim.
 
 ## 1. Decisões do dono
 
@@ -25,36 +25,22 @@ Nada foi testado em celular real, com a extensão instalada, nem com o login rea
 - [x] Público-alvo (18 anos ou mais), licença no Firefox (todos os direitos reservados) e permissões do Android que saem.
 - [ ] Decidir os outros itens **[DONO]** do [STORES.md](STORES.md): categorias e registro de IP.
 
-## 2. Publicar na AWS
+## 2. Produção na AWS
 
-Do dono, nesta ordem:
-
-- [ ] Criar um token na Cloudflare (modelo "Edit zone DNS", só na zona do domínio) e guardá-lo no Windows:
-
-  ```powershell
-  [Environment]::SetEnvironmentVariable('CLOUDFLARE_API_TOKEN', (Read-Host 'Token'), 'User')
-  ```
-
-- [ ] Preencher `infra/environments/production/terraform.tfvars` a partir de `terraform.tfvars.example`. O arquivo fica fora do Git.
-- [ ] Abrir um terminal novo e entrar na AWS com `aws login`.
-
-Depois, com o plano revisado e aprovado pelo dono antes de cada `apply`:
-
-- [ ] Aplicar `infra/environments/production` na máquina local. Passo a passo em [INFRA.md](INFRA.md).
-- [ ] Conferir se o domínio de e-mail aparece como verificado no SES e se um segundo `plan` sai sem mudanças.
-- [ ] Pedir a saída do sandbox do SES e, depois da aprovação, ligar `send_email_with_ses`.
-- [ ] Aplicar `infra/github_access`.
-- [ ] Criar o environment `production` no GitHub, com revisor obrigatório e só a branch `main`, **antes** de cadastrar os secrets.
-- [ ] Cadastrar os secrets e as variáveis listados em [INFRA.md](INFRA.md).
-- [ ] Rodar o `release.yml` para publicar o painel e o site.
+- [x] Aplicar `infra/environments/production` e `infra/github_access`.
+- [x] Criar o environment `production` no GitHub com revisor e restrição de branch, e cadastrar os secrets do deploy.
+- [x] Publicar o painel e o site pelo `release.yml`.
+- [ ] Aprovar o deploy da #132 e confirmar, no site, que uma regra pode ser criada.
+- [ ] Conferir se o domínio de e-mail aparece como verificado no SES, pedir a saída do sandbox e, depois da aprovação, mudar `SEND_EMAIL_WITH_SES` para `true`. Até lá o Cognito envia cerca de 50 e-mails por dia.
+- [ ] Cadastrar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no environment `production`. Sem eles o login com Google não funciona.
 
 ## 3. Contas e materiais
 
 - [ ] **Google Play Console** e pelo menos 12 testadores. É o prazo mais longo: o teste fechado exige 14 dias seguidos.
 - [ ] **Microsoft Edge Add-ons**: pedir ao suporte a revisão do cadastro bloqueado.
-- [ ] **Google Cloud**: criar o cliente OAuth e publicar a tela de consentimento, depois que a AWS estiver no ar.
-- [ ] **E-mail de suporte** no domínio raiz, `suporte@<dominio>`, com encaminhamento da Cloudflare. O domínio não tem registros MX em 29/12/2026. Endereços em `@blockapps.<dominio>` não recebem mensagens.
-- [ ] **Expo/EAS**: projeto criado; falta gerar o primeiro APK (seção 5 do [LAUNCH.md](LAUNCH.md)).
+- [ ] **Google Cloud**: criar o cliente OAuth com o retorno `https://<hosted_login_domain>/oauth2/idpresponse` e publicar a tela de consentimento.
+- [ ] **E-mail de suporte**: o domínio já tem registros MX. Falta confirmar que uma mensagem para `suporte@<dominio>` chega.
+- [ ] **Expo/EAS**: gerar o primeiro APK e cadastrar `EXPO_TOKEN` e `EAS_PROJECT_ID` no environment `production` (seção 5 do [LAUNCH.md](LAUNCH.md)).
 - [ ] Capturas de tela, vídeo do uso da acessibilidade e conta de teste para os revisores das lojas.
 
 ## 4. Código
@@ -86,7 +72,8 @@ Depois, com o plano revisado e aprovado pelo dono antes de cada `apply`:
 
 ## Por onde começar
 
-1. Criar a conta do Google Play. Não depende da AWS.
-2. Token da Cloudflare, `terraform.tfvars` e `aws login`, para liberar o `plan` real.
-3. Com a AWS no ar: EAS, Google Cloud e testes reais.
-4. Lojas.
+1. Aprovar o deploy da #132 e testar o login no site e no painel.
+2. Conta do Google Play e testadores, por causa dos 14 dias de teste fechado.
+3. Google Cloud e EAS, para testar no celular.
+4. Saída do sandbox do SES.
+5. Lojas.

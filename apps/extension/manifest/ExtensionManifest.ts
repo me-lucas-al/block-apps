@@ -1,3 +1,5 @@
+import type { ExtensionIcons } from './icons/extensionIcons'
+
 export type ServiceWorkerBackground = {
   readonly service_worker: string
   readonly type: 'module'
@@ -22,7 +24,12 @@ export type ExtensionManifest = {
   readonly version: string
   readonly description: string
   readonly minimum_chrome_version?: string
-  readonly action: { readonly default_popup: string; readonly default_title: string }
+  readonly icons: ExtensionIcons
+  readonly action: {
+    readonly default_popup: string
+    readonly default_title: string
+    readonly default_icon: ExtensionIcons
+  }
   readonly background: ServiceWorkerBackground | EventPageBackground
   readonly permissions: readonly string[]
   readonly host_permissions: readonly string[]

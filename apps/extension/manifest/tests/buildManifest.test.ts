@@ -42,6 +42,16 @@ describe('buildManifest', () => {
     expect(manifest.optional_host_permissions).toEqual(manifest.host_permissions)
   })
 
+  it('ships the same icons and a store sized description on both browsers', () => {
+    const chromeManifest = buildManifest('chrome')
+    const firefoxManifest = buildManifest('firefox')
+
+    expect(chromeManifest.icons['128']).toBe('icons/icon-128.png')
+    expect(firefoxManifest.icons).toEqual(chromeManifest.icons)
+    expect(firefoxManifest.action.default_icon).toEqual(chromeManifest.icons)
+    expect(chromeManifest.description.length).toBeLessThanOrEqual(132)
+  })
+
   it('declares the same permissions on both browsers', () => {
     expect(buildManifest('firefox').permissions).toEqual(buildManifest('chrome').permissions)
   })

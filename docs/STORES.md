@@ -9,9 +9,9 @@ Material para colar na Google Play, Chrome Web Store, Edge Add-ons e Firefox (AM
 
 ## 1. Pendências que impedem o envio
 
-- [ ] **Ícone do app.** `apps/mobile/assets/icon.png` ainda é o ícone de exemplo do Expo; troque também os `android-icon-*.png`. **[DONO]** fornecer a arte.
-- [ ] **Ícone da extensão.** O manifesto não declara `icons` (`apps/extension/manifest/chromeManifest.ts`) e o pacote não leva imagem. A Chrome Web Store [exige o ícone de 128x128 dentro do ZIP](https://developer.chrome.com/docs/webstore/images).
-- [ ] **Descrição do manifesto.** Está "horarios", sem acento. Chrome e Edge usam esse texto como descrição curta; troque pelo da seção 3.
+- [x] **Ícone do app.** `icon.png` e os três `android-icon-*.png` saem de `packages/design/assets/mark.svg`. Para gerar de novo, com o Chrome instalado: `node packages/design/scripts/renderBrandIcons.mjs`. **[DONO]** aprovar a arte.
+- [x] **Ícone da extensão.** PNGs de 16, 32, 48 e 128 em `apps/extension/icons/`, declarados no manifesto e copiados para o pacote. A Chrome Web Store [exige o de 128x128 dentro do ZIP](https://developer.chrome.com/docs/webstore/images).
+- [x] **Descrição do manifesto.** Igual ao texto curto da seção 3.
 - [ ] **Páginas públicas.** `https://blockapps.<dominio>/privacidade` e `https://blockapps.<dominio>/excluir-conta` precisam estar no ar antes do envio.
 - [ ] **Vídeo de acessibilidade.** Grave o vídeo da seção 5 com a tela de consentimento do app aparecendo antes das configurações do Android.
 - [ ] **E-mail de suporte.** **[DONO]** criar a caixa.

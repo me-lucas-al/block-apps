@@ -1,4 +1,5 @@
 import type {
+  AccountGateway,
   Authenticator,
   BlockRuleRepository,
   PendingRuleChangeRepository,
@@ -20,6 +21,7 @@ import type { SessionSync } from '../../ports/browser/SessionSync'
 export type Services = {
   readonly userSession: UserSession
   readonly authenticator: Authenticator
+  readonly accountGateway: AccountGateway
   readonly ruleRepository: BlockRuleRepository
   readonly pendingRuleChanges: PendingRuleChangeRepository
   readonly incognito: IncognitoPort
@@ -34,6 +36,7 @@ export function createServices(target: BrowserTarget): Services {
   return {
     userSession: extensionServices.session,
     authenticator: extensionServices.authenticator,
+    accountGateway: extensionServices.accountGateway,
     ruleRepository: extensionServices.ruleRepository,
     pendingRuleChanges: extensionServices.pendingRuleChanges,
     incognito: createIncognitoPort(target),

@@ -1,46 +1,30 @@
-import type { BlockRule } from '@block-apps/core'
-import { describe, expect, it, vi } from 'vitest'
-import { RulesRefresher } from '../RulesRefresher'
-
-const remoteRule: BlockRule = {
-  id: 'remote',
-  targetType: 'site',
-  target: 'example.com',
-  mode: 'always',
-  windows: [],
-}
-
-type RefresherOptions = { hasSession: boolean; listFails?: boolean; applyFails?: boolean }
-
-function createRefresher(options: RefresherOptions) {
-  const calls: string[] = []
-  const save = vi.fn(async () => {})
-  const sync = vi.fn(async () => {})
-  const applyDueChanges = vi.fn(async () => {
-    calls.push('apply')
-    if (options.applyFails) throw new Error('apply failed')
-  })
-  const list = vi.fn(async () => {
-    calls.push('list')
-    if (options.listFails) throw new Error('offline')
-    return [remoteRule]
-  })
-  const refresher = new RulesRefresher({
-    ruleRepository: { list },
-    pendingRuleChanges: { applyDueChanges },
-    ruleCache: { load: async () => [], save },
-    sessionGate: { hasSession: async () => options.hasSession },
-    enforcer: { sync },
-  })
-  return { refresher, save, sync, list, applyDueChanges, calls }
-}
+import { describe, expect, it } from 'vitest'
+import { createRefresher, remoteRule } from './rulesRefresherKit'
 
 describe('RulesRefresher', () => {
   it('applies due changes, caches remote rules and enforces them', async () => {
     const { refresher, save, sync, calls } = createRefresher({ hasSession: true })
     await refresher.refresh()
-    expect(calls).toEqual(['apply', 'list'])
+    expect(calls).toEqual(['apply', 'list', 'enforce'])
     expect(save).toHaveBeenCalledWith([remoteRule])
+    expect(sync).toHaveBeenCalledOnce()
+  })
+
+  it('remembers whose rules are cached', async () => {
+    const { refresher, saveOwnerId } = createRefresher({ hasSession: true })
+    await refresher.refresh()
+    expect(saveOwnerId).toHaveBeenCalledWith('user-1')
+  })
+
+  it('checks for a deleted account when signed out, before enforcing', async () => {
+    const { refresher, calls } = createRefresher({ hasSession: false })
+    await refresher.refresh()
+    expect(calls).toEqual(['release', 'enforce'])
+  })
+
+  it('treats a refused download as finished when the account was deleted', async () => {
+    const { refresher, sync } = createRefresher({ hasSession: true, listFails: true, accountDeleted: true })
+    await expect(refresher.refresh()).resolves.toBeUndefined()
     expect(sync).toHaveBeenCalledOnce()
   })
 

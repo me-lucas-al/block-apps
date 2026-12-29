@@ -1,9 +1,11 @@
+import { ReleaseDeletedAccountRulesUseCase } from '@block-apps/api'
 import { ChromeDeviceIdStore } from '../adapters/chrome/storage/ChromeDeviceIdStore'
 import { ChromeDynamicRulesPort } from '../adapters/chrome/browser/ChromeDynamicRulesPort'
 import { ChromeOpenTabsPort } from '../adapters/chrome/browser/ChromeOpenTabsPort'
 import { createIncognitoPort } from '../adapters/browser/createIncognitoPort'
 import { ChromePrivateWindowsPort } from '../adapters/chrome/browser/ChromePrivateWindowsPort'
 import { ChromeTabRedirectPort } from '../adapters/chrome/browser/ChromeTabRedirectPort'
+import { ChromeRulesOwnerStore } from '../adapters/chrome/storage/ChromeRulesOwnerStore'
 import { ChromeStorageRuleCache } from '../adapters/chrome/storage/ChromeStorageRuleCache'
 import { LocalSessionGate } from '../adapters/chrome/storage/LocalSessionGate'
 import { createExtensionServices } from '../adapters/createExtensionServices'
@@ -19,6 +21,7 @@ import { DeviceStatusReporter } from '../device/DeviceStatusReporter'
 export function composeBackground(target: BrowserTarget) {
   const services = createExtensionServices()
   const ruleCache = new ChromeStorageRuleCache()
+  const rulesOwnerStore = new ChromeRulesOwnerStore()
   const sessionGate = new LocalSessionGate(services.session)
 
   const openTabsPort = new ChromeOpenTabsPort()
@@ -46,7 +49,15 @@ export function composeBackground(target: BrowserTarget) {
     ruleRepository: services.ruleRepository,
     pendingRuleChanges: services.pendingRuleChanges,
     ruleCache,
-    sessionGate,
+    rulesOwnerStore,
+    userSession: services.session,
+    deletedAccountRules: new ReleaseDeletedAccountRulesUseCase({
+      rulesOwnerStore,
+      accountGateway: services.accountGateway,
+      userSession: services.session,
+      authenticator: services.authenticator,
+      clearLocalRules: () => ruleCache.save([]),
+    }),
     enforcer: synchronizer,
   })
 

@@ -6,6 +6,11 @@ variable "name_prefix" {
 variable "site_name" {
   description = "Nome curto do site, usado no bucket e na política de cabeçalhos, por exemplo admin ou web."
   type        = string
+
+  validation {
+    condition     = can(regex("^[a-z0-9]+(-[a-z0-9]+)*$", var.site_name))
+    error_message = "site_name deve ter só letras minúsculas, números e hífens."
+  }
 }
 
 variable "origin_access_control_name" {

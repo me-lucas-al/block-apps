@@ -7,6 +7,8 @@ import './styles/base.css'
 import './styles/layout.css'
 import './styles/forms.css'
 import './styles/schedule.css'
+import './styles/rules.css'
+import './styles/rule-form.css'
 
 const rootElement = document.getElementById('root')
 if (!rootElement) throw new Error('Root element not found')

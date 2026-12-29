@@ -1,4 +1,5 @@
 import type {
+  AccountGateway,
   Authenticator,
   BlockRuleRepository,
   PendingRuleChangeRepository,
@@ -25,6 +26,7 @@ import { SelectionRemovalHolder } from '../rules/SelectionRemovalHolder'
 export type Services = {
   readonly userSession: UserSession
   readonly authenticator: Authenticator
+  readonly accountGateway: AccountGateway
   readonly ruleRepository: BlockRuleRepository
   readonly pendingRuleChanges: PendingRuleChangeRepository
   readonly blocker: BlockerPort
@@ -55,6 +57,7 @@ export function createServices(): Services {
   return {
     userSession: mobile.session,
     authenticator: mobile.authenticator,
+    accountGateway: mobile.accountGateway,
     ruleRepository: mobile.ruleRepository,
     pendingRuleChanges: mobile.pendingRuleChanges,
     blocker: adapters.blocker,

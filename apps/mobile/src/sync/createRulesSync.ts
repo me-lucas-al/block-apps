@@ -1,10 +1,17 @@
+import { ReleaseDeletedAccountRulesUseCase } from '@block-apps/api'
 import type { createMobileServices } from '../adapters/createMobileServices'
 import type { BlockerPort } from '../ports/blocker/BlockerPort'
 import { AppRulesSync } from './AppRulesSync'
 
 type RulesSyncServices = Pick<
   ReturnType<typeof createMobileServices>,
-  'ruleRepository' | 'pendingRuleChanges' | 'session' | 'http'
+  | 'ruleRepository'
+  | 'pendingRuleChanges'
+  | 'session'
+  | 'http'
+  | 'authenticator'
+  | 'accountGateway'
+  | 'rulesOwnerStore'
 >
 
 export function createRulesSync(
@@ -17,5 +24,20 @@ export function createRulesSync(
     userSession: mobile.session,
     serverClock: mobile.http.serverClock,
     blocker,
+    rulesOwnerStore: mobile.rulesOwnerStore,
+    deletedAccountRules: new ReleaseDeletedAccountRulesUseCase({
+      rulesOwnerStore: mobile.rulesOwnerStore,
+      accountGateway: mobile.accountGateway,
+      userSession: mobile.session,
+      authenticator: mobile.authenticator,
+      clearLocalRules: (ownerId) =>
+        blocker.applyRules({
+          rules: [],
+          pendingChanges: [],
+          accountId: ownerId,
+          legacyAccountId: null,
+          serverNowIso: mobile.http.serverClock.lastServerTimeIso(),
+        }),
+    }),
   })
 }

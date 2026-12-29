@@ -21,6 +21,7 @@ export function TextField({ label, hint, ...inputProps }: TextFieldProps) {
       </Text>
       <TextInput
         accessibilityLabel={label}
+        accessibilityHint={hint}
         autoCapitalize="none"
         placeholderTextColor={colors.mutedInk}
         {...inputProps}

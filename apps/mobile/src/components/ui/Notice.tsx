@@ -17,7 +17,7 @@ export function Notice({ message, tone = 'neutral', children }: NoticeProps) {
     <View style={[styles.notice, styles[tone]]}>
       <Text
         accessibilityRole={tone === 'danger' ? 'alert' : 'text'}
-        accessibilityLiveRegion="polite"
+        accessibilityLiveRegion={tone === 'danger' ? 'assertive' : 'polite'}
         style={[styles.message, styles[`${tone}Message`]]}
       >
         {message}

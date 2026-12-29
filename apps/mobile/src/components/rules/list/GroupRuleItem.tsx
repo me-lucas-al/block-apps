@@ -27,6 +27,7 @@ export function GroupRuleItem(props: GroupRuleItemProps) {
   const { alwaysBlockedForLackOfSlots, pendingChange } = props
   const cardStyles = useCardStyles()
   const textStyles = useTextStyles()
+  const chooseAppsLabel = appsChosen ? 'Editar apps' : 'Escolher apps'
 
   return (
     <View style={[cardStyles.card, cardStyles.row]}>
@@ -47,7 +48,8 @@ export function GroupRuleItem(props: GroupRuleItemProps) {
       </View>
       <View style={styles.actions}>
         <Button
-          label={appsChosen ? 'Editar apps' : 'Escolher apps'}
+          label={chooseAppsLabel}
+          accessibilityLabel={`${chooseAppsLabel} de ${rule.target}`}
           variant="secondary"
           disabled={pendingChange?.kind === 'delete'}
           onPress={() => props.onChooseApps(rule)}

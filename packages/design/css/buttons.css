@@ -4,12 +4,12 @@
   justify-content: center;
   min-width: var(--touch-target);
   min-height: var(--touch-target);
-  padding: var(--space-sm) var(--space-lg);
+  padding: var(--space-sm) var(--space-xl);
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: var(--color-on-primary);
-  font: 600 var(--text-label) / 1.2 var(--font-body);
+  font: 700 var(--text-label) / 1.2 var(--font-body);
   text-align: center;
   text-decoration: none;
   cursor: pointer;

@@ -8,7 +8,7 @@ export const fontSize = {
 } as const
 
 export const fontFamily = {
-  display: "'Familjen Grotesk', system-ui, sans-serif",
-  body: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  display: "'Figtree', system-ui, sans-serif",
+  body: "'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
   code: "ui-monospace, 'Cascadia Mono', Consolas, monospace",
 } as const

@@ -4,7 +4,7 @@ Uma identidade para site, painel, extensão e aplicativo. Os valores vivem em `p
 
 ## Ideia
 
-O bloqueio é um cadeado, em petróleo. O horário liberado é a **abertura**, em âmbar. A marca é um cadeado aberto com a fechadura em âmbar; a faixa do dia e a página de bloqueio usam o mesmo par de cores. App bloqueado aparece com cadeado fechado; app livre, em âmbar com a hora em que fecha.
+O bloqueio é um cadeado, em petróleo. O horário liberado é a **abertura**, em âmbar. A marca é um cadeado aberto com a fechadura em âmbar; a faixa do dia e a página de bloqueio usam o mesmo par de cores. No celular de exemplo da página inicial do site, app bloqueado tem cadeado fechado e app livre fica em âmbar, com a hora em que fecha.
 
 ## Princípios
 

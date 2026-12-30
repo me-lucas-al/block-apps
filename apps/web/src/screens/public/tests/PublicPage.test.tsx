@@ -12,7 +12,7 @@ function renderPublicPage(routeName: PublicRouteName, publicLinks = NO_LINKS): s
 
 describe('PublicPage', () => {
   it.each([
-    ['home', 'O resto da semana fica bloqueado'],
+    ['home', 'Seu celular, com hora para abrir'],
     ['privacy', 'Política de privacidade'],
     ['terms', 'Termos de uso'],
     ['accountDeletion', 'Como excluir a conta'],

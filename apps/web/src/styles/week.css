@@ -2,7 +2,6 @@
 
 .week__day { display: grid; grid-template-columns: 2.5rem 1fr; align-items: center; }
 .week__label { color: var(--color-muted-ink); font-size: var(--text-caption); }
-.week__day[data-today] .week__label { color: var(--color-ink); font-weight: 700; }
 
 .week__hours {
   display: flex;
@@ -12,5 +11,3 @@
   font-size: var(--text-caption);
   font-variant-numeric: tabular-nums;
 }
-
-.day-strip__now { fill: var(--color-ink); stroke: var(--shut-field); stroke-width: 14; paint-order: stroke; }

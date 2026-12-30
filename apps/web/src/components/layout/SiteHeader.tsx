@@ -13,7 +13,7 @@ export function SiteHeader({ showSignIn }: SiteHeaderProps) {
         <BrandLink />
         {showSignIn && (
           <nav aria-label="Conta">
-            <PageLink path={PATHS.signIn} className="button button--quiet">
+            <PageLink path={PATHS.signIn} className="site-header__sign-in">
               Entrar
             </PageLink>
           </nav>

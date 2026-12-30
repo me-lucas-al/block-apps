@@ -2,14 +2,12 @@ import type { DaySegment } from '@block-apps/core'
 
 const MINUTES_PER_DAY = 24 * 60
 const STRIP_HEIGHT = 10
-const MARK_WIDTH = 10
 
 type DayStripProps = {
   readonly segments: readonly DaySegment[]
-  readonly markedMinute?: number
 }
 
-export function DayStrip({ segments, markedMinute }: DayStripProps) {
+export function DayStrip({ segments }: DayStripProps) {
   return (
     <svg
       className="day-strip"
@@ -27,14 +25,6 @@ export function DayStrip({ segments, markedMinute }: DayStripProps) {
           height={STRIP_HEIGHT}
         />
       ))}
-      {markedMinute !== undefined && (
-        <rect
-          className="day-strip__now"
-          x={Math.min(markedMinute, MINUTES_PER_DAY - MARK_WIDTH)}
-          width={MARK_WIDTH}
-          height={STRIP_HEIGHT}
-        />
-      )}
     </svg>
   )
 }

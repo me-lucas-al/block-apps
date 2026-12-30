@@ -1,0 +1,50 @@
+.phone {
+  width: min(100%, 23rem);
+  margin: 0 auto;
+  padding: 0.875rem;
+  border: 1px solid var(--color-control-line);
+  border-radius: 3.375rem;
+  background: var(--shut-field);
+}
+
+.phone__screen {
+  padding: 2.875rem 1.5rem 2.5rem;
+  border-radius: 2.5rem;
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.phone__clock {
+  font: 800 4rem / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.phone__weekday { margin: var(--space-sm) 0 2.5rem; color: var(--color-muted-ink); }
+.phone__apps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--space-sm); }
+
+.phone-app {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  color: var(--color-muted-ink);
+  font-size: var(--text-label);
+  font-weight: 600;
+}
+
+.phone-app__tile {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 1.1875rem;
+  background: var(--color-sunken);
+  color: var(--color-control-line);
+  font-size: 1.1875rem;
+  font-weight: 800;
+}
+
+.phone-app[data-open] { color: var(--color-ink); }
+.phone-app[data-open] .phone-app__tile { background: var(--color-opening); color: var(--shut-on-opening); }
+
+.closed-lock { width: 1.75rem; height: 1.75rem; }

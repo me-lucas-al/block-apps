@@ -5,7 +5,7 @@ body { overflow-wrap: break-word; }
 main {
   flex: 1;
   width: 100%;
-  max-width: 72rem;
+  max-width: 75rem;
   margin: 0 auto;
   padding: var(--space-xl) var(--space-lg) var(--space-xxxl);
 }

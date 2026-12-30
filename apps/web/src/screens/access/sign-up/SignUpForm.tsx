@@ -6,7 +6,7 @@ import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
 import type { Credentials } from '../../../login/useAccessFlow'
 import { PATHS } from '../../../routing/routes'
-import { GoogleSignInButton } from '../google/GoogleSignInButton'
+import { GoogleSignInOption } from '../google/GoogleSignInOption'
 
 type SignUpFormProps = {
   readonly credentials: Credentials
@@ -31,6 +31,7 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
         errorMessage={errorMessage}
         onSubmit={submitWith(onSignUp)}
       >
+        <GoogleSignInOption />
         <TextField
           label="E-mail"
           type="email"
@@ -49,7 +50,6 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
           <PageLink path={PATHS.privacy}>política de privacidade</PageLink>.
         </p>
       </AccessForm>
-      <GoogleSignInButton />
       <div className="access__links row">
         <PageLink path={PATHS.signIn} className="button button--text">
           Já tenho conta

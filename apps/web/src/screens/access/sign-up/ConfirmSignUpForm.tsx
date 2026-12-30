@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { AccessForm } from '../../../components/forms/AccessForm'
-import { BackToLoginButton } from '../../../components/forms/BackToLoginButton'
 import { CodeField } from '../../../components/forms/fields/CodeField'
 import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeAuthFailure } from '../../../login/failures/describeAuthFailure'
 import { useServices } from '../../../services/ServicesContext'
-import { ResendCodeButton } from './ResendCodeButton'
+import { ConfirmSignUpActions } from './ConfirmSignUpActions'
 
 type ConfirmSignUpFormProps = {
   readonly email: string
@@ -30,21 +29,21 @@ export function ConfirmSignUpForm({ email, onConfirmed, onReturnToLogin }: Confi
   return (
     <div className="access card stack">
       <AccessForm
-        title="Confirme seu e-mail"
-        introduction={`Digite o código que enviamos para ${email}.`}
+        title="Veja seu e-mail"
+        introduction={`Enviamos um código de 6 números para ${email}.`}
         submitLabel="Confirmar conta"
         submittingLabel="Confirmando…"
         submitting={submitting}
         errorMessage={errorMessage}
         onSubmit={submitWith(confirmAccount)}
-        secondaryActions={
-          <>
-            <ResendCodeButton email={email} />
-            <BackToLoginButton onReturnToLogin={onReturnToLogin} />
-          </>
-        }
+        secondaryActions={<ConfirmSignUpActions email={email} onReturnToLogin={onReturnToLogin} />}
       >
-        <CodeField label="Código de confirmação" code={code} onCodeChange={setCode} />
+        <CodeField
+          label="Código de confirmação"
+          hint="O código vale por 24 horas."
+          code={code}
+          onCodeChange={setCode}
+        />
       </AccessForm>
     </div>
   )

@@ -36,7 +36,12 @@ export function SaveNewPasswordForm(props: SaveNewPasswordFormProps) {
         onSubmit={submitWith(saveNewPassword)}
         secondaryActions={<BackToLoginButton onReturnToLogin={props.onReturnToLogin} />}
       >
-        <CodeField label="Código recebido" code={code} onCodeChange={setCode} />
+        <CodeField
+          label="Código recebido"
+          hint="O código vale por 1 hora."
+          code={code}
+          onCodeChange={setCode}
+        />
         <NewPasswordField label="Nova senha" password={newPassword} onPasswordChange={setNewPassword} />
       </AccessForm>
     </div>

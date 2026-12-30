@@ -1,13 +1,17 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { FormErrorMessage } from '../../../components/forms/FormErrorMessage'
 import { GOOGLE_START_FAILURE } from '../../../login/google/describeGoogleSignInFailure'
 import { useServices } from '../../../services/ServicesContext'
 
-export function GoogleSignInButton() {
-  const { googleSignInAvailable, startGoogleSignIn } = useServices()
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+type GoogleSignInButtonProps = {
+  readonly className: string
+  readonly children: ReactNode
+}
 
-  if (!googleSignInAvailable) return null
+export function GoogleSignInButton({ className, children }: GoogleSignInButtonProps) {
+  const { startGoogleSignIn } = useServices()
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   const openGoogleSignIn = async () => {
     setErrorMessage(null)
@@ -20,9 +24,8 @@ export function GoogleSignInButton() {
 
   return (
     <>
-      <p className="access__divider muted">ou</p>
-      <button type="button" className="button button--quiet" onClick={() => void openGoogleSignIn()}>
-        Entrar com o Google
+      <button type="button" className={className} onClick={() => void openGoogleSignIn()}>
+        {children}
       </button>
       <FormErrorMessage errorMessage={errorMessage} />
     </>

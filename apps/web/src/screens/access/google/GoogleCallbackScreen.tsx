@@ -1,18 +1,21 @@
-import { LoadingNotice } from '../../../components/layout/LoadingNotice'
+import { FormHeading } from '../../../components/forms/FormHeading'
 import { PageLink } from '../../../components/layout/PageLink'
 import { useGoogleSignInCompletion } from '../../../hooks/useGoogleSignInCompletion'
 import { PATHS } from '../../../routing/routes'
+import { GoogleSignInButton } from './GoogleSignInButton'
+import { GoogleSignInProgress } from './GoogleSignInProgress'
 
 export function GoogleCallbackScreen() {
-  const failureMessage = useGoogleSignInCompletion()
+  const signInFailure = useGoogleSignInCompletion()
 
-  if (!failureMessage) return <LoadingNotice />
+  if (!signInFailure) return <GoogleSignInProgress />
   return (
     <div className="access card stack">
-      <h1>O login com o Google não terminou</h1>
-      <p role="alert" className="notice notice--danger">{failureMessage}</p>
-      <PageLink path={PATHS.signIn} className="button">
-        Voltar para entrar
+      <FormHeading title={signInFailure.title} />
+      <p role="alert">{signInFailure.explanation}</p>
+      <GoogleSignInButton className="button">{signInFailure.retryLabel}</GoogleSignInButton>
+      <PageLink path={PATHS.signIn} className="button button--quiet">
+        Entrar com e-mail
       </PageLink>
     </div>
   )

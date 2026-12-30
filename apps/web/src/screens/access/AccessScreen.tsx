@@ -18,6 +18,7 @@ export function AccessScreen({ creatingAccount }: AccessScreenProps) {
     return (
       <ConfirmSignUpForm
         email={credentials.email.trim()}
+        codeJustSent={creatingAccount}
         onConfirmed={accessFlow.returnToLoginAfterConfirmation}
         onReturnToLogin={returnToLogin}
       />

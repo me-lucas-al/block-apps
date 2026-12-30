@@ -5,7 +5,7 @@ export function GoogleSignInProgress() {
     <div className="access access--centered card stack">
       <OpeningLock />
       <h1>Entrando</h1>
-      <p role="status">O Google confirmou. Estamos abrindo sua conta.</p>
+      <p role="status">Estamos abrindo sua conta.</p>
     </div>
   )
 }

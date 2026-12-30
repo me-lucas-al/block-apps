@@ -31,6 +31,11 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
         errorMessage={errorMessage}
         onSubmit={submitWith(onSignUp)}
       >
+        <p className="field__hint">
+          Ao criar a conta, com o Google ou com e-mail, você aceita os{' '}
+          <PageLink path={PATHS.terms}>termos de uso</PageLink> e a{' '}
+          <PageLink path={PATHS.privacy}>política de privacidade</PageLink>.
+        </p>
         <GoogleSignInOption />
         <TextField
           label="E-mail"
@@ -45,10 +50,6 @@ export function SignUpForm({ credentials, onSignUp }: SignUpFormProps) {
           password={credentials.password}
           onPasswordChange={credentials.setPassword}
         />
-        <p className="field__hint">
-          Ao criar a conta, você aceita os <PageLink path={PATHS.terms}>termos de uso</PageLink> e a{' '}
-          <PageLink path={PATHS.privacy}>política de privacidade</PageLink>.
-        </p>
       </AccessForm>
       <div className="access__links row">
         <PageLink path={PATHS.signIn} className="button button--text">

@@ -16,8 +16,9 @@
   gap: var(--space-md);
   min-width: 0;
   padding: var(--space-sm) var(--space-md) var(--space-md);
-  border: 1px solid var(--color-line);
+  border: 0;
   border-radius: var(--radius-card);
+  background: var(--color-canvas);
 }
 
 .window__heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
@@ -31,7 +32,8 @@
   place-items: center;
   min-height: var(--touch-target);
   border: 1px solid var(--color-control-line);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
   font-size: var(--text-caption);
   font-weight: 600;
   cursor: pointer;
@@ -48,3 +50,7 @@
 .day-toggle:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
 
 .week-preview { display: grid; gap: var(--space-sm); margin: 0; }
+.week-preview__summary { font-size: var(--text-title); font-weight: 800; letter-spacing: -0.015em; }
+.week-preview .day-strip { height: 1.25rem; border-radius: 0.375rem; }
+
+.dialog:has(.choice-group) { width: min(36rem, calc(100vw - 2 * var(--space-lg))); }

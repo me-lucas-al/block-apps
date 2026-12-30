@@ -1,4 +1,4 @@
-import { ClosedLockIcon } from './ClosedLockIcon'
+import { ClosedLockIcon } from '../lock/ClosedLockIcon'
 import type { ExampleApp } from './exampleApps'
 
 type PhoneAppProps = {

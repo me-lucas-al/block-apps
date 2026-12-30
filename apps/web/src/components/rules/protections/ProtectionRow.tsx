@@ -34,8 +34,7 @@ export function ProtectionRow({ target, protection, now, ruleChanges }: Protecti
   return (
     <li className="rule" aria-busy={busy}>
       <h3 ref={titleRef} tabIndex={-1} className="rule__name">
-        {title}{' '}
-        <span className={rule ? 'badge badge--primary' : 'badge'}>{rule ? 'Ligada' : 'Desligada'}</span>
+        {title}
       </h3>
       <div className="rule__details">
         <p className="muted">{description}</p>

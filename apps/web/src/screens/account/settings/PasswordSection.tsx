@@ -10,7 +10,7 @@ export function PasswordSection({ email, onSessionLost }: PasswordSectionProps) 
   const googleOnly = useGoogleOnlyAccount(email)
 
   return (
-    <section className="card stack">
+    <section className="card settings__section">
       <h2>Senha</h2>
       {googleOnly === true && (
         <p>

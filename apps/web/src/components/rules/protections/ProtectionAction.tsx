@@ -8,25 +8,36 @@ type ProtectionActionProps = {
   readonly onCancelTurnOff: () => void
 }
 
-function chooseAction(props: ProtectionActionProps) {
-  if (props.turningOff) return { label: 'Cancelar pedido', startAction: props.onCancelTurnOff }
-  if (props.turnedOn) return { label: 'Desligar', startAction: props.onAskTurnOff }
-  return { label: 'Ligar', startAction: props.onTurnOn }
-}
-
 export function ProtectionAction(props: ProtectionActionProps) {
-  const { label, startAction } = chooseAction(props)
+  if (props.turningOff) {
+    return (
+      <div className="rule__actions">
+        <button
+          type="button"
+          className="button button--text"
+          aria-label={`Cancelar pedido: ${props.title}`}
+          aria-disabled={props.busy}
+          onClick={props.onCancelTurnOff}
+        >
+          Cancelar pedido
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="rule__actions">
       <button
         type="button"
-        className={props.turnedOn ? 'button button--text' : 'button button--quiet'}
-        aria-label={`${label}: ${props.title}`}
+        role="switch"
+        className="switch"
+        aria-checked={props.turnedOn}
+        aria-label={props.title}
         aria-disabled={props.busy}
-        onClick={startAction}
+        onClick={props.turnedOn ? props.onAskTurnOff : props.onTurnOn}
       >
-        {label}
+        <span aria-hidden="true">{props.turnedOn ? 'Ligada' : 'Desligada'}</span>
+        <span className="switch__track" aria-hidden="true" />
       </button>
     </div>
   )

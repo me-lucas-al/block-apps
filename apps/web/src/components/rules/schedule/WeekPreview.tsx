@@ -1,4 +1,4 @@
-import type { TimeWindow } from '@block-apps/core'
+import { type TimeWindow, validateSchedule } from '@block-apps/core'
 import { describeRuleSchedule } from '../../../rules/texts/describeRuleSchedule'
 import { WeekStrips } from '../../schedule/WeekStrips'
 
@@ -7,7 +7,7 @@ type WeekPreviewProps = {
 }
 
 export function WeekPreview({ windows }: WeekPreviewProps) {
-  const completeWindows = windows.filter(({ days, start, end }) => days.length > 0 && start && end)
+  const completeWindows = windows.filter((window) => !validateSchedule('schedule', [window]))
 
   return (
     <figure className="week-preview" aria-hidden="true">

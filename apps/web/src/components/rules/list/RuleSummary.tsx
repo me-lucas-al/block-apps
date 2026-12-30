@@ -15,18 +15,26 @@ type RuleSummaryProps = {
 }
 
 export function RuleSummary({ rule, pendingChange, now, nameRef }: RuleSummaryProps) {
+  const state = describeRuleState(rule, now)
+
   return (
     <>
       <div className="rule__identity">
-        <RuleTile state={describeRuleState(rule, now)} />
+        <RuleTile state={state} />
         <div>
           <h3 ref={nameRef} tabIndex={-1} className="rule__name">
             {describeRuleTarget(rule)}
           </h3>
           <p className="muted">{describeRuleSchedule(rule)}</p>
+          <p className="visually-hidden">Agora: {state.summary}.</p>
         </div>
       </div>
-      <TodayStrip windows={rule.mode === 'always' ? [] : rule.windows} now={now} />
+      <div className="rule__today">
+        <span className="field__hint" aria-hidden="true">
+          Hoje
+        </span>
+        <TodayStrip windows={rule.mode === 'always' ? [] : rule.windows} now={now} />
+      </div>
       {pendingChange && (
         <p className="notice notice--warning rule__pending">{describePendingRequest(pendingChange, now)}</p>
       )}

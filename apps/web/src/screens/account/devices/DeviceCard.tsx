@@ -1,13 +1,8 @@
-import type { DevicePlatform, ReportedDevice } from '@block-apps/api'
+import type { ReportedDevice } from '@block-apps/api'
 import { abbreviateDeviceId } from '../../../devices/abbreviateDeviceId'
+import { PLATFORM_NAMES } from '../../../devices/platformNames'
 import { describeDeviceProtection } from '../../../devices/protection/describeDeviceProtection'
 import { DeviceLastSeen } from './DeviceLastSeen'
-
-const PLATFORM_NAMES: Readonly<Record<DevicePlatform, string>> = {
-  android: 'Android',
-  extension: 'Extensão do navegador',
-  ios: 'iPhone',
-}
 
 type DeviceCardProps = {
   readonly device: ReportedDevice

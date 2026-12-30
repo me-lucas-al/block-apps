@@ -2,15 +2,11 @@ import { useRef } from 'react'
 import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
 import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { useRules } from '../../../hooks/rules/useRules'
+import { describeLoadFailure } from '../../../rules/failures/describeLoadFailure'
 import { LoadedRules } from './LoadedRules'
 
 type RulesScreenProps = {
   readonly onSessionLost: (notice: string) => void
-}
-
-function describeLoadFailure(reason: string, showingEarlierRules: boolean): string {
-  const failureText = `Não foi possível carregar as regras. ${reason}`
-  return showingEarlierRules ? `${failureText} A lista abaixo pode estar desatualizada.` : failureText
 }
 
 export function RulesScreen({ onSessionLost }: RulesScreenProps) {

@@ -12,6 +12,7 @@ export function ProtectionAction(props: ProtectionActionProps) {
   if (props.turningOff) {
     return (
       <div className="rule__actions">
+        <span className="switch__state">Ligada</span>
         <button
           type="button"
           className="button button--text"

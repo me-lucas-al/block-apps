@@ -26,6 +26,12 @@ describe('RuleSummary', () => {
     expect(markup).toContain('class="day-strip__open" x="720" width="60"')
   })
 
+  it('tells screen readers whether the rule is open now', () => {
+    const markup = renderRule([{ days: [3], start: '12:00', end: '13:00' }])
+
+    expect(markup).toContain('Agora: livre até 13h.')
+  })
+
   it('draws the early hours of a window that started yesterday', () => {
     const markup = renderRule([{ days: [2], start: '22:00', end: '02:00' }])
 

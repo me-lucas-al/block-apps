@@ -24,6 +24,7 @@
 .rule__identity { display: flex; align-items: center; gap: var(--space-lg); min-width: 0; }
 .rule__identity > div, .rule__identity > p { display: grid; min-width: 0; overflow-wrap: anywhere; }
 .rule__details { display: grid; gap: var(--space-sm); }
+.rule__today { display: grid; gap: var(--space-xs); min-width: 0; }
 .rule__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)); }
 
 .notice-bar { position: sticky; bottom: calc(4rem + var(--space-sm)); z-index: 1; }

@@ -30,6 +30,27 @@ describe('buildAccountSummary', () => {
     expect(headlineFor([protection])).toBe('Seus bloqueios estão ligados.')
   })
 
+  it('counts the rules that only the iPhone changes', () => {
+    const iphoneRule: BlockRule = {
+      id: 'iosSelection~redes',
+      targetType: 'iosSelection',
+      target: 'redes',
+      mode: 'schedule',
+      windows: [{ days: [3], start: '12:00', end: '13:00' }],
+    }
+
+    const summary = buildAccountSummary([siteRule('a.com', 'always'), iphoneRule], WEDNESDAY_AT_LUNCH)
+
+    expect(summary.headline).toBe('Agora, redes está livre até 13h.')
+    expect(summary.listedRules.map(({ iphoneOnly }) => iphoneOnly)).toEqual([true, false])
+  })
+
+  it('does not claim a blocking while no device is connected', () => {
+    const summary = buildAccountSummary([siteRule('a.com', 'always')], WEDNESDAY_AT_LUNCH, true)
+
+    expect(summary.headline).toBe('Falta instalar o Block Apps em um aparelho.')
+  })
+
   it('says when everything is blocked', () => {
     expect(headlineFor([siteRule('a.com', 'always')])).toBe('Tudo bloqueado agora.')
   })

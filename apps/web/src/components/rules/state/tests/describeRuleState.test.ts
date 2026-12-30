@@ -18,7 +18,7 @@ describe('describeRuleState', () => {
   it('tells until when the rule is open', () => {
     const state = describeRuleState(scheduledRule('12:00', '13:00', [3]), WEDNESDAY_AT_LUNCH)
 
-    expect(state).toEqual({ open: true, changeTime: '13h', summary: 'livre até 13h' })
+    expect(state).toEqual({ open: true, tileText: '13h', summary: 'livre até 13h' })
   })
 
   it('tells when a blocked rule opens later today', () => {
@@ -50,5 +50,46 @@ describe('describeRuleState', () => {
     const windows = [...rule.windows, { days: [3 as const], start: '13:00', end: '14:00' }]
 
     expect(describeRuleState({ ...rule, windows }, WEDNESDAY_AT_LUNCH).summary).toBe('livre até 14h')
+  })
+})
+
+describe('describeRuleState across days', () => {
+  it('keeps a window open past midnight', () => {
+    const rule = scheduledRule('22:00', '02:00', [3])
+    const lateNight = new Date(2026, 11, 30, 23, 30)
+
+    expect(describeRuleState(rule, lateNight)).toEqual({
+      open: true,
+      tileText: '2h',
+      summary: 'livre até amanhã às 2h',
+    })
+  })
+
+  it('follows the later end of overlapping windows', () => {
+    const rule = scheduledRule('12:00', '13:00', [3])
+    const windows = [...rule.windows, { days: [3 as const], start: '12:15', end: '15:00' }]
+
+    expect(describeRuleState({ ...rule, windows }, WEDNESDAY_AT_LUNCH).summary).toBe('livre até 15h')
+  })
+
+  it('gives the date when it only opens on the same weekday of the next week', () => {
+    const state = describeRuleState(scheduledRule('10:00', '11:00', [3]), WEDNESDAY_AT_LUNCH)
+
+    expect(state.summary).toBe('bloqueado, abre quarta-feira, 06/01, às 10h')
+  })
+
+  it('names the day when the open time ends days later', () => {
+    const workDays = [3 as const, 4 as const, 5 as const]
+    const longOpen = {
+      ...scheduledRule('00:00', '23:59', workDays),
+      windows: [
+        { days: workDays, start: '00:00', end: '23:59' },
+        { days: workDays, start: '23:00', end: '01:00' },
+      ],
+    }
+
+    const state = describeRuleState(longOpen, WEDNESDAY_AT_LUNCH)
+
+    expect(state).toEqual({ open: true, tileText: 'livre', summary: 'livre até sábado às 1h' })
   })
 })

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { describeGoogleSignInFailure } from '../login/google/describeGoogleSignInFailure'
+import {
+  describeGoogleSignInFailure,
+  type GoogleSignInFailure,
+} from '../login/google/describeGoogleSignInFailure'
 import { replacePath } from '../routing/navigation'
 import { PATHS } from '../routing/routes'
 import { useServices } from '../services/ServicesContext'
 
-export function useGoogleSignInCompletion(): string | null {
+export function useGoogleSignInCompletion(): GoogleSignInFailure | null {
   const { completeGoogleSignIn } = useServices()
   const completionStarted = useRef(false)
-  const [failureMessage, setFailureMessage] = useState<string | null>(null)
+  const [signInFailure, setSignInFailure] = useState<GoogleSignInFailure | null>(null)
 
   useEffect(() => {
     if (completionStarted.current) return
@@ -16,8 +19,8 @@ export function useGoogleSignInCompletion(): string | null {
     replacePath(PATHS.googleCallback)
     completeGoogleSignIn
       .completeGoogleSignIn(callbackUrl)
-      .catch((failure: unknown) => setFailureMessage(describeGoogleSignInFailure(failure)))
+      .catch((failure: unknown) => setSignInFailure(describeGoogleSignInFailure(failure)))
   }, [completeGoogleSignIn])
 
-  return failureMessage
+  return signInFailure
 }

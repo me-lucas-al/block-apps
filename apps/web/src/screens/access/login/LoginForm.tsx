@@ -5,7 +5,7 @@ import { useFormSubmission } from '../../../hooks/useFormSubmission'
 import { describeSignInFailure } from '../../../login/failures/describeSignInFailure'
 import type { Credentials } from '../../../login/useAccessFlow'
 import { PATHS } from '../../../routing/routes'
-import { GoogleSignInButton } from '../google/GoogleSignInButton'
+import { GoogleSignInOption } from '../google/GoogleSignInOption'
 
 type LoginFormProps = {
   readonly credentials: Credentials
@@ -32,6 +32,7 @@ export function LoginForm(props: LoginFormProps) {
         <div role="status" className="live-region">
           {props.successNotice && <p className="notice notice--success">{props.successNotice}</p>}
         </div>
+        <GoogleSignInOption />
         <TextField
           label="E-mail"
           type="email"
@@ -49,7 +50,6 @@ export function LoginForm(props: LoginFormProps) {
           onTextChange={setPassword}
         />
       </AccessForm>
-      <GoogleSignInButton />
       <div className="access__links row">
         <button type="button" className="button button--text" onClick={props.onForgotPassword}>
           Esqueci a senha

@@ -4,7 +4,7 @@ Uma identidade para site, painel, extensão e aplicativo. Os valores vivem em `p
 
 ## Ideia
 
-O dia é uma faixa fechada, em petróleo. O horário liberado é a **abertura**, em âmbar. A mesma imagem aparece na marca, na faixa do dia e na página de bloqueio.
+O bloqueio é um cadeado, em petróleo. O horário liberado é a **abertura**, em âmbar. A marca é um cadeado aberto com a fechadura em âmbar; a faixa do dia e a página de bloqueio usam o mesmo par de cores. No celular de exemplo da página inicial do site, app bloqueado tem cadeado fechado e app livre fica em âmbar, com a hora em que fecha.
 
 ## Princípios
 
@@ -23,7 +23,7 @@ Fonte única em TypeScript: `packages/design/src`. O CSS (`css/tokens.css`) é g
 | Cores | `--color-ink`, `--color-primary` (claro e escuro) | `lightColors.ink`, `darkColors.ink` |
 | Página de bloqueio | `--shut-field`, `--shut-opening` | `shutColors.field` |
 | Espaço | `--space-xs` (4) a `--space-xxxl` (48) | `spacing.lg` |
-| Raio | `--radius-control` (10), `--radius-card` (16) | `radius.card` |
+| Raio | `--radius-control` (16), `--radius-card` (24), `--radius-pill` (botões no CSS) | `radius.card` |
 | Texto | `--text-caption` (13) a `--text-hero` (44) | `fontSize.body` |
 | Movimento | `--duration-quick`, `--duration-calm`, `--easing` | `motion.quick` |
 | Toque | `--touch-target` (44) | `minimumTouchTarget` |
@@ -42,7 +42,7 @@ Fonte única em TypeScript: `packages/design/src`. O CSS (`css/tokens.css`) é g
 
 Para mudar um valor: edite `packages/design/src` e rode `pnpm --filter @block-apps/design tokens`.
 
-**Tipografia.** Títulos em Familjen Grotesk (19 kB, licença OFL, servida pelo próprio app). Texto e controles na fonte do sistema. No aplicativo, só fonte do sistema.
+**Tipografia.** Títulos, texto e controles em Figtree (19 kB, licença OFL, servida pelo próprio app). No aplicativo, só fonte do sistema.
 
 **Sombra.** Não há: a profundidade vem de `surface` sobre `canvas` com `line`. Diálogos usam `backdrop`.
 

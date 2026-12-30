@@ -1,8 +1,8 @@
 :root {
   color-scheme: light dark;
-  --color-canvas: #edf2f3;
+  --color-canvas: #e4edef;
   --color-surface: #ffffff;
-  --color-sunken: #dfe8eb;
+  --color-sunken: #d3dfe3;
   --color-line: #c3d0d5;
   --color-control-line: #637b86;
   --color-ink: #14262f;
@@ -10,7 +10,7 @@
   --color-primary: #1d4155;
   --color-primary-hover: #122d3c;
   --color-on-primary: #ffffff;
-  --color-primary-soft: #d5e4ea;
+  --color-primary-soft: #c9dee7;
   --color-on-primary-soft: #14303f;
   --color-danger: #a3261b;
   --color-danger-hover: #821c13;
@@ -34,8 +34,8 @@
   --space-xl: 1.5rem;
   --space-xxl: 2rem;
   --space-xxxl: 3rem;
-  --radius-control: 10px;
-  --radius-card: 16px;
+  --radius-control: 16px;
+  --radius-card: 24px;
   --radius-pill: 999px;
   --touch-target: 2.75rem;
   --text-caption: 0.8125rem;
@@ -44,8 +44,8 @@
   --text-title: 1.25rem;
   --text-display: 1.75rem;
   --text-hero: 2.75rem;
-  --font-display: 'Familjen Grotesk', system-ui, sans-serif;
-  --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Figtree', system-ui, sans-serif;
+  --font-body: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   --duration-quick: 140ms;
   --duration-calm: 260ms;

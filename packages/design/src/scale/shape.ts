@@ -1,6 +1,6 @@
 export const radius = {
-  control: 10,
-  card: 16,
+  control: 16,
+  card: 24,
   pill: 999,
 } as const
 

@@ -1,6 +1,6 @@
 const PETROL = '#1d4155'
-const BRAND_COLORS = { shutter: '#dcebf1', opening: '#f5b83d' }
-const MONOCHROME_COLORS = { shutter: '#ffffff', opening: '#ffffff' }
+const BRAND_COLORS = { lock: '#e4edef', keyhole: '#f5b83d' }
+const MONOCHROME_COLORS = { lock: '#ffffff', keyhole: 'none' }
 const EXTENSION_SIZES = [16, 32, 48, 128]
 
 const extensionIcons = EXTENSION_SIZES.map((size) => ({

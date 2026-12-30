@@ -1,55 +1,23 @@
 .hero {
-  --color-primary: var(--shut-ink);
-  --color-primary-hover: var(--shut-muted-ink);
-  --color-on-primary: var(--shut-field);
-  --color-muted-ink: var(--shut-muted-ink);
-  --color-ink: var(--shut-ink);
-  --color-sunken: transparent;
-  --color-blocked: color-mix(in srgb, var(--shut-muted-ink) 26%, var(--shut-field));
-  --color-opening: var(--shut-opening);
-  --color-opening-soft: var(--shut-opening);
-  --color-on-opening-soft: var(--shut-on-opening);
-
-  background: var(--shut-field);
-  color: var(--shut-ink);
-}
-
-.hero__content {
   display: grid;
-  gap: var(--space-xxxl);
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: var(--space-xxl) var(--space-lg) var(--space-xxxl);
-}
-
-.hero h1 { font-size: clamp(2.125rem, 1.4rem + 3.2vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; }
-.hero h1 span { display: block; color: var(--shut-muted-ink); }
-
-.hero__pitch { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-lg); }
-.hero__pitch .button { padding-inline: var(--space-xxl); font-size: var(--text-body); }
-.hero__lead { max-width: 34rem; font-size: 1.125rem; }
-
-.example-week { min-width: 0; margin: 0; }
-
-.example-week__caption {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-  margin-bottom: var(--space-lg);
+  gap: var(--space-xxxl);
+  width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg) 0;
 }
 
-.example-week .badge { font-variant-numeric: tabular-nums; }
-.example-week .badge:not(.badge--opening) { border: 1px solid var(--shut-muted-ink); }
-.example-week .day-strip { height: 1.75rem; border-radius: var(--radius-control); }
-.example-week .week { gap: var(--space-sm); }
+.hero h1 { font-size: clamp(2.875rem, 1.5rem + 5.2vw, 4.75rem); line-height: 1; letter-spacing: -0.035em; }
+
+.hero__pitch { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-xl); }
+.hero__lead { max-width: 30rem; font-size: 1.25rem; text-wrap: pretty; }
+.hero__sign-up { min-height: 3.625rem; padding-inline: var(--space-xxl); font-size: 1.125rem; }
 
 @media (min-width: 48rem) {
-  .hero__content { padding: calc(1.5 * var(--space-xxxl)) var(--space-xl); }
+  .hero { padding: var(--space-xxl) var(--space-xl) var(--space-lg); }
 }
 
 @media (min-width: 62rem) {
-  .hero__content { grid-template-columns: 1.05fr 1fr; align-items: center; }
-  .example-week .day-strip { height: 2.25rem; }
+  .hero { grid-template-columns: minmax(0, 1fr) 23rem; column-gap: calc(1.5 * var(--space-xxxl)); }
 }

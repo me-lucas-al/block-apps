@@ -11,7 +11,7 @@ export function emitFontLicensePlugin() {
     generateBundle(this: LicenseEmitter) {
       this.emitFile({
         type: 'asset',
-        fileName: 'assets/familjen-grotesk-OFL.txt',
+        fileName: 'assets/figtree-OFL.txt',
         source: readFileSync(LICENSE_FILE, 'utf8'),
       })
     },

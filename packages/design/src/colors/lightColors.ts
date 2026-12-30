@@ -1,9 +1,9 @@
 import type { ColorTokens } from './ColorTokens'
 
 export const lightColors: ColorTokens = {
-  canvas: '#edf2f3',
+  canvas: '#e4edef',
   surface: '#ffffff',
-  sunken: '#dfe8eb',
+  sunken: '#d3dfe3',
   line: '#c3d0d5',
   controlLine: '#637b86',
   ink: '#14262f',
@@ -11,7 +11,7 @@ export const lightColors: ColorTokens = {
   primary: '#1d4155',
   primaryHover: '#122d3c',
   onPrimary: '#ffffff',
-  primarySoft: '#d5e4ea',
+  primarySoft: '#c9dee7',
   onPrimarySoft: '#14303f',
   danger: '#a3261b',
   dangerHover: '#821c13',

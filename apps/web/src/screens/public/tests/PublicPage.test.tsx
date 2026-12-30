@@ -12,7 +12,7 @@ function renderPublicPage(routeName: PublicRouteName, publicLinks = NO_LINKS): s
 
 describe('PublicPage', () => {
   it.each([
-    ['home', 'O resto da semana fica bloqueado'],
+    ['home', 'Seu celular, com hora para abrir'],
     ['privacy', 'Política de privacidade'],
     ['terms', 'Termos de uso'],
     ['accountDeletion', 'Como excluir a conta'],
@@ -23,6 +23,10 @@ describe('PublicPage', () => {
 
     expect(markup).toContain(expectedText)
     expect(markup).not.toContain('mailto:')
+  })
+
+  it('describes the example phone to screen readers', () => {
+    expect(renderPublicPage('home')).toContain('Instagram livre até as 13h e os outros apps bloqueados')
   })
 
   it('shows the store links only when they exist', () => {

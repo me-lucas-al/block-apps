@@ -16,7 +16,7 @@ export function TotpQrCode({ email, secret }: Props) {
     let cancelled = false
     setQrImage(null)
     const authenticatorUri = buildTotpUri(email, secret, AUTHENTICATOR_ISSUER)
-    QRCode.toDataURL(authenticatorUri, { margin: 1, width: 192 }).then(
+    QRCode.toDataURL(authenticatorUri, { margin: 4, width: 192 }).then(
       (image) => {
         if (!cancelled) setQrImage(image)
       },

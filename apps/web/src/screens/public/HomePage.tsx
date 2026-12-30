@@ -14,9 +14,9 @@ export function HomePage({ stores }: HomePageProps) {
   return (
     <div className="home">
       <HomeHero />
+      <WaitingTime />
       <HowItWorks stores={stores} />
       <BlockingTargets />
-      <WaitingTime />
       <GoodToKnow />
       <StartNow />
     </div>

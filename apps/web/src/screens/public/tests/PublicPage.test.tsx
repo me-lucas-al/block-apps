@@ -25,6 +25,10 @@ describe('PublicPage', () => {
     expect(markup).not.toContain('mailto:')
   })
 
+  it('describes the example phone to screen readers', () => {
+    expect(renderPublicPage('home')).toContain('Instagram livre até as 13h e os outros apps bloqueados')
+  })
+
   it('shows the store links only when they exist', () => {
     const stores = [{ storeName: 'Google Play', url: 'https://play.test/app' }]
 

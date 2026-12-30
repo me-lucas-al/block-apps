@@ -19,7 +19,7 @@
 
 .shortcut:hover { border-color: var(--color-primary); }
 .shortcut .navigation-icon { color: var(--color-primary); }
-.shortcut__title { font: 600 var(--text-title) / 1.2 var(--font-display); }
+.shortcut__title { font: 700 var(--text-title) / 1.2 var(--font-display); }
 .shortcut .muted { grid-column: 1 / -1; }
 
 .password-form { max-width: 24rem; }

@@ -1,7 +1,7 @@
 .rules-screen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); }
 
 .rule-group { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
-.rule-group h2 .badge { vertical-align: middle; font-family: var(--font-body); letter-spacing: 0; }
+.rule-group h2 .badge { vertical-align: middle; letter-spacing: 0; }
 
 .rule-list {
   background: var(--color-surface);
@@ -19,7 +19,7 @@
 .rule + .rule { border-top: 1px solid var(--color-line); }
 .rule[aria-busy='true'] { opacity: 0.6; }
 
-.rule__name { overflow-wrap: anywhere; font-family: var(--font-body); letter-spacing: 0; line-height: 1.4; }
+.rule__name { overflow-wrap: anywhere; font-weight: 700; letter-spacing: 0; line-height: 1.4; }
 .rule__details { display: grid; gap: var(--space-sm); }
 .rule__actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin: 0 calc(-1 * var(--space-sm)) calc(-1 * var(--space-sm)); }
 .rule__actions .button--quiet { margin: 0 var(--space-sm) var(--space-sm); }

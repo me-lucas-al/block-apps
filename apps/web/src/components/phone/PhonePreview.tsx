@@ -1,8 +1,10 @@
 import { EXAMPLE_APPS } from './exampleApps'
 import { PhoneApp } from './PhoneApp'
 
-const PHONE_DESCRIPTION =
-  'Exemplo de celular às 12h24 de uma quarta-feira: Instagram livre até as 13h e os outros apps bloqueados.'
+const OPEN_APPS_TEXT = EXAMPLE_APPS.filter(({ closingHour }) => closingHour)
+  .map(({ name, closingHour }) => `${name} livre até as ${closingHour}`)
+  .join(', ')
+const PHONE_DESCRIPTION = `Exemplo de celular às 12h24 de uma quarta-feira: ${OPEN_APPS_TEXT} e os outros apps bloqueados.`
 
 export function PhonePreview() {
   return (

@@ -19,5 +19,5 @@
 }
 
 @media (min-width: 62rem) {
-  .hero { grid-template-columns: minmax(0, 1fr) auto; column-gap: calc(1.5 * var(--space-xxxl)); }
+  .hero { grid-template-columns: minmax(0, 1fr) 23rem; column-gap: calc(1.5 * var(--space-xxxl)); }
 }

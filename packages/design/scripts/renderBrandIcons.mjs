@@ -22,11 +22,11 @@ function findBrowser() {
   return browserPath
 }
 
-function paintMark({ shutter, opening }) {
+function paintMark({ lock, keyhole }) {
   return MARK_SVG.replace(/<style>[\s\S]*?<\/style>/, '')
     .replace('<svg ', '<svg width="1024" height="1024" ')
-    .replaceAll('class="shutter"', `fill="${shutter}"`)
-    .replaceAll('class="opening"', `fill="${opening}"`)
+    .replaceAll('class="lock"', `fill="${lock}"`)
+    .replaceAll('class="keyhole"', `fill="${keyhole}"`)
 }
 
 async function drawIconsInPage(icons) {

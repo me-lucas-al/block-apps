@@ -1,10 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <style>
-    .shutter { fill: #1d4155 }
-    .opening { fill: #f5b83d }
-    @media (prefers-color-scheme: dark) { .shutter { fill: #6f9fb6 } }
+    .lock { fill: #1d4155 }
+    .keyhole { fill: #f5b83d }
+    @media (prefers-color-scheme: dark) { .lock { fill: #e4edef } }
   </style>
-  <path class="shutter" d="M3 0H2a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1Z" />
-  <path class="opening" d="M4 0h2v10H4Z" />
-  <path class="shutter" d="M7 0h1a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7Z" />
+  <path class="lock" fill-rule="evenodd" d="M22.5 44V28a27.5 27.5 0 0 1 55 0v2a6.5 6.5 0 0 1-13 0v-2a14.5 14.5 0 0 0-29 0v16H74a16 16 0 0 1 16 16v24a16 16 0 0 1-16 16H26a16 16 0 0 1-16-16V60a16 16 0 0 1 12.5-15.6ZM50 60a6.5 6.5 0 0 0-6.5 6.5v11a6.5 6.5 0 0 0 13 0v-11A6.5 6.5 0 0 0 50 60Z" />
+  <path class="keyhole" d="M50 59.4a7.1 7.1 0 0 0-7.1 7.1v11a7.1 7.1 0 0 0 14.2 0v-11A7.1 7.1 0 0 0 50 59.4Z" />
 </svg>

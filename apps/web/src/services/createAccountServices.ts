@@ -3,7 +3,9 @@ import {
   HttpAccountGateway,
   type HttpApiClient,
   HttpDeviceRepository,
+  HttpProfilePhotoGateway,
   type LocalUserSession,
+  type ProfilePhotoGateway,
   type ReportedDeviceReader,
 } from '@block-apps/api'
 import { DeleteOwnAccountUseCase } from '../account/deletion/DeleteOwnAccountUseCase'
@@ -14,6 +16,7 @@ import { EndLostSessionUseCase } from '../session/EndLostSessionUseCase'
 
 export type AccountServices = {
   readonly deviceReader: ReportedDeviceReader
+  readonly profilePhoto: ProfilePhotoGateway
   readonly deleteOwnAccount: DeleteOwnAccountUseCase
   readonly leaveDeletedAccount: LeaveDeletedAccountUseCase
   readonly endLostSession: EndLostSessionUseCase
@@ -31,6 +34,7 @@ export function createAccountServices(
   )
   return {
     deviceReader: new HttpDeviceRepository(apiClient),
+    profilePhoto: new HttpProfilePhotoGateway(apiClient),
     deleteOwnAccount: new DeleteOwnAccountUseCase(new HttpAccountGateway(apiClient), userSession),
     leaveDeletedAccount,
     endLostSession: new EndLostSessionUseCase({ leaveDeletedAccount, userSession, reloadSession }),

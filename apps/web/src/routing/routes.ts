@@ -38,7 +38,7 @@ const PAGE_TITLES: Readonly<Record<RouteName, string>> = {
   account: 'Sua conta · Block Apps',
   rules: 'Regras · Block Apps',
   accountDevices: 'Aparelhos · Block Apps',
-  accountSettings: 'Configurações da conta · Block Apps',
+  accountSettings: 'Perfil · Block Apps',
   notFound: 'Página não encontrada · Block Apps',
 }
 

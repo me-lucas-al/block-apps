@@ -31,7 +31,7 @@ Nada foi testado em celular real, com a extensão instalada, nem com o login rea
 - [x] Criar o environment `production` no GitHub com revisor e restrição de branch, e cadastrar os secrets do deploy.
 - [x] Publicar o painel e o site pelo `release.yml`.
 - [ ] Aprovar o deploy da #132 e confirmar, no site, que uma regra pode ser criada.
-- [ ] Conferir se o domínio de e-mail aparece como verificado no SES, pedir a saída do sandbox e, depois da aprovação, mudar `SEND_EMAIL_WITH_SES` para `true`. Até lá o Cognito envia cerca de 50 e-mails por dia.
+- [ ] Conferir se o domínio de e-mail aparece como verificado no SES, pedir a saída do sandbox e, depois da aprovação, mudar `SEND_EMAIL_WITH_SES` para `true`, o que também liga os e-mails do Block Apps: publique o site antes, num release anterior. Até lá o Cognito envia cerca de 50 e-mails por dia.
 - [ ] Cadastrar `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no environment `production`. Sem eles o login com Google não funciona.
 
 ## 3. Contas e materiais

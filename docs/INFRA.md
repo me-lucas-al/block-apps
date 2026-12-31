@@ -124,7 +124,7 @@ e só então limpe `initial_admin_email`.
 
 A função `<prefixo>-custom-message` escreve os e-mails de código do cadastro, do reenvio e da troca de senha. Ela só é criada e ligada ao user pool quando o envio é pelo SES, porque o Cognito só aceita assunto e HTML próprios nesse caso: em produção, `send_email_with_ses = true` (variável `SEND_EMAIL_WITH_SES` do environment); no `dev`, `ses_identity_arn` preenchido. Sem isso, seguem os e-mails padrão do Cognito.
 
-O logo é o arquivo `email-mark.png` do site, gerado por `node packages/design/scripts/renderBrandIcons.mjs`. Publique o site antes de ligar o envio, ou o e-mail chega sem a imagem (o nome "Block Apps" continua). Os demais e-mails (convite de administrador e verificação de atributo) continuam com o texto do Cognito.
+O logo é o arquivo `email-mark.png` do site, gerado por `node packages/design/scripts/renderBrandIcons.mjs`. Publique o site num release anterior ao que liga o envio, ou o e-mail chega sem a imagem (o nome "Block Apps" continua). Ao desligar o envio, confira no `plan` que o user pool é atualizado antes de a função ser apagada. Os demais e-mails (convite de administrador e verificação de atributo) continuam com o texto do Cognito.
 
 ## Login com Google
 

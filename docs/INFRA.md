@@ -167,6 +167,10 @@ Opcionais, só para o site: as variáveis `CHROME_STORE_URL`, `EDGE_STORE_URL`, 
 
 O `Terraform Plan` das PRs é do `dev`, também lista só recursos e ações, e se pula sozinho sem o secret `AWS_ROLE_ARN` no nível do repositório. Não crie esse secret no repositório com a role de produção: ela só aceita o environment.
 
+### Conferir o plan antes do release
+
+O `release.yml` planeja e aplica em seguida, sem pausa para revisar. Para ver antes o que mudaria, rode o workflow **Production Plan** (Actions > Production Plan > Run workflow, na `main`) e aprove o environment `production`. Ele só executa `terraform plan` e escreve no resumo da execução as ações, os nomes dos recursos e, nas atualizações, os atributos que mudam, sem valores. A linha `WARNING` avisa quando algum recurso seria apagado ou recriado. O release planeja de novo ao rodar: se algo mudar na conta nesse intervalo, o resultado pode ser outro.
+
 ### Ordem segura ao publicar a restrição por client das rotas /admin
 
 1. Rode o `terraform apply` primeiro. Ele cria a variável `ADMIN_CLIENT_ID` da função `admin` e o segundo authorizer JWT (`cognito-jwt-admin`, com audiência só do client do painel) nas rotas `/admin/{proxy+}`.

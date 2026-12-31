@@ -1,0 +1,92 @@
+name: Production Plan
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: production-plan
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Package backend Lambda
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @block-apps/backend package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lambda-backend
+          path: packages/backend/dist/lambda.zip
+
+  plan:
+    name: Plan production without applying
+    needs: [package]
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    if: github.repository == 'me-lucas-al/block-apps' && github.ref == 'refs/heads/main'
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      TF_VAR_hosted_domain_prefix: ${{ vars.HOSTED_DOMAIN_PREFIX }}
+      TF_VAR_google_client_id: ${{ vars.GOOGLE_CLIENT_ID }}
+      TF_VAR_google_client_secret: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+      TF_VAR_initial_admin_email: ${{ secrets.INITIAL_ADMIN_EMAIL }}
+      TF_VAR_alarm_email: ${{ secrets.ALARM_EMAIL }}
+      TF_VAR_root_domain: ${{ secrets.ROOT_DOMAIN }}
+      TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+      TF_VAR_send_email_with_ses: ${{ vars.SEND_EMAIL_WITH_SES || 'false' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      TF_VAR_extension_ids: ${{ vars.EXTENSION_IDS || '[]' }}
+      TF_VAR_firefox_redirect_urls: ${{ vars.FIREFOX_REDIRECT_URLS || '[]' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: lambda-backend
+          path: packages/backend/dist
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: sa-east-1
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.11.0
+          terraform_wrapper: false
+      - name: Require production secrets
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          for variable_name in TF_STATE_BUCKET CLOUDFLARE_API_TOKEN TF_VAR_cloudflare_zone_id TF_VAR_root_domain TF_VAR_initial_admin_email TF_VAR_alarm_email TF_VAR_hosted_domain_prefix; do
+            test -n "${!variable_name}" || { echo "Missing production setting: $variable_name"; exit 1; }
+          done
+      - name: Terraform init
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          terraform -chdir=infra/environments/production init -input=false \
+            -backend-config="bucket=$TF_STATE_BUCKET" \
+            -backend-config="region=sa-east-1" \
+            -backend-config="key=block-apps/production/terraform.tfstate" \
+            -backend-config="use_lockfile=true"
+      - name: Terraform plan
+        run: terraform -chdir=infra/environments/production plan -input=false -lock=false -no-color -out=preview.tfplan > /dev/null
+      - name: List planned changes without values
+        run: |
+          set -o pipefail
+          terraform -chdir=infra/environments/production show -json preview.tfplan |
+            node scripts/listPlannedChanges.mjs | tee planned-changes.txt
+          { echo '```'; cat planned-changes.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

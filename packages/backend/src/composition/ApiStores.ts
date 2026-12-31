@@ -5,6 +5,7 @@ import type { PendingChangeStore } from '../cooldown/contracts/PendingChangeStor
 import type { DnsSettingsStore } from '../dns/contracts/DnsSettingsStore'
 import type { DnsTokenLookup } from '../dns/contracts/DnsTokenLookup'
 import type { DeviceStore } from '../devices/contracts/DeviceStore'
+import type { RuleProtectionStore } from '../rule-protection/contracts/RuleProtectionStore'
 import type { BlockRuleStore } from '../rules/contracts/BlockRuleStore'
 import type { RuleCountStore } from '../rules/contracts/RuleCountStore'
 
@@ -18,4 +19,5 @@ export type ApiStores = {
   readonly dnsSettingsStore: DnsSettingsStore
   readonly dnsTokenLookup: DnsTokenLookup
   readonly deletedAccountStore: DeletedAccountStore
+  readonly ruleProtectionStore: RuleProtectionStore
 }

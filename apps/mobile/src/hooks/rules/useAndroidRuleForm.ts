@@ -1,4 +1,4 @@
-import { describeApiFailure, type NewBlockRule } from '@block-apps/api'
+import { describeApiFailure, isRuleProtectionCancelled, type NewBlockRule } from '@block-apps/api'
 import { BLANK_WINDOW, type BlockMode, type TimeWindow } from '@block-apps/core'
 import { useState } from 'react'
 import type { RuleKind } from '../../components/rules/form/RuleKindSelector'
@@ -33,7 +33,7 @@ export function useAndroidRuleForm({ createRule, closeForm }: AndroidRuleFormDep
       await createRule(draft.rule)
       closeForm()
     } catch (failure: unknown) {
-      setError(describeApiFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setError(describeApiFailure(failure))
     }
   }
 

@@ -3,6 +3,7 @@ import type {
   Authenticator,
   BlockRuleRepository,
   PendingRuleChangeRepository,
+  RuleProtectionCoordinator,
   UserSession,
 } from '@block-apps/api'
 import type { TargetType } from '@block-apps/core'
@@ -30,6 +31,7 @@ export type Services = {
   readonly accountGateway: AccountGateway
   readonly ruleRepository: BlockRuleRepository
   readonly pendingRuleChanges: PendingRuleChangeRepository
+  readonly ruleProtection: RuleProtectionCoordinator
   readonly blocker: BlockerPort
   readonly protection: ProtectionPort
   readonly disclosureUseCases: DisclosureUseCases
@@ -62,6 +64,7 @@ export function createServices(): Services {
     accountGateway: mobile.accountGateway,
     ruleRepository: mobile.ruleRepository,
     pendingRuleChanges: mobile.pendingRuleChanges,
+    ruleProtection: mobile.ruleProtection,
     blocker: adapters.blocker,
     protection: adapters.protection,
     disclosureUseCases: createDisclosureUseCases(adapters.protection, mobile.disclosureConsentStore),

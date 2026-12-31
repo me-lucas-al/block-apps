@@ -1,4 +1,4 @@
-import type { NewBlockRule } from '@block-apps/api'
+import { isRuleProtectionCancelled, type NewBlockRule } from '@block-apps/api'
 import type { BlockRule, PendingRuleChange, RuleSchedule } from '@block-apps/core'
 import { useState } from 'react'
 import { describeRemovalOutcome, describeUpdateOutcome } from '../../rules/changes/describeRequestOutcome'
@@ -28,6 +28,7 @@ export function useRuleChanges(changeRulesThenReload: ChangeRulesThenReload) {
     try {
       await change()
     } catch (failure) {
+      if (isRuleProtectionCancelled(failure)) return
       announceFailure(failure)
     }
   }

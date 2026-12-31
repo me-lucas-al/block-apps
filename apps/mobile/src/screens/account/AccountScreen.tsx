@@ -1,5 +1,6 @@
 import { spacing } from '@block-apps/design'
 import { StyleSheet, Text, View } from 'react-native'
+import { RuleProtectionSection } from '../../components/account/rule-protection/RuleProtectionSection'
 import { FormScreen } from '../../components/layout/FormScreen'
 import { Button } from '../../components/ui/button/Button'
 import { useDeleteAccount } from '../../hooks/session/useDeleteAccount'
@@ -27,6 +28,7 @@ export function AccountScreen({ email, onBack }: AccountScreenProps) {
         </View>
         <Button label="Sair" variant="secondary" disabled={deleting} onPress={() => void signOut()} />
       </View>
+      <RuleProtectionSection />
       <Button
         label={deleting ? 'Excluindo…' : 'Excluir conta'}
         variant="danger"

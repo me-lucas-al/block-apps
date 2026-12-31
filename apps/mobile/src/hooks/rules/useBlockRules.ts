@@ -1,4 +1,4 @@
-import type { NewBlockRule } from '@block-apps/api'
+import { isRuleProtectionCancelled, type NewBlockRule } from '@block-apps/api'
 import type { BlockRule } from '@block-apps/core'
 import { useState } from 'react'
 import { describeAppFailure } from '../../errors/describeAppFailure'
@@ -8,16 +8,22 @@ import { useRuleList } from './useRuleList'
 export type BlockRulesState = ReturnType<typeof useBlockRules>
 
 export function useBlockRules() {
-  const { ruleRepository, pendingRuleChanges, groupSelection, selectionRemovalHolder } = useServices()
+  const {
+    ruleRepository,
+    pendingRuleChanges,
+    ruleProtection,
+    groupSelection,
+    selectionRemovalHolder,
+  } = useServices()
   const { reloadRules, reloadError, ...ruleList } = useRuleList()
   const [changeError, setChangeError] = useState<string | null>(null)
 
   const changeRulesThenReload = async (change: () => Promise<unknown>) => {
     setChangeError(null)
     try {
-      await change()
+      await ruleProtection.runProtected(change)
     } catch (failure: unknown) {
-      setChangeError(describeAppFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setChangeError(describeAppFailure(failure))
       throw failure
     }
     await reloadRules()
@@ -39,12 +45,14 @@ export function useBlockRules() {
 
   const holdSelectionRemoval = async (rule: BlockRule): Promise<boolean> => {
     try {
-      const change = await selectionRemovalHolder.holdRemovalOf(rule)
+      const change = await ruleProtection.runProtected(() =>
+        selectionRemovalHolder.holdRemovalOf(rule),
+      )
       await keepOrCancelHold(rule.id, change.effectiveAt)
       await reloadRules()
       return true
     } catch (failure: unknown) {
-      setChangeError(describeAppFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setChangeError(describeAppFailure(failure))
       return false
     }
   }

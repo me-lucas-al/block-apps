@@ -6,11 +6,19 @@ import { respondToNotFound } from '../errors/respondToNotFound'
 import { createDnsRoutes } from '../routes/createDnsRoutes'
 import { createDevicesRoutes } from '../routes/createDevicesRoutes'
 import { createPendingChangesRoutes } from '../routes/createPendingChangesRoutes'
+import { createRuleProtectionRoutes } from '../routes/createRuleProtectionRoutes'
 import { createRulesRoutes } from '../routes/createRulesRoutes'
 import type { ApiEnv } from './ApiEnv'
 import type { ApiUseCases } from './ApiUseCases'
 
-const PROTECTED_PATHS = ['/rules/*', '/pending-changes/*', '/devices/*', '/dns/*']
+const PROTECTED_PATHS = [
+  '/rules/*',
+  '/pending-changes/*',
+  '/devices/*',
+  '/dns/*',
+  '/rule-protection',
+  '/rule-protection/*',
+]
 
 export function createApiApp(useCases: ApiUseCases) {
   const app = new Hono<ApiEnv>()
@@ -27,6 +35,7 @@ export function createApiApp(useCases: ApiUseCases) {
   app.route('/pending-changes', createPendingChangesRoutes(useCases))
   app.route('/devices', createDevicesRoutes(useCases))
   app.route('/dns', createDnsRoutes(useCases))
+  app.route('/rule-protection', createRuleProtectionRoutes(useCases))
 
   return app
 }

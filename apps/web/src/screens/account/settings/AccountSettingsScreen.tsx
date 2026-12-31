@@ -1,5 +1,6 @@
 import { DeleteAccountSection } from './DeleteAccountSection'
 import { PasswordSection } from './PasswordSection'
+import { RuleProtectionSection } from './rule-protection/RuleProtectionSection'
 
 type AccountSettingsScreenProps = {
   readonly email: string
@@ -14,6 +15,7 @@ export function AccountSettingsScreen({ email, onSessionLost }: AccountSettingsS
         <h2>E-mail</h2>
         <p>{email}</p>
       </section>
+      <RuleProtectionSection />
       <PasswordSection email={email} onSessionLost={onSessionLost} />
       <DeleteAccountSection email={email} onSessionLost={onSessionLost} />
     </div>

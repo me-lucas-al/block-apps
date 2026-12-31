@@ -1,4 +1,5 @@
 import { LoginForm } from './components/auth/LoginForm'
+import { RuleProtectionPromptModal } from './components/account/rule-protection/RuleProtectionPromptModal'
 import { AccountMenu } from './components/layout/AccountMenu'
 import { BrandName } from './components/layout/BrandName'
 import { RulesPanel } from './components/rules/list/RulesPanel'
@@ -31,6 +32,7 @@ export function App() {
       </header>
       <HostAccessWarning />
       <IncognitoWarning />
+      <RuleProtectionPromptModal />
       <RulesPanel />
     </main>
   )

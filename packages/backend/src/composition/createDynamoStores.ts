@@ -6,6 +6,7 @@ import { DynamoDnsSettingsStore } from '../storage/dynamodb/dns/DynamoDnsSetting
 import { DynamoDnsTokenLookup } from '../storage/dynamodb/dns/DynamoDnsTokenLookup'
 import { DynamoRuleCountStore } from '../storage/dynamodb/rules/count/DynamoRuleCountStore'
 import { DynamoBlockRuleStore } from '../storage/dynamodb/rules/DynamoBlockRuleStore'
+import { DynamoRuleProtectionStore } from '../storage/dynamodb/rule-protection/DynamoRuleProtectionStore'
 import { DynamoCooldownSettingsStore } from '../storage/dynamodb/settings/DynamoCooldownSettingsStore'
 import type { TableContext } from '../storage/dynamodb/TableContext'
 import type { ApiStores } from './ApiStores'
@@ -21,5 +22,6 @@ export function createDynamoStores(context: TableContext): ApiStores {
     dnsSettingsStore: new DynamoDnsSettingsStore(context),
     dnsTokenLookup: new DynamoDnsTokenLookup(context),
     deletedAccountStore: new DynamoDeletedAccountStore(context),
+    ruleProtectionStore: new DynamoRuleProtectionStore(context),
   }
 }

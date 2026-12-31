@@ -10,6 +10,12 @@ import type { EnsureDnsProfileUseCase } from '../../dns/use-cases/EnsureDnsProfi
 import type { RotateDnsTokenUseCase } from '../../dns/use-cases/RotateDnsTokenUseCase'
 import type { ListDevicesUseCase } from '../../devices/use-cases/ListDevicesUseCase'
 import type { ReportDeviceStatusUseCase } from '../../devices/use-cases/ReportDeviceStatusUseCase'
+import type { ChangeRuleProtectionPasswordUseCase } from '../../rule-protection/use-cases/ChangeRuleProtectionPasswordUseCase'
+import type { DisableRuleProtectionUseCase } from '../../rule-protection/use-cases/DisableRuleProtectionUseCase'
+import type { EnableRuleProtectionUseCase } from '../../rule-protection/use-cases/EnableRuleProtectionUseCase'
+import type { ReadRuleProtectionUseCase } from '../../rule-protection/use-cases/ReadRuleProtectionUseCase'
+import type { RecoverRuleProtectionPasswordUseCase } from '../../rule-protection/use-cases/RecoverRuleProtectionPasswordUseCase'
+import type { VerifyRuleProtectionPasswordUseCase } from '../../rule-protection/use-cases/VerifyRuleProtectionPasswordUseCase'
 import type { CreateBlockRuleUseCase } from '../../rules/use-cases/CreateBlockRuleUseCase'
 import type { ListBlockRulesUseCase } from '../../rules/use-cases/ListBlockRulesUseCase'
 
@@ -28,4 +34,10 @@ export type ApiUseCases = {
   readonly ensureDnsProfile: EnsureDnsProfileUseCase
   readonly rotateDnsToken: RotateDnsTokenUseCase
   readonly buildDnsProfile: BuildDnsProfileUseCase
+  readonly readRuleProtection: ReadRuleProtectionUseCase
+  readonly enableRuleProtection: EnableRuleProtectionUseCase
+  readonly disableRuleProtection: DisableRuleProtectionUseCase
+  readonly changeRuleProtectionPassword: ChangeRuleProtectionPasswordUseCase
+  readonly recoverRuleProtectionPassword: RecoverRuleProtectionPasswordUseCase
+  readonly verifyRuleProtectionPassword: VerifyRuleProtectionPasswordUseCase
 }

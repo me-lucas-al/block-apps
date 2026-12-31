@@ -5,7 +5,10 @@ import {
   HttpBlockRuleRepository,
   HttpDeviceRepository,
   HttpPendingRuleChangeRepository,
+  HttpRuleProtectionGateway,
   LocalUserSession,
+  RuleProtectionCoordinator,
+  RuleProtectionPasswordCarrier,
 } from '@block-apps/api'
 import { ChromeSessionStorage } from './chrome/storage/ChromeSessionStorage'
 import { readExtensionConfig } from './readExtensionConfig'
@@ -25,6 +28,7 @@ export function createExtensionServices() {
     session,
   )
 
+  const ruleProtectionCarrier = new RuleProtectionPasswordCarrier()
   const http = new HttpApiClient({
     baseUrl: config.apiUrl,
     getToken: async () => session.currentIdToken(),
@@ -32,6 +36,7 @@ export function createExtensionServices() {
       const refreshed = await authenticator.refreshSession()
       return refreshed?.idToken ?? null
     },
+    getExtraHeaders: () => ruleProtectionCarrier.readHeaders(),
   })
 
   return {
@@ -43,5 +48,9 @@ export function createExtensionServices() {
     pendingRuleChanges: new HttpPendingRuleChangeRepository(http),
     deviceRepository: new HttpDeviceRepository(http),
     accountGateway: new HttpAccountGateway(http),
+    ruleProtection: new RuleProtectionCoordinator(
+      new HttpRuleProtectionGateway(http),
+      ruleProtectionCarrier,
+    ),
   }
 }

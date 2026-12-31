@@ -31,6 +31,7 @@ export function renderRulesPanel(listRules: () => Promise<BlockRule[]>) {
       requestRemoval: async () => PENDING_REMOVAL,
     },
     background: { notifyRulesChanged: () => {} },
+    ruleProtection: { runProtected: <T,>(action: () => Promise<T>) => action() },
   } as unknown as Services
 
   return render(

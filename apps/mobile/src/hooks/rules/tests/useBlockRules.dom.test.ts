@@ -23,6 +23,7 @@ const services = vi.hoisted(() => {
     },
     rulesSync: { push: async () => undefined },
     userSession: { currentUserId: async () => 'account-1' },
+    ruleProtection: { runProtected: <T,>(action: () => Promise<T>) => action() },
   }
 })
 

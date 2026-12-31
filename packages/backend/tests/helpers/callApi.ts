@@ -6,6 +6,7 @@ export type ApiCall = {
   readonly method: string
   readonly path: string
   readonly body?: unknown
+  readonly headers?: Record<string, string>
   readonly userId?: string | null
   readonly groups?: string[]
   readonly clientClaims?: TokenClaimOverrides
@@ -25,7 +26,7 @@ export async function callRawApi(app: Hono<ApiEnv>, call: ApiCall): Promise<RawA
     call.path,
     {
       method: call.method,
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...call.headers },
       body: call.body === undefined ? undefined : JSON.stringify(call.body),
     },
     buildLambdaBindings(userId, call.groups, call.clientClaims),

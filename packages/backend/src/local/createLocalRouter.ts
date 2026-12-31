@@ -23,7 +23,7 @@ export function createLocalRouter(
   router.use(
     cors({
       origin: (origin) => (isAllowedLocalOrigin(origin, options.allowedOrigins) ? origin : null),
-      allowHeaders: ['authorization', 'content-type'],
+      allowHeaders: ['authorization', 'content-type', 'x-rule-protection-password'],
       allowMethods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     }),
   )

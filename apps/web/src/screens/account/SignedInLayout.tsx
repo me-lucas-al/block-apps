@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { RuleProtectionPromptDialog } from '../../components/rules/protection/RuleProtectionPromptDialog'
 import { useSignOut } from '../../hooks/useSignOut'
 import type { SignedInRouteName } from '../../routing/routes'
 import { AccountNavigation } from './navigation/AccountNavigation'
@@ -27,6 +28,7 @@ export function SignedInLayout({ email, routeName, children }: SignedInLayoutPro
         </div>
       </div>
       <div className="account__page">{children}</div>
+      <RuleProtectionPromptDialog />
     </div>
   )
 }

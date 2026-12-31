@@ -1,4 +1,4 @@
-import type { NewBlockRule } from '@block-apps/api'
+import { isRuleProtectionCancelled, type NewBlockRule } from '@block-apps/api'
 import { BLANK_WINDOW, type BlockMode, type TimeWindow } from '@block-apps/core'
 import { useState } from 'react'
 import { describeAppFailure } from '../../errors/describeAppFailure'
@@ -37,7 +37,7 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
       if (outcome === 'notAuthorized') setError(ruleErrorMessage('not-authorized'))
       setAppsChosen(await hasChosenApps(groupSelection, draft.ruleId))
     } catch (failure) {
-      setError(describeAppFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setError(describeAppFailure(failure))
     }
   }
 
@@ -52,7 +52,7 @@ export function useIosGroupRuleForm(dependencies: IosGroupRuleFormDependencies) 
       await createGroupRule(draft.rule)
       closeForm()
     } catch (failure) {
-      setError(describeAppFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setError(describeAppFailure(failure))
     }
   }
 

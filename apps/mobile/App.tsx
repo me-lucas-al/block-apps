@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
 import { ActivityIndicator } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context'
+import { RuleProtectionPromptModal } from './src/components/account/rule-protection/RuleProtectionPromptModal'
 import { DisclosureGate } from './src/components/disclosure/DisclosureGate'
 import { useBackgroundRulesSync } from './src/hooks/session/useBackgroundRulesSync'
 import { useReleaseRulesWhenSignedOut } from './src/hooks/session/useReleaseRulesWhenSignedOut'
@@ -53,6 +54,7 @@ export default function App() {
       <SafeAreaProvider initialMetrics={initialWindowMetrics}>
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }}>
           <Root />
+          <RuleProtectionPromptModal />
           <StatusBar style="auto" />
         </SafeAreaView>
       </SafeAreaProvider>

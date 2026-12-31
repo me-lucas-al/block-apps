@@ -1,10 +1,12 @@
 import { Hono } from 'hono'
+import { requireRuleProtectionPassword } from '../auth/requireRuleProtectionPassword'
 import { readRuleIdParam } from '../parsing/fields/readRuleIdParam'
 import type { ApiEnv } from '../app/ApiEnv'
 import type { ApiUseCases } from '../app/ApiUseCases'
 
 export function createPendingChangesRoutes(useCases: ApiUseCases) {
   const routes = new Hono<ApiEnv>()
+  const verifyProtection = requireRuleProtectionPassword(useCases.verifyRuleProtectionPassword)
 
   routes.get('/', async (context) => {
     const changes = await useCases.listPendingChanges.listPendingChanges(context.var.user.userId)
@@ -18,7 +20,7 @@ export function createPendingChangesRoutes(useCases: ApiUseCases) {
     return context.json({ appliedCount })
   })
 
-  routes.delete('/:ruleId', async (context) => {
+  routes.delete('/:ruleId', verifyProtection, async (context) => {
     await useCases.cancelPendingChange.cancelPendingChange(
       context.var.user.userId,
       readRuleIdParam(context),

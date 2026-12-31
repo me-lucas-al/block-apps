@@ -2,6 +2,7 @@ export const RULE_SORT_PREFIX = 'RULE#'
 export const CHANGE_SORT_PREFIX = 'CHANGE#'
 export const DEVICE_SORT_PREFIX = 'DEVICE#'
 export const SETTINGS_SORT_KEY = 'SETTINGS'
+export const RULE_PROTECTION_SORT_KEY = 'RULE_PROTECTION'
 export const DNS_SORT_KEY = 'DNS'
 export const DNS_TOKEN_SORT_KEY = 'DNSTOKEN'
 

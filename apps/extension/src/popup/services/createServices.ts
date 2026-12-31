@@ -3,6 +3,7 @@ import type {
   Authenticator,
   BlockRuleRepository,
   PendingRuleChangeRepository,
+  RuleProtectionCoordinator,
   UserSession,
 } from '@block-apps/api'
 import { ChromeBackgroundNotifier } from '../../adapters/chrome/browser/ChromeBackgroundNotifier'
@@ -24,6 +25,7 @@ export type Services = {
   readonly accountGateway: AccountGateway
   readonly ruleRepository: BlockRuleRepository
   readonly pendingRuleChanges: PendingRuleChangeRepository
+  readonly ruleProtection: RuleProtectionCoordinator
   readonly incognito: IncognitoPort
   readonly hostAccess: HostAccessPort
   readonly background: BackgroundNotifier
@@ -39,6 +41,7 @@ export function createServices(target: BrowserTarget): Services {
     accountGateway: extensionServices.accountGateway,
     ruleRepository: extensionServices.ruleRepository,
     pendingRuleChanges: extensionServices.pendingRuleChanges,
+    ruleProtection: extensionServices.ruleProtection,
     incognito: createIncognitoPort(target),
     hostAccess: new ExtensionApiHostAccessPort(),
     background: new ChromeBackgroundNotifier(),

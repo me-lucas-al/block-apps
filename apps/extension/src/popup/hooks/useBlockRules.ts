@@ -1,4 +1,4 @@
-import { describeApiFailure, type NewBlockRule } from '@block-apps/api'
+import { describeApiFailure, isRuleProtectionCancelled, type NewBlockRule } from '@block-apps/api'
 import { type BlockRule, type PendingRuleChange, isBrowserProtectionTarget } from '@block-apps/core'
 import { useCallback, useEffect, useState } from 'react'
 import { RULE_KINDS } from '../components/rules/ruleKinds'
@@ -12,7 +12,7 @@ function isBrowserRule(rule: BlockRule): boolean {
 }
 
 export function useBlockRules() {
-  const { ruleRepository, pendingRuleChanges, background } = useServices()
+  const { ruleRepository, pendingRuleChanges, ruleProtection, background } = useServices()
   const [rules, setRules] = useState<BlockRule[]>([])
   const [pendingChanges, setPendingChanges] = useState<PendingRuleChange[]>([])
   const [loadStatus, setLoadStatus] = useState<RulesLoadStatus>('loading')
@@ -40,16 +40,16 @@ export function useBlockRules() {
     async (change: () => Promise<unknown>): Promise<boolean> => {
       setError(null)
       try {
-        await change()
+        await ruleProtection.runProtected(change)
       } catch (failure) {
-        setError(describeApiFailure(failure))
+        if (!isRuleProtectionCancelled(failure)) setError(describeApiFailure(failure))
         return false
       }
       background.notifyRulesChanged()
       await reloadRules()
       return true
     },
-    [background, reloadRules],
+    [background, reloadRules, ruleProtection],
   )
 
   const retryLoadingRules = async () => {

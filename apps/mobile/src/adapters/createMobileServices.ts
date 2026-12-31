@@ -5,7 +5,10 @@ import {
   HttpBlockRuleRepository,
   HttpDeviceRepository,
   HttpPendingRuleChangeRepository,
+  HttpRuleProtectionGateway,
   LocalUserSession,
+  RuleProtectionCoordinator,
+  RuleProtectionPasswordCarrier,
 } from '@block-apps/api'
 import { ExpoPkceCrypto } from './auth/ExpoPkceCrypto'
 import { readMobileConfig } from './readMobileConfig'
@@ -29,6 +32,7 @@ export function createMobileServices() {
     new ExpoPkceCrypto(),
   )
 
+  const ruleProtectionCarrier = new RuleProtectionPasswordCarrier()
   const http = new HttpApiClient({
     baseUrl: config.apiUrl,
     getToken: async () => session.currentIdToken(),
@@ -36,6 +40,7 @@ export function createMobileServices() {
       const refreshed = await authenticator.refreshSession()
       return refreshed?.idToken ?? null
     },
+    getExtraHeaders: () => ruleProtectionCarrier.readHeaders(),
   })
 
   return {
@@ -48,6 +53,10 @@ export function createMobileServices() {
     pendingRuleChanges: new HttpPendingRuleChangeRepository(http),
     deviceRepository: new HttpDeviceRepository(http),
     accountGateway: new HttpAccountGateway(http),
+    ruleProtection: new RuleProtectionCoordinator(
+      new HttpRuleProtectionGateway(http),
+      ruleProtectionCarrier,
+    ),
     disclosureConsentStore: new SecureDisclosureConsentStore(),
     rulesOwnerStore: new SecureRulesOwnerStore(),
   }

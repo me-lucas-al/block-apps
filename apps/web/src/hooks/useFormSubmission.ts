@@ -1,3 +1,4 @@
+import { isRuleProtectionCancelled } from '@block-apps/api'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
@@ -13,7 +14,7 @@ export function useFormSubmission(describeFailure: (failure: unknown) => string)
     try {
       await sendForm()
     } catch (failure) {
-      setErrorMessage(describeFailure(failure))
+      if (!isRuleProtectionCancelled(failure)) setErrorMessage(describeFailure(failure))
     } finally {
       setSubmitting(false)
     }

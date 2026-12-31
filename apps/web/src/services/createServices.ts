@@ -2,7 +2,10 @@ import {
   type Authenticator,
   CognitoAuthenticator,
   HttpApiClient,
+  HttpRuleProtectionGateway,
   LocalUserSession,
+  RuleProtectionCoordinator,
+  RuleProtectionPasswordCarrier,
   type UserSession,
 } from '@block-apps/api'
 import type { AccountConfig } from '../adapters/readAccountConfig'
@@ -18,6 +21,7 @@ export type Services = RuleServices & AccountServices & {
   readonly userSession: UserSession
   readonly authenticator: Required<Authenticator>
   readonly apiClient: HttpApiClient
+  readonly ruleProtection: RuleProtectionCoordinator
   readonly googleSignInAvailable: boolean
   readonly startGoogleSignIn: StartGoogleSignInUseCase
   readonly completeGoogleSignIn: CompleteGoogleSignInUseCase
@@ -35,11 +39,17 @@ export function createServices(config: AccountConfig): Services {
     storage,
     userSession,
   )
+  const ruleProtectionCarrier = new RuleProtectionPasswordCarrier()
   const apiClient = new HttpApiClient({
     baseUrl: config.apiUrl,
     getToken: () => userSession.currentIdToken(),
     onUnauthorized: async () => (await authenticator.refreshSession())?.idToken ?? null,
+    getExtraHeaders: () => ruleProtectionCarrier.readHeaders(),
   })
+  const ruleProtection = new RuleProtectionCoordinator(
+    new HttpRuleProtectionGateway(apiClient),
+    ruleProtectionCarrier,
+  )
   const googleSignIn = {
     authenticator,
     pendingSignInStore: new WebPendingGoogleSignInStore(),
@@ -50,6 +60,7 @@ export function createServices(config: AccountConfig): Services {
     userSession,
     authenticator,
     apiClient,
+    ruleProtection,
     ...createRuleServices(apiClient),
     ...createAccountServices(apiClient, authenticator, userSession),
     googleSignInAvailable: config.cognitoHostedDomain !== null,

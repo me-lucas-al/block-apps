@@ -6,6 +6,7 @@ export type HttpApiConfig = {
   readonly baseUrl: string
   readonly getToken: () => Promise<string | null>
   readonly onUnauthorized?: () => Promise<string | null>
+  readonly getExtraHeaders?: () => Record<string, string>
 }
 
 export class HttpApiClient {
@@ -68,7 +69,7 @@ export class HttpApiClient {
     body?: unknown,
     token?: string | null,
   ): Promise<Response> {
-    const headers: Record<string, string> = {}
+    const headers: Record<string, string> = { ...this.config.getExtraHeaders?.() }
     if (token) headers['authorization'] = `Bearer ${token}`
     if (body !== undefined) headers['content-type'] = 'application/json'
 

@@ -39,6 +39,11 @@ export { CognitoOAuthHelper } from './auth/cognito/CognitoOAuthHelper'
 export { CognitoOAuthFlow } from './auth/cognito/CognitoOAuthFlow'
 export { readOAuthCallback } from './auth/cognito/readOAuthCallback'
 export {
+  GOOGLE_ACCOUNT_LINKED_NOTICE,
+  GoogleAccountLinkedError,
+} from './auth/google/GoogleAccountLinkedError'
+export { isLinkedAccountCallback } from './auth/google/isLinkedAccountCallback'
+export {
   signInWithGoogle,
   type GoogleConsentWindow,
   type GoogleSignInAuthenticator,
@@ -66,10 +71,17 @@ export type { PendingRuleChangeRepository } from './repositories/contracts/Pendi
 export type { AccountGateway } from './repositories/contracts/AccountGateway'
 export type { AdminUsersGateway } from './repositories/contracts/AdminUsersGateway'
 export type { MyProfile, ProfileGateway } from './repositories/contracts/ProfileGateway'
+export type {
+  RuleProtectionGateway,
+  RuleProtectionStatus,
+  SecurityQuestionInput,
+} from './repositories/contracts/RuleProtectionGateway'
 export { HttpBlockRuleRepository } from './repositories/http/rules/HttpBlockRuleRepository'
 export { HttpPendingRuleChangeRepository } from './repositories/http/pending-changes/HttpPendingRuleChangeRepository'
 export { HttpDeviceRepository } from './repositories/http/devices/HttpDeviceRepository'
 export { HttpAccountGateway } from './repositories/http/account/HttpAccountGateway'
 export { HttpAdminUsersGateway } from './repositories/http/admin-users/HttpAdminUsersGateway'
+export { HttpRuleProtectionGateway } from './repositories/http/rule-protection/HttpRuleProtectionGateway'
+export * from './rule-protection'
 export { RulePoller, type RulePollerConfig } from './polling/RulePoller'
 export type { Unsubscribe } from './subscription/Unsubscribe'

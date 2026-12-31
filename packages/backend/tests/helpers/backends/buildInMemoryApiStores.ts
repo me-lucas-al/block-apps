@@ -2,6 +2,7 @@ import type { ApiStores } from '../../../src/composition/ApiStores'
 import { InMemoryDnsSettingsStore } from '../InMemoryDnsSettingsStore'
 import { InMemoryRuleDatabase } from '../InMemoryRuleDatabase'
 import { InMemoryDeletedAccounts } from '../memory/InMemoryDeletedAccounts'
+import { InMemoryRuleProtectionStore } from '../memory/InMemoryRuleProtectionStore'
 
 export type InMemoryApiStores = {
   readonly stores: ApiStores
@@ -22,6 +23,7 @@ export function buildInMemoryApiStores(): InMemoryApiStores {
     dnsSettingsStore: dnsStore,
     dnsTokenLookup: dnsStore,
     deletedAccountStore: new InMemoryDeletedAccounts(),
+    ruleProtectionStore: new InMemoryRuleProtectionStore(),
   }
   return { stores, ruleDatabase, dnsStore }
 }

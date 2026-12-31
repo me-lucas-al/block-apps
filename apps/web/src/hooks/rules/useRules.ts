@@ -8,7 +8,7 @@ import { useLostSessionReport } from '../session/useLostSessionReport'
 export type ChangeRulesThenReload = <Outcome>(change: () => Promise<Outcome>) => Promise<Outcome>
 
 export function useRules(onSessionLost: (notice: string) => void) {
-  const { loadRulesOverview } = useServices()
+  const { loadRulesOverview, ruleProtection } = useServices()
   const reportLostSession = useLostSessionReport(onSessionLost)
   const [overview, setOverview] = useState<RulesOverview | null>(null)
   const [loadFailureMessage, setLoadFailureMessage] = useState<string | null>(null)
@@ -30,7 +30,7 @@ export function useRules(onSessionLost: (notice: string) => void) {
 
   const changeRulesThenReload: ChangeRulesThenReload = async (change) => {
     try {
-      const outcome = await change()
+      const outcome = await ruleProtection.runProtected(change)
       await reloadRules()
       return outcome
     } catch (failure) {

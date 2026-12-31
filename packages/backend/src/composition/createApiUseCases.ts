@@ -15,6 +15,12 @@ import { ListDevicesUseCase } from '../devices/use-cases/ListDevicesUseCase'
 import { ReportDeviceStatusUseCase } from '../devices/use-cases/ReportDeviceStatusUseCase'
 import type { Clock } from '../domain/time/Clock'
 import type { ApiUseCases } from '../http/app/ApiUseCases'
+import { ChangeRuleProtectionPasswordUseCase } from '../rule-protection/use-cases/ChangeRuleProtectionPasswordUseCase'
+import { DisableRuleProtectionUseCase } from '../rule-protection/use-cases/DisableRuleProtectionUseCase'
+import { EnableRuleProtectionUseCase } from '../rule-protection/use-cases/EnableRuleProtectionUseCase'
+import { ReadRuleProtectionUseCase } from '../rule-protection/use-cases/ReadRuleProtectionUseCase'
+import { RecoverRuleProtectionPasswordUseCase } from '../rule-protection/use-cases/RecoverRuleProtectionPasswordUseCase'
+import { VerifyRuleProtectionPasswordUseCase } from '../rule-protection/use-cases/VerifyRuleProtectionPasswordUseCase'
 import { CreateBlockRuleUseCase } from '../rules/use-cases/CreateBlockRuleUseCase'
 import { InitializeRuleCountUseCase } from '../rules/quota/InitializeRuleCountUseCase'
 import { ListBlockRulesUseCase } from '../rules/use-cases/ListBlockRulesUseCase'
@@ -69,5 +75,17 @@ export function createApiUseCases(
     ),
     rotateDnsToken: new RotateDnsTokenUseCase(stores.dnsSettingsStore, generateToken, clock),
     buildDnsProfile: new BuildDnsProfileUseCase(stores.dnsSettingsStore, dnsOptions.dnsHost),
+    readRuleProtection: new ReadRuleProtectionUseCase(stores.ruleProtectionStore),
+    enableRuleProtection: new EnableRuleProtectionUseCase(stores.ruleProtectionStore, clock),
+    disableRuleProtection: new DisableRuleProtectionUseCase(stores.ruleProtectionStore),
+    changeRuleProtectionPassword: new ChangeRuleProtectionPasswordUseCase(
+      stores.ruleProtectionStore,
+      clock,
+    ),
+    recoverRuleProtectionPassword: new RecoverRuleProtectionPasswordUseCase(
+      stores.ruleProtectionStore,
+      clock,
+    ),
+    verifyRuleProtectionPassword: new VerifyRuleProtectionPasswordUseCase(stores.ruleProtectionStore),
   }
 }

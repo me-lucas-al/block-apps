@@ -8,6 +8,7 @@ locals {
     local.api_connect_src,
     "https://${var.hosted_login_domain}",
     "https://cognito-idp.${var.aws_region}.amazonaws.com",
+    "https://*.s3.${var.aws_region}.amazonaws.com",
   ])
 }
 
@@ -35,7 +36,7 @@ resource "aws_cloudfront_response_headers_policy" "security_headers" {
       override        = true
     }
     content_security_policy {
-      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src ${local.connect_sources}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      content_security_policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.s3.${var.aws_region}.amazonaws.com; connect-src ${local.connect_sources}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
       override                = true
     }
   }

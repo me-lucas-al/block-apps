@@ -10,9 +10,10 @@ module "api_function" {
   tags                    = var.tags
 
   environment = {
-    TABLE_NAME         = var.table_name
-    MAX_RULES_PER_USER = tostring(var.max_rules_per_user)
-    DNS_HOST           = var.dns_host
+    TABLE_NAME            = var.table_name
+    MAX_RULES_PER_USER    = tostring(var.max_rules_per_user)
+    DNS_HOST              = var.dns_host
+    PROFILE_PHOTOS_BUCKET = aws_s3_bucket.profile_photos.bucket
   }
 }
 

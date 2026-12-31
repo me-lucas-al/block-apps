@@ -16,8 +16,17 @@ variable "allow_self_signup" {
 }
 
 variable "hosted_domain_prefix" {
-  description = "Prefixo único do domínio de login do Cognito (usado pelo login com Google)."
+  description = "Prefixo único do domínio de login do Cognito (usado pelo login com Google quando custom_domain é nulo)."
   type        = string
+}
+
+variable "custom_domain" {
+  description = "Domínio próprio do login hospedado do Cognito e o certificado de us-east-1 que o cobre. Nulo usa o prefixo amazoncognito.com."
+  type = object({
+    host            = string
+    certificate_arn = string
+  })
+  default = null
 }
 
 variable "google_client_id" {

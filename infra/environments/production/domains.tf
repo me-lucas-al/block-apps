@@ -29,6 +29,18 @@ module "site_certificate" {
   cloudflare_zone_id = var.cloudflare_zone_id
 }
 
+module "auth_certificate" {
+  source = "../../modules/certificate"
+
+  providers = {
+    aws        = aws.us_east_1
+    cloudflare = cloudflare
+  }
+
+  domain_name        = local.auth_host
+  cloudflare_zone_id = var.cloudflare_zone_id
+}
+
 module "email" {
   source = "../../modules/email"
 
@@ -59,6 +71,15 @@ resource "cloudflare_dns_record" "site" {
   name    = local.site_host
   type    = "CNAME"
   content = module.web_site.distribution_domain_name
+  ttl     = 300
+  proxied = false
+}
+
+resource "cloudflare_dns_record" "auth" {
+  zone_id = var.cloudflare_zone_id
+  name    = local.auth_host
+  type    = "CNAME"
+  content = module.auth.hosted_login_cloudfront_distribution
   ttl     = 300
   proxied = false
 }

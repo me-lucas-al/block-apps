@@ -80,6 +80,7 @@ resource "aws_cognito_user_group" "user" {
 }
 
 resource "aws_cognito_user_pool_domain" "hosted_login" {
-  domain       = var.hosted_domain_prefix
-  user_pool_id = aws_cognito_user_pool.users.id
+  domain          = var.custom_domain == null ? var.hosted_domain_prefix : var.custom_domain.host
+  certificate_arn = var.custom_domain == null ? null : var.custom_domain.certificate_arn
+  user_pool_id    = aws_cognito_user_pool.users.id
 }

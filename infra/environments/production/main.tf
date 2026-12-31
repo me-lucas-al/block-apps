@@ -23,6 +23,11 @@ module "auth" {
   web_site_origins      = ["https://${local.site_host}"]
   send_branded_emails   = var.send_email_with_ses
   public_site_url       = "https://${local.site_host}"
+
+  custom_domain = {
+    host            = local.auth_host
+    certificate_arn = module.auth_certificate.certificate_arn
+  }
 }
 
 module "api" {
@@ -59,7 +64,7 @@ module "admin_site" {
   name_prefix                = local.name_prefix
   aws_region                 = var.aws_region
   api_connect_src            = "https://${local.api_host}"
-  hosted_domain_prefix       = var.hosted_domain_prefix
+  hosted_login_domain        = local.auth_host
   tags                       = local.tags
 
   custom_domain = {
@@ -71,12 +76,12 @@ module "admin_site" {
 module "web_site" {
   source = "../../modules/static_site"
 
-  site_name            = "web"
-  name_prefix          = local.name_prefix
-  aws_region           = var.aws_region
-  api_connect_src      = "https://${local.api_host}"
-  hosted_domain_prefix = var.hosted_domain_prefix
-  tags                 = local.tags
+  site_name           = "web"
+  name_prefix         = local.name_prefix
+  aws_region          = var.aws_region
+  api_connect_src     = "https://${local.api_host}"
+  hosted_login_domain = local.auth_host
+  tags                = local.tags
 
   custom_domain = {
     host            = local.site_host

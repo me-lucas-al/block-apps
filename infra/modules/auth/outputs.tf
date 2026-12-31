@@ -49,5 +49,10 @@ output "client_ids" {
 
 output "hosted_login_domain" {
   description = "Domínio de login hospedado (Google)."
-  value       = "${aws_cognito_user_pool_domain.hosted_login.domain}.auth.${data.aws_region.current.region}.amazoncognito.com"
+  value       = var.custom_domain == null ? "${aws_cognito_user_pool_domain.hosted_login.domain}.auth.${data.aws_region.current.region}.amazoncognito.com" : aws_cognito_user_pool_domain.hosted_login.domain
+}
+
+output "hosted_login_cloudfront_distribution" {
+  description = "Distribuição CloudFront do domínio próprio do Cognito (usada no CNAME)."
+  value       = aws_cognito_user_pool_domain.hosted_login.cloudfront_distribution
 }

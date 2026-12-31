@@ -6,7 +6,7 @@ locals {
   connect_sources = join(" ", [
     "'self'",
     local.api_connect_src,
-    "https://${var.hosted_domain_prefix}.auth.${var.aws_region}.amazoncognito.com",
+    "https://${var.hosted_login_domain}",
     "https://cognito-idp.${var.aws_region}.amazonaws.com",
   ])
 }

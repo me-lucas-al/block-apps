@@ -31,8 +31,8 @@ variable "api_connect_src" {
   default     = ""
 }
 
-variable "hosted_domain_prefix" {
-  description = "Prefixo do domínio hospedado do Cognito para a diretiva connect-src do CSP."
+variable "hosted_login_domain" {
+  description = "Domínio completo do login hospedado do Cognito (sem https://) para a diretiva connect-src do CSP."
   type        = string
 }
 

@@ -69,16 +69,16 @@ module "admin_site" {
   origin_access_control_name = "${local.name_prefix}-site-oac"
   name_prefix                = local.name_prefix
   aws_region                 = var.aws_region
-  hosted_domain_prefix       = var.hosted_domain_prefix
+  hosted_login_domain        = "${var.hosted_domain_prefix}.auth.${var.aws_region}.amazoncognito.com"
   tags                       = local.tags
 }
 
 module "web_site" {
   source = "../../modules/static_site"
 
-  site_name            = "web"
-  name_prefix          = local.name_prefix
-  aws_region           = var.aws_region
-  hosted_domain_prefix = var.hosted_domain_prefix
-  tags                 = local.tags
+  site_name           = "web"
+  name_prefix         = local.name_prefix
+  aws_region          = var.aws_region
+  hosted_login_domain = "${var.hosted_domain_prefix}.auth.${var.aws_region}.amazoncognito.com"
+  tags                = local.tags
 }

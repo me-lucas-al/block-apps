@@ -42,7 +42,7 @@ São URLs reais: a hospedagem precisa devolver `index.html` para caminhos descon
 - `session/`: fim da sessão por conta excluída ou login expirado, usado por todas as telas da conta.
 - `hooks/`: estado das telas (`rules/`, `session/` e `interaction/` por tópico).
 - `screens/`: `public/`, `access/` (login e cadastro) e `account/` (área logada, carregada à parte).
-- `components/`: `layout/`, `forms/`, `feedback/` (diálogo, carregando e erro), `rules/`, `schedule/` (faixa de 24 horas, usada na lista e no formulário) e `phone/` (celular de exemplo da página inicial).
+- `components/`: `layout/`, `forms/`, `feedback/` (diálogo, carregando e erro), `rules/` (`state/` diz se cada regra está livre agora), `schedule/` (faixa de 24 horas), `lock/` (cadeado fechado) e `phone/` (celular de exemplo da página inicial).
 - `styles/`: só o que é do site. Cores, botões, campos, avisos e diálogos vêm de `@block-apps/design` ([docs/DESIGN.md](../../docs/DESIGN.md)).
 
 ## Configuração

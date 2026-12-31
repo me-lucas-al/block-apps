@@ -10,7 +10,7 @@ export function AccountSettingsScreen({ email, onSessionLost }: AccountSettingsS
   return (
     <div className="stack">
       <h1>Configurações</h1>
-      <section className="card stack stack--snug">
+      <section className="card settings__section">
         <h2>E-mail</h2>
         <p>{email}</p>
       </section>

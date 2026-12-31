@@ -1,0 +1,16 @@
+.account-home h1 { max-width: 20ch; }
+.account-home__start { align-self: flex-start; }
+
+.today { display: grid; gap: var(--space-lg); }
+.today__row { display: grid; gap: var(--space-md); align-items: center; }
+.today__row p { display: grid; }
+
+.today__hours { display: flex; justify-content: space-between; color: var(--color-muted-ink); font-size: var(--text-caption); }
+
+.card--waiting { background: var(--color-opening-soft); color: var(--color-on-opening-soft); }
+.card--waiting a { color: inherit; }
+
+@media (min-width: 48rem) {
+  .today__row { grid-template-columns: 17rem minmax(0, 1fr); column-gap: var(--space-xl); }
+  .today__hours { margin-left: calc(17rem + var(--space-xl)); }
+}

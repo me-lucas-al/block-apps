@@ -1,5 +1,5 @@
 import type { SignedInRouteName } from '../../routing/routes'
-import { AccountHomeScreen } from './AccountHomeScreen'
+import { AccountHomeScreen } from './home/AccountHomeScreen'
 import { DevicesScreen } from './devices/DevicesScreen'
 import { RulesScreen } from './rules/RulesScreen'
 import { AccountSettingsScreen } from './settings/AccountSettingsScreen'
@@ -13,7 +13,7 @@ type SignedInScreenProps = {
 export function SignedInScreen({ routeName, email, onSessionLost }: SignedInScreenProps) {
   switch (routeName) {
     case 'account':
-      return <AccountHomeScreen />
+      return <AccountHomeScreen onSessionLost={onSessionLost} />
     case 'rules':
       return <RulesScreen onSessionLost={onSessionLost} />
     case 'accountDevices':

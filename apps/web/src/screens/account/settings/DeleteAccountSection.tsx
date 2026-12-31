@@ -13,11 +13,18 @@ export function DeleteAccountSection({ email, onSessionLost }: DeleteAccountSect
   const deleteButtonRef = useFocusReturn<HTMLButtonElement>(confirming)
 
   return (
-    <section className="card stack">
+    <section className="card settings__section">
       <h2>Excluir conta</h2>
-      <div className="prose">
-        <DeletedDataSummary headingTag="h3" />
-      </div>
+      <p>
+        Apaga seu login, suas regras, os pedidos em espera e a lista de aparelhos. Cada aparelho libera os
+        bloqueios quando voltar a se conectar.
+      </p>
+      <details className="deleted-data">
+        <summary>O que é apagado e o que fica guardado</summary>
+        <div className="prose">
+          <DeletedDataSummary headingTag="h3" />
+        </div>
+      </details>
       <button
         ref={deleteButtonRef}
         type="button"

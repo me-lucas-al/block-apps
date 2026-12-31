@@ -5,7 +5,9 @@ import { respondToError } from '../errors/respondToError'
 import { respondToNotFound } from '../errors/respondToNotFound'
 import { createDnsRoutes } from '../routes/createDnsRoutes'
 import { createDevicesRoutes } from '../routes/createDevicesRoutes'
+import { createGroupsRoutes } from '../routes/createGroupsRoutes'
 import { createPendingChangesRoutes } from '../routes/createPendingChangesRoutes'
+import { createProfilePhotoRoutes } from '../routes/createProfilePhotoRoutes'
 import { createRuleProtectionRoutes } from '../routes/createRuleProtectionRoutes'
 import { createRulesRoutes } from '../routes/createRulesRoutes'
 import type { ApiEnv } from './ApiEnv'
@@ -13,6 +15,10 @@ import type { ApiUseCases } from './ApiUseCases'
 
 const PROTECTED_PATHS = [
   '/rules/*',
+  '/groups',
+  '/groups/*',
+  '/profile/photo',
+  '/profile/photo/*',
   '/pending-changes/*',
   '/devices/*',
   '/dns/*',
@@ -32,6 +38,8 @@ export function createApiApp(useCases: ApiUseCases) {
     app.use(protectedPath, requireAuthenticatedUser, rejectDeletedUser)
   }
   app.route('/rules', createRulesRoutes(useCases))
+  app.route('/groups', createGroupsRoutes(useCases))
+  app.route('/profile/photo', createProfilePhotoRoutes(useCases))
   app.route('/pending-changes', createPendingChangesRoutes(useCases))
   app.route('/devices', createDevicesRoutes(useCases))
   app.route('/dns', createDnsRoutes(useCases))

@@ -27,6 +27,7 @@ import { ListBlockRulesUseCase } from '../rules/use-cases/ListBlockRulesUseCase'
 import { TightenRuleUseCase } from '../rules/use-cases/TightenRuleUseCase'
 import type { ApiStores } from './ApiStores'
 import { createApplyDueChangesForUserUseCase } from './createApplyDueChangesForUserUseCase'
+import { createGroupAndPhotoUseCases } from './createGroupAndPhotoUseCases'
 
 export type DnsOptions = {
   readonly generateToken?: DnsTokenGenerator
@@ -87,5 +88,6 @@ export function createApiUseCases(
       clock,
     ),
     verifyRuleProtectionPassword: new VerifyRuleProtectionPasswordUseCase(stores.ruleProtectionStore),
+    ...createGroupAndPhotoUseCases(stores, clock),
   }
 }

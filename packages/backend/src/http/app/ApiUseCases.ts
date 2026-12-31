@@ -16,6 +16,13 @@ import type { EnableRuleProtectionUseCase } from '../../rule-protection/use-case
 import type { ReadRuleProtectionUseCase } from '../../rule-protection/use-cases/ReadRuleProtectionUseCase'
 import type { RecoverRuleProtectionPasswordUseCase } from '../../rule-protection/use-cases/RecoverRuleProtectionPasswordUseCase'
 import type { VerifyRuleProtectionPasswordUseCase } from '../../rule-protection/use-cases/VerifyRuleProtectionPasswordUseCase'
+import type { CreateBlockGroupUseCase } from '../../groups/use-cases/CreateBlockGroupUseCase'
+import type { DeleteBlockGroupUseCase } from '../../groups/use-cases/DeleteBlockGroupUseCase'
+import type { ListBlockGroupsUseCase } from '../../groups/use-cases/ListBlockGroupsUseCase'
+import type { UpdateBlockGroupUseCase } from '../../groups/use-cases/UpdateBlockGroupUseCase'
+import type { CreateProfilePhotoUploadUseCase } from '../../profile-photo/use-cases/CreateProfilePhotoUploadUseCase'
+import type { DeleteProfilePhotoUseCase } from '../../profile-photo/use-cases/DeleteProfilePhotoUseCase'
+import type { ReadProfilePhotoUseCase } from '../../profile-photo/use-cases/ReadProfilePhotoUseCase'
 import type { CreateBlockRuleUseCase } from '../../rules/use-cases/CreateBlockRuleUseCase'
 import type { ListBlockRulesUseCase } from '../../rules/use-cases/ListBlockRulesUseCase'
 
@@ -40,4 +47,11 @@ export type ApiUseCases = {
   readonly changeRuleProtectionPassword: ChangeRuleProtectionPasswordUseCase
   readonly recoverRuleProtectionPassword: RecoverRuleProtectionPasswordUseCase
   readonly verifyRuleProtectionPassword: VerifyRuleProtectionPasswordUseCase
+  readonly listBlockGroups: ListBlockGroupsUseCase
+  readonly createBlockGroup: CreateBlockGroupUseCase
+  readonly updateBlockGroup: UpdateBlockGroupUseCase
+  readonly deleteBlockGroup: DeleteBlockGroupUseCase
+  readonly readProfilePhoto: ReadProfilePhotoUseCase
+  readonly createProfilePhotoUpload: CreateProfilePhotoUploadUseCase
+  readonly deleteProfilePhoto: DeleteProfilePhotoUseCase
 }

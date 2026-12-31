@@ -60,6 +60,11 @@ export type {
   NewBlockRule,
   RuleUpdateInput,
 } from './repositories/contracts/BlockRuleRepository'
+export type { BlockGroupRepository } from './repositories/contracts/BlockGroupRepository'
+export type {
+  ProfilePhotoContentType,
+  ProfilePhotoGateway,
+} from './repositories/contracts/ProfilePhotoGateway'
 export type {
   DevicePlatform,
   DeviceRepository,
@@ -77,6 +82,8 @@ export type {
   SecurityQuestionInput,
 } from './repositories/contracts/RuleProtectionGateway'
 export { HttpBlockRuleRepository } from './repositories/http/rules/HttpBlockRuleRepository'
+export { HttpBlockGroupRepository } from './repositories/http/groups/HttpBlockGroupRepository'
+export { HttpProfilePhotoGateway } from './repositories/http/profile/HttpProfilePhotoGateway'
 export { HttpPendingRuleChangeRepository } from './repositories/http/pending-changes/HttpPendingRuleChangeRepository'
 export { HttpDeviceRepository } from './repositories/http/devices/HttpDeviceRepository'
 export { HttpAccountGateway } from './repositories/http/account/HttpAccountGateway'

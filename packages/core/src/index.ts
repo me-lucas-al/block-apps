@@ -74,3 +74,21 @@ export type {
   UpdateUserInput,
   UserRole,
 } from './users/adminUser'
+export {
+  GROUP_ITEM_TARGET_TYPES,
+  isGroupItemTargetType,
+  type BlockGroup,
+  type BlockGroupItem,
+  type GroupItemTargetType,
+  type NewBlockGroupInput,
+  type UpdateBlockGroupInput,
+} from './groups/blockGroup'
+export { expandEnabledGroupsToRules } from './groups/expandEnabledGroupsToRules'
+export {
+  MAX_GROUP_NAME_LENGTH,
+  MAX_ITEMS_PER_GROUP,
+  validateBlockGroup,
+  validateGroupItems,
+  validateGroupName,
+  type GroupValidationResult,
+} from './groups/validateBlockGroup'

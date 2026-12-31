@@ -1,7 +1,9 @@
 import type { ApiStores } from '../../../src/composition/ApiStores'
 import { InMemoryDnsSettingsStore } from '../InMemoryDnsSettingsStore'
 import { InMemoryRuleDatabase } from '../InMemoryRuleDatabase'
+import { InMemoryBlockGroupStore } from '../memory/InMemoryBlockGroupStore'
 import { InMemoryDeletedAccounts } from '../memory/InMemoryDeletedAccounts'
+import { InMemoryProfilePhotoStorage } from '../memory/InMemoryProfilePhotoStorage'
 import { InMemoryRuleProtectionStore } from '../memory/InMemoryRuleProtectionStore'
 
 export type InMemoryApiStores = {
@@ -15,6 +17,8 @@ export function buildInMemoryApiStores(): InMemoryApiStores {
   const dnsStore = new InMemoryDnsSettingsStore()
   const stores: ApiStores = {
     blockRuleStore: ruleDatabase,
+    blockGroupStore: new InMemoryBlockGroupStore(),
+    profilePhotoStorage: new InMemoryProfilePhotoStorage(),
     ruleCountStore: ruleDatabase.ruleCounters,
     pendingChangeStore: ruleDatabase.pendingChanges,
     dueChangeApplier: ruleDatabase,

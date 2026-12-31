@@ -14,6 +14,7 @@ misconfigurations:
     paths:
       - bootstrap/main.tf
       - modules/static_site/main.tf
+      - modules/api/profile_photos.tf
   - id: AWS-0011
     statement: Omit WAFv2 on the static site CloudFront distributions to keep monthly costs minimal.
     paths:

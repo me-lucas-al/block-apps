@@ -38,6 +38,14 @@ class BrowsingDeciderTest {
   }
 
   @Test
+  fun blocksConfiguredSitesAndSubdomains() {
+    val sitesOnly = BrowsingRules(emptyList(), false, false, listOf("instagram.com"))
+    assertEquals(BrowsingBlockReason.BLOCKED_SITE, decide("https://www.instagram.com/reels", sitesOnly))
+    assertEquals(BrowsingBlockReason.BLOCKED_SITE, decide("instagram.com", sitesOnly))
+    assertNull(decide("example.com", sitesOnly))
+  }
+
+  @Test
   fun blocksBrowsersWhereAProtectionCannotBeApplied() {
     assertTrue(BrowsingDecider.isBrowserUnsupported(null, adultContent))
     assertTrue(BrowsingDecider.isBrowserUnsupported(samsung, privateBrowsing))

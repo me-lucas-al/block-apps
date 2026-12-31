@@ -21,6 +21,8 @@ module "auth" {
   extension_ids         = var.extension_ids
   firefox_redirect_urls = var.firefox_redirect_urls
   web_site_origins      = ["https://${local.site_host}"]
+  send_branded_emails   = var.send_email_with_ses
+  public_site_url       = "https://${local.site_host}"
 }
 
 module "api" {

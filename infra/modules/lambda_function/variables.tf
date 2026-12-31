@@ -45,6 +45,13 @@ variable "environment" {
 variable "permissions_policy_json" {
   description = "Política IAM (JSON) com as permissões desta função além dos logs."
   type        = string
+  default     = null
+}
+
+variable "has_permissions_policy" {
+  description = "Cria a política de permissões. Desligue para funções que só precisam de logs."
+  type        = bool
+  default     = true
 }
 
 variable "log_retention_days" {

@@ -6,6 +6,7 @@ on:
       - 'infra/**'
       - 'packages/backend/**'
       - 'packages/core/**'
+      - 'packages/design/**'
 
 concurrency:
   group: terraform-plan-${{ github.ref }}

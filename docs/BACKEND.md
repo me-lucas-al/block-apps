@@ -1,6 +1,6 @@
 # Backend (Lambda + DynamoDB)
 
-Pacote `packages/backend`: API em Hono, use cases pequenos e adaptadores DynamoDB e Cognito. Seis funções saem do mesmo pacote: `apiHandler` (regras, mudanças pendentes, dispositivos), `adminHandler` (rotas `/admin/*`), `accountHandler` (exclusão da própria conta e consulta de contas excluídas), `dnsHandler` (resolvedor DNS sobre HTTPS, rotas `/dns-query/*`), `preSignUpHandler` (gatilho do Cognito que vincula o login do Google à conta de mesmo e-mail) e `schedulerHandler` (aplica as mudanças vencidas a cada 5 minutos). Cada função só lê as variáveis de ambiente de que precisa, na primeira invocação.
+Pacote `packages/backend`: API em Hono, use cases pequenos e adaptadores DynamoDB e Cognito. Sete funções saem do mesmo pacote: `apiHandler` (regras, mudanças pendentes, dispositivos), `adminHandler` (rotas `/admin/*`), `accountHandler` (exclusão da própria conta e consulta de contas excluídas), `dnsHandler` (resolvedor DNS sobre HTTPS, rotas `/dns-query/*`), `preSignUpHandler` (gatilho do Cognito que vincula o login do Google à conta de mesmo e-mail), `customMessageHandler` (gatilho do Cognito que escreve os e-mails de código, ligado só com envio pelo SES) e `schedulerHandler` (aplica as mudanças vencidas a cada 5 minutos). Cada função só lê as variáveis de ambiente de que precisa, na primeira invocação.
 
 ```
 src/
@@ -12,10 +12,11 @@ src/
   accounts/      exclusão da própria conta e marcador de conta excluída
   users/         use cases, guardas e contratos das rotas administrativas
   auth/          vínculo entre login do Google e conta com senha (PreSignUp)
+  emails/        textos e HTML dos e-mails de cadastro e de senha
   storage/       adaptadores DynamoDB (chaves, tabelas) e Cognito
   http/          app Hono, autenticação (claims do JWT), rotas, parsing
   composition/   liga stores e use cases
-  lambda/        entradas das seis funções
+  lambda/        entradas das sete funções
 ```
 
 ## Modelo de dados

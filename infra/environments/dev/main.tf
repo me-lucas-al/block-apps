@@ -33,6 +33,8 @@ module "auth" {
   extension_ids         = var.extension_ids
   firefox_redirect_urls = var.firefox_redirect_urls
   web_site_origins      = local.web_site_origins
+  send_branded_emails   = var.ses_identity_arn != ""
+  public_site_url       = module.web_site.site_url
 }
 
 module "api" {

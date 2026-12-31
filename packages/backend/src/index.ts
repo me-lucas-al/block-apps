@@ -1,6 +1,7 @@
 export { accountHandler } from './lambda/accountHandler'
 export { adminHandler } from './lambda/adminHandler'
 export { apiHandler } from './lambda/apiHandler'
+export { customMessageHandler } from './lambda/customMessage/customMessageHandler'
 export { dnsHandler } from './lambda/dnsHandler'
 export { preSignUpHandler } from './lambda/preSignUp/preSignUpHandler'
 export { schedulerHandler } from './lambda/schedulerHandler'

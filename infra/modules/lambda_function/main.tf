@@ -45,6 +45,7 @@ resource "aws_iam_role_policy" "logs_and_tracing" {
 }
 
 resource "aws_iam_role_policy" "permissions" {
+  count  = var.has_permissions_policy ? 1 : 0
   name   = "permissions"
   role   = aws_iam_role.function.id
   policy = var.permissions_policy_json

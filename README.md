@@ -25,6 +25,7 @@ flowchart TD
     LAMBDA_DNS["Lambda DNS (resolvedor DoH)"]
     LAMBDA_SCHEDULER["Lambda Scheduler (Due Changes)"]
     LAMBDA_PRE_SIGNUP["Lambda PreSignUp (Link Google)"]
+    LAMBDA_CUSTOM_MESSAGE["Lambda CustomMessage (E-mails, só com SES)"]
     DYNAMO[("DynamoDB (Single Table)")]
     CF["CloudFront + S3 (Painel Admin)"]
   end
@@ -41,6 +42,7 @@ flowchart TD
   LAMBDA_DNS -->|Só leitura| DYNAMO
   LAMBDA_SCHEDULER --> DYNAMO
   COGNITO -.->|Trigger| LAMBDA_PRE_SIGNUP
+  COGNITO -.->|Trigger| LAMBDA_CUSTOM_MESSAGE
   CF --> C
 ```
 
@@ -101,7 +103,7 @@ Três caminhos curtos, cada um percorre um fluxo inteiro, arquivo a arquivo. Lei
 4. `infra/modules/api/functions.tf`: as funções. `module "api_function"` usa o handler `index.apiHandler` e as variáveis `TABLE_NAME`, `MAX_RULES_PER_USER` e `DNS_HOST`.
 5. `infra/modules/api/permissions.tf`: o que cada função pode fazer no DynamoDB (e, na `admin`, no Cognito).
 6. `infra/modules/lambda_function/main.tf`: o módulo que cria a função, a role, os logs e o tracing.
-7. `packages/backend/scripts/packageLambda.mjs` e `packages/backend/src/index.ts`: geram o `lambda.zip` com `apiHandler`, `adminHandler`, `dnsHandler`, `preSignUpHandler` e `schedulerHandler`.
+7. `packages/backend/scripts/packageLambda.mjs` e `packages/backend/src/index.ts`: geram o `lambda.zip` com `apiHandler`, `adminHandler`, `dnsHandler`, `preSignUpHandler`, `customMessageHandler` e `schedulerHandler`.
 
 ---
 

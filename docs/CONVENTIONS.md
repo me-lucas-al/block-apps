@@ -19,11 +19,11 @@ packages/
   api/src/           auth/{cognito,contracts,failures,google,pkce,session,storage}/, config/, http/client/, polling/, repositories/{contracts,http/{admin-users,devices,pending-changes,rules}}/, subscription/
   api/tests/         testes do pacote (auth/, config/, helpers/, http/, integration/, polling/, repositories/)
   design/            src/{colors,css,scale}/ (tokens), css/ (um arquivo por tema), fonts/, assets/ (marca)
-  backend/src/       auth/, composition/{,doh/}, cooldown/{contracts,scheduling,use-cases}/, devices/, dns/, domain/{errors,rules,streams,time}/, http/, lambda/, local/, rules/{contracts,quota,use-cases}/, storage/, users/{contracts,guards,model,presentation,use-cases}/
+  backend/src/       auth/, composition/{,doh/}, cooldown/{contracts,scheduling,use-cases}/, devices/, dns/, domain/{errors,rules,streams,time}/, emails/, http/, lambda/, local/, rules/{contracts,quota,use-cases}/, storage/, users/{contracts,guards,model,presentation,use-cases}/
     dns/             contracts/, errors/, profile/, resolver/, time-zone/, token/, upstream/, use-cases/
     http/            app/, auth/, doh/, errors/, parsing/{bodies,fields,users}/, responses/, routes/
     storage/         cognito/, dynamodb/{changes,conditions,devices,dns,keys,rules,settings,users}/
-    lambda/          uma entrada por função (api, admin, dns, scheduler, preSignUp/)
+    lambda/          uma entrada por função (api, admin, dns, scheduler, preSignUp/, customMessage/)
     local/           servidor local e Cognito falso (nunca vai no zip da Lambda)
   backend/tests/     testes do pacote (admin/, api/, auth/, composition/, cooldown/, dns/, domain/, helpers/, lambda/, local/, rules/, storage/)
   backend/scripts/   empacota a Lambda (packageLambda.mjs) e o servidor local (buildLocal.mjs)

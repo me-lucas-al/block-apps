@@ -6,7 +6,7 @@ Toda a infraestrutura AWS vive em `infra/` e só é criada ou alterada por Terra
 infra/
   bootstrap/              bucket S3 do estado (aplicado uma vez, com estado local)
   modules/data            tabela DynamoDB
-  modules/auth            Cognito: user pool, grupos, clients, Google, primeiro admin, PreSignUp
+  modules/auth            Cognito: user pool, grupos, clients, Google, primeiro admin, PreSignUp e e-mails de código (CustomMessage)
   modules/lambda_function uma função Lambda com a própria role, logs e tracing
   modules/api             Lambdas (api, admin, account, dns, scheduler), API Gateway HTTP, alarmes e scheduler
   modules/static_site     hospedagem estática do painel e do site de usuários (S3 privado + CloudFront com OAC e CSP)
@@ -119,6 +119,12 @@ removed {
 ```
 
 e só então limpe `initial_admin_email`.
+
+## E-mails de cadastro e de senha
+
+A função `<prefixo>-custom-message` escreve os e-mails de código do cadastro, do reenvio e da troca de senha. Ela só é criada e ligada ao user pool quando o envio é pelo SES, porque o Cognito só aceita assunto e HTML próprios nesse caso: em produção, `send_email_with_ses = true` (variável `SEND_EMAIL_WITH_SES` do environment); no `dev`, `ses_identity_arn` preenchido. Sem isso, seguem os e-mails padrão do Cognito.
+
+O logo é o arquivo `email-mark.png` do site, gerado por `node packages/design/scripts/renderBrandIcons.mjs`. Publique o site antes de ligar o envio, ou o e-mail chega sem a imagem (o nome "Block Apps" continua). Os demais e-mails (convite de administrador e verificação de atributo) continuam com o texto do Cognito.
 
 ## Login com Google
 

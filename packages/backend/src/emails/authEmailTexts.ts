@@ -19,7 +19,8 @@ const PASSWORD_RESET_EMAIL: AuthEmailTexts = {
   heading: 'Troque sua senha',
   introduction: 'Digite este código para escolher uma senha nova:',
   validity: 'Ele vale por 1 hora. Suas regras continuam valendo durante a troca.',
-  ignoreNote: 'Não pediu a troca? Ignore este e-mail. Sua senha continua a mesma.',
+  ignoreNote:
+    'Não pediu a troca? Sem este código, ninguém escolhe a senha nova. Se a sua parar de funcionar, use “Esqueci a senha”.',
 }
 
 export const EMAIL_TEXTS_BY_TRIGGER: ReadonlyMap<string, AuthEmailTexts> = new Map([

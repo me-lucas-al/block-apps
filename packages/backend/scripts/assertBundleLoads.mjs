@@ -4,6 +4,7 @@ const REQUIRED_HANDLERS = [
   'accountHandler',
   'adminHandler',
   'apiHandler',
+  'customMessageHandler',
   'dnsHandler',
   'preSignUpHandler',
   'schedulerHandler',

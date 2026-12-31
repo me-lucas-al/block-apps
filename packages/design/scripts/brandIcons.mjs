@@ -15,6 +15,14 @@ const extensionIcons = EXTENSION_SIZES.map((size) => ({
 export const BRAND_ICONS = [
   ...extensionIcons,
   {
+    file: 'apps/web/public/email-mark.png',
+    size: 96,
+    background: null,
+    cornerRatio: 0,
+    markRatio: 1,
+    colors: { lock: PETROL, keyhole: '#f5b83d' },
+  },
+  {
     file: 'apps/mobile/assets/icon.png',
     size: 1024,
     background: PETROL,

@@ -420,6 +420,9 @@ importers:
       '@block-apps/core':
         specifier: workspace:*
         version: link:../core
+      '@block-apps/design':
+        specifier: workspace:*
+        version: link:../design
       '@hono/aws-lambda':
         specifier: 1.0.1
         version: 1.0.1(hono@4.13.14)

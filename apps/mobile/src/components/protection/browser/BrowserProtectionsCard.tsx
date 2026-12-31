@@ -6,8 +6,9 @@ import {
   buildProtectionRule,
   readProtectionState,
 } from '@block-apps/core'
-import { View } from 'react-native'
-import { useCardStyles } from '../../../theme/useCardStyles'
+import { StyleSheet, Text, View } from 'react-native'
+import { createThemedStyles } from '../../../theme/createThemedStyles'
+import { useTextStyles } from '../../../theme/useTextStyles'
 import { BrowserProtectionRow } from './BrowserProtectionRow'
 
 type BrowserProtectionsCardProps = {
@@ -20,21 +21,34 @@ type BrowserProtectionsCardProps = {
 
 export function BrowserProtectionsCard(props: BrowserProtectionsCardProps) {
   const { rules, pendingChanges, onCreate, onRemove, onCancel } = props
-  const cardStyles = useCardStyles()
+  const textStyles = useTextStyles()
+  const dividerStyles = useDividerStyles()
+  const lastIndex = BROWSER_PROTECTION_TARGETS.length - 1
 
   return (
-    <View style={cardStyles.card}>
-      {BROWSER_PROTECTION_TARGETS.map((target, index) => (
-        <View key={target} style={index > 0 ? cardStyles.divider : undefined}>
-          <BrowserProtectionRow
-            target={target}
-            state={readProtectionState(target, rules, pendingChanges)}
-            onTurnOn={() => onCreate(buildProtectionRule(target))}
-            onRequestTurnOff={onRemove}
-            onCancelTurnOff={onCancel}
-          />
-        </View>
-      ))}
+    <View style={styles.section}>
+      <Text style={textStyles.sectionTitle}>Proteções</Text>
+      <View>
+        {BROWSER_PROTECTION_TARGETS.map((target, index) => (
+          <View key={target} style={index < lastIndex ? dividerStyles.item : undefined}>
+            <BrowserProtectionRow
+              target={target}
+              state={readProtectionState(target, rules, pendingChanges)}
+              onTurnOn={() => onCreate(buildProtectionRule(target))}
+              onRequestTurnOff={onRemove}
+              onCancelTurnOff={onCancel}
+            />
+          </View>
+        ))}
+      </View>
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  section: { gap: 4 },
+})
+
+const useDividerStyles = createThemedStyles((colors) => ({
+  item: { borderBottomWidth: 1, borderBottomColor: colors.line },
+}))

@@ -20,4 +20,10 @@ describe('HomeHeader', () => {
     fireEvent.click(profileButton)
     expect(onOpenAccount).toHaveBeenCalledOnce()
   })
+
+  it('falls back to real system profile icon when user has no photo', () => {
+    render(<HomeHeader photoUrl={null} onOpenAccount={vi.fn()} />)
+
+    expect(screen.getByTestId('icon-account-circle-outline')).not.toBeNull()
+  })
 })

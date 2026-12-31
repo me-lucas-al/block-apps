@@ -7,14 +7,15 @@ import { Button } from '../ui/button/Button'
 type HomeFooterProps = {
   addLabel: string
   onAdd: () => void
+  hideTopBorder?: boolean
 }
 
-export function HomeFooter({ addLabel, onAdd }: HomeFooterProps) {
+export function HomeFooter({ addLabel, onAdd, hideTopBorder = false }: HomeFooterProps) {
   const styles = useHomeFooterStyles()
   const layout = useScreenLayout()
 
   return (
-    <View style={styles.footer}>
+    <View style={[styles.footer, !hideTopBorder && styles.topBorder]}>
       <View style={layout.containerStyle}>
         <Button label={addLabel} onPress={onAdd} />
       </View>
@@ -24,7 +25,11 @@ export function HomeFooter({ addLabel, onAdd }: HomeFooterProps) {
 
 const useHomeFooterStyles = createThemedStyles((colors) => ({
   footer: {
-    paddingVertical: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    backgroundColor: colors.canvas,
+  },
+  topBorder: {
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

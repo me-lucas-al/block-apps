@@ -29,12 +29,21 @@ describe('BlockRuleItem', () => {
   it('describes every allowed window and lights it on the day strip', () => {
     renderItem({ rule: SCHEDULED_RULE })
 
-    expect(screen.queryByText('Liberado seg a sex, 18:00 às 20:00')).not.toBeNull()
-    expect(screen.queryByText('Liberado sáb, 22:00 às 02:00 do dia seguinte')).not.toBeNull()
+    expect(screen.queryByText('Permitido seg a sex, 18:00 às 20:00')).not.toBeNull()
+    expect(screen.queryByText('Permitido sáb, 22:00 às 02:00 do dia seguinte')).not.toBeNull()
     expect(screen.getAllByTestId('open-segment')).toHaveLength(3)
   })
 
-  it('asks for the removal of the rule', () => {
+  it('opens rule detail with chevron instead of inline trash when onOpenDetail is set', () => {
+    const onOpenDetail = vi.fn()
+    renderItem({ rule: SCHEDULED_RULE, onOpenDetail, onRemove: undefined, onCancel: undefined })
+
+    expect(screen.getByTestId('icon-chevron-right')).not.toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Rede social' }))
+    expect(onOpenDetail).toHaveBeenCalledWith(SCHEDULED_RULE.id)
+  })
+
+  it('asks for the removal of the rule when used without detail view', () => {
     const { onRemove } = renderItem()
 
     fireEvent.click(screen.getByLabelText('Remover Rede social'))

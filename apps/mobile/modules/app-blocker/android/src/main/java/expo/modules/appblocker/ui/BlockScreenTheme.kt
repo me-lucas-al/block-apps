@@ -8,34 +8,19 @@ import android.graphics.drawable.RippleDrawable
 import expo.modules.appblocker.R
 
 internal class BlockScreenTheme(private val context: Context) {
-  val prohibitedRed: Int = Color.parseColor("#E5484D")
-  private val ringBackground: Int = Color.parseColor("#2A1215")
-  private val cardBackground: Int = Color.parseColor("#182128")
-  private val cardStroke: Int = Color.parseColor("#3B2024")
+  val prohibitedRed: Int = Color.parseColor("#F87171")
+  private val pillBackground: Int = Color.parseColor("#2A191B")
 
   fun badgeBackground(): GradientDrawable = GradientDrawable().apply {
     cornerRadius = dp(999).toFloat()
-    setColor(ringBackground)
-    setStroke(dp(1), prohibitedRed)
-  }
-
-  fun emblemBackground(): GradientDrawable = GradientDrawable().apply {
-    shape = GradientDrawable.OVAL
-    setColor(ringBackground)
-    setStroke(dp(2), prohibitedRed)
-  }
-
-  fun cardBackground(): GradientDrawable = GradientDrawable().apply {
-    cornerRadius = dp(16).toFloat()
-    setColor(cardBackground)
-    setStroke(dp(1), cardStroke)
+    setColor(pillBackground)
   }
 
   fun buttonBackground(): RippleDrawable = RippleDrawable(
     ColorStateList.valueOf(context.getColor(R.color.app_blocker_shut_muted_ink)),
     GradientDrawable().apply {
-      cornerRadius = dp(16).toFloat()
-      setColor(context.getColor(R.color.app_blocker_shut_ink))
+      cornerRadius = dp(14).toFloat()
+      setColor(Color.parseColor("#85CBE8"))
     },
     null,
   )

@@ -1,22 +1,31 @@
 import { describeApiFailure } from '@block-apps/api'
 import {
   normalizeSiteTarget,
+  type BlockGroup,
   type BlockGroupItem,
   type NewBlockGroupInput,
 } from '@block-apps/core'
 import { useState } from 'react'
 
 type UseAddGroupFormOptions = {
+  initialGroup?: BlockGroup
   onSubmit: (input: NewBlockGroupInput) => Promise<void>
   onCancel: () => void
 }
 
-export function useAddGroupForm({ onSubmit, onCancel }: UseAddGroupFormOptions) {
-  const [name, setName] = useState('')
+function extractTargets(group: BlockGroup | undefined, targetType: BlockGroupItem['targetType']): string[] {
+  if (!group) return []
+  return group.items.filter((item) => item.targetType === targetType).map((item) => item.target)
+}
+
+export function useAddGroupForm({ initialGroup, onSubmit, onCancel }: UseAddGroupFormOptions) {
+  const [name, setName] = useState(initialGroup?.name ?? '')
   const [query, setQuery] = useState('')
-  const [selectedPackages, setSelectedPackages] = useState<string[]>([])
+  const [selectedPackages, setSelectedPackages] = useState<string[]>(() =>
+    extractTargets(initialGroup, 'app'),
+  )
   const [siteInput, setSiteInput] = useState('')
-  const [sites, setSites] = useState<string[]>([])
+  const [sites, setSites] = useState<string[]>(() => extractTargets(initialGroup, 'site'))
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -56,7 +65,7 @@ export function useAddGroupForm({ onSubmit, onCancel }: UseAddGroupFormOptions) 
     setError(null)
     setSubmitting(true)
     try {
-      await onSubmit({ name: name.trim(), enabled: true, items })
+      await onSubmit({ name: name.trim(), enabled: initialGroup?.enabled ?? true, items })
       onCancel()
     } catch (failure) {
       setError(describeApiFailure(failure))

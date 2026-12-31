@@ -1,19 +1,21 @@
 import { describeApiFailure } from '@block-apps/api'
-import type { BlockGroupItem, GroupItemTargetType, NewBlockGroupInput } from '@block-apps/core'
+import type { BlockGroup, BlockGroupItem, GroupItemTargetType, NewBlockGroupInput } from '@block-apps/core'
 import { type FormEvent, useState } from 'react'
 
 type NewGroupFormProps = {
-  readonly onCreate: (input: NewBlockGroupInput) => Promise<void>
+  readonly initialGroup?: BlockGroup
+  readonly onSubmit: (input: NewBlockGroupInput) => Promise<void>
   readonly onCancel: () => void
 }
 
-export function NewGroupForm({ onCreate, onCancel }: NewGroupFormProps) {
-  const [name, setName] = useState('')
+export function NewGroupForm({ initialGroup, onSubmit, onCancel }: NewGroupFormProps) {
+  const [name, setName] = useState(initialGroup?.name ?? '')
   const [itemType, setItemType] = useState<GroupItemTargetType>('site')
   const [targetInput, setTargetInput] = useState('')
-  const [items, setItems] = useState<BlockGroupItem[]>([])
+  const [items, setItems] = useState<BlockGroupItem[]>(() => [...(initialGroup?.items ?? [])])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const isEditing = Boolean(initialGroup)
 
   const addItem = () => {
     const clean = targetInput.trim()
@@ -29,7 +31,7 @@ export function NewGroupForm({ onCreate, onCancel }: NewGroupFormProps) {
     setSaving(true)
     try {
       const pending = targetInput.trim() ? [...items, { targetType: itemType, target: targetInput.trim() }] : items
-      await onCreate({ name: name.trim(), enabled: true, items: pending })
+      await onSubmit({ name: name.trim(), enabled: initialGroup?.enabled ?? true, items: pending })
       onCancel()
     } catch (failure) {
       setError(describeApiFailure(failure))
@@ -68,7 +70,9 @@ export function NewGroupForm({ onCreate, onCancel }: NewGroupFormProps) {
       )}
       {error && <p className="notice notice--danger">{error}</p>}
       <div style={{ display: 'flex', gap: '8px' }}>
-        <button type="submit" className="button" disabled={saving}>{saving ? 'Criando…' : 'Criar grupo'}</button>
+        <button type="submit" className="button" disabled={saving}>
+          {saving ? 'Salvando…' : isEditing ? 'Salvar grupo' : 'Criar grupo'}
+        </button>
         <button type="button" className="button button--quiet" onClick={onCancel}>Cancelar</button>
       </div>
     </form>

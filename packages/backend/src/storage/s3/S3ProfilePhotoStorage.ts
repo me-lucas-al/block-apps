@@ -21,7 +21,8 @@ function avatarObjectKey(userId: string): string {
 function isMissingObjectError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false
   const serviceError = error as { name?: string; $metadata?: { httpStatusCode?: number } }
-  return serviceError.name === 'NotFound' || serviceError.$metadata?.httpStatusCode === 404
+  const status = serviceError.$metadata?.httpStatusCode
+  return serviceError.name === 'NotFound' || status === 404 || status === 403
 }
 
 export class S3ProfilePhotoStorage implements ProfilePhotoStorage {

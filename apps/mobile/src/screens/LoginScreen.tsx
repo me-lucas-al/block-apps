@@ -30,6 +30,7 @@ export function LoginScreen() {
         <>
           <Button
             label="Entrar com Google"
+            icon="google"
             variant="secondary"
             disabled={submitting}
             onPress={() => void loginFlow.startGoogleSignIn()}

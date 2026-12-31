@@ -1,5 +1,5 @@
 import { describeApiFailure } from '@block-apps/api'
-import type { BlockGroup, NewBlockGroupInput } from '@block-apps/core'
+import type { BlockGroup, NewBlockGroupInput, UpdateBlockGroupInput } from '@block-apps/core'
 import { useCallback, useEffect, useState } from 'react'
 import { useServices } from '../../../services/ServicesContext'
 
@@ -30,11 +30,15 @@ export function useBlockGroups() {
     setGroups((previous) => [...previous, created])
   }
 
-  const toggleGroup = async (group: BlockGroup) => {
+  const updateGroup = async (groupId: string, input: UpdateBlockGroupInput) => {
     setError(null)
+    const updated = await groupRepository.updateGroup(groupId, input)
+    setGroups((previous) => previous.map((item) => (item.id === updated.id ? updated : item)))
+  }
+
+  const toggleGroup = async (group: BlockGroup) => {
     try {
-      const updated = await groupRepository.updateGroup(group.id, { enabled: !group.enabled })
-      setGroups((previous) => previous.map((item) => (item.id === updated.id ? updated : item)))
+      await updateGroup(group.id, { enabled: !group.enabled })
     } catch (failure) {
       setError(describeApiFailure(failure))
     }
@@ -50,5 +54,5 @@ export function useBlockGroups() {
     }
   }
 
-  return { groups, loading, error, createGroup, toggleGroup, removeGroup }
+  return { groups, loading, error, createGroup, updateGroup, toggleGroup, removeGroup }
 }

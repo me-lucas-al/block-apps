@@ -2,6 +2,7 @@ import { spacing } from '@block-apps/design'
 import { ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { DisclosureSectionBlock } from '../components/disclosure/DisclosureSectionBlock'
+import { BrandMark } from '../components/ui/BrandMark'
 import { Button } from '../components/ui/button/Button'
 import { Notice } from '../components/ui/Notice'
 import type { ProtectionDisclosure } from '../ports/protection/ProtectionPort'
@@ -31,6 +32,7 @@ export function DisclosureScreen(props: DisclosureScreenProps) {
         style={styles.screen}
         contentContainerStyle={[styles.content, layout.containerStyle]}
       >
+        <BrandMark size={44} />
         <Text accessibilityRole="header" style={textStyles.screenTitle}>
           {disclosure.title}
         </Text>

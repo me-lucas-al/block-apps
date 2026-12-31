@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { isDisclosedCheck } from '../../disclosure/isDisclosedCheck'
 import { describeAppFailure } from '../../errors/describeAppFailure'
-import type { ProtectionCheck } from '../../ports/protection/ProtectionPort'
 import { useProtectionStatus } from '../../hooks/device/useProtectionStatus'
-import { useCardStyles } from '../../theme/useCardStyles'
+import type { ProtectionCheck } from '../../ports/protection/ProtectionPort'
+import { createThemedStyles } from '../../theme/createThemedStyles'
+import { useTextStyles } from '../../theme/useTextStyles'
 import { useOpenDisclosure } from '../disclosure/OpenDisclosureContext'
 import { Notice } from '../ui/Notice'
 import { ProtectionRow } from './ProtectionRow'
@@ -22,9 +23,11 @@ function selectChecksForScope(
 }
 
 export function ProtectionStatus({ scope = 'required' }: ProtectionStatusProps) {
-  const checks = selectChecksForScope(useProtectionStatus(), scope)
+  const allChecks = useProtectionStatus()
+  const checks = selectChecksForScope(allChecks, scope)
   const openDisclosure = useOpenDisclosure()
-  const cardStyles = useCardStyles()
+  const textStyles = useTextStyles()
+  const dividerStyles = useDividerStyles()
   const [actionFailure, setActionFailure] = useState<string | null>(null)
 
   const performCheckAction = async (check: ProtectionCheck) => {
@@ -43,19 +46,31 @@ export function ProtectionStatus({ scope = 'required' }: ProtectionStatusProps) 
   if (checks.length === 0) return null
 
   return (
-    <View style={cardStyles.card}>
-      {checks.map((check, index) => (
-        <View key={check.id} style={index > 0 ? cardStyles.divider : undefined}>
-          <ProtectionRow
-            title={check.title}
-            description={check.description}
-            active={check.active}
-            actionLabel={check.actionLabel}
-            onAction={() => void performCheckAction(check)}
-          />
-        </View>
-      ))}
+    <View style={styles.section}>
+      {scope === 'required' && <Text style={textStyles.sectionTitle}>Permissões</Text>}
+      <View>
+        {checks.map((check, index) => (
+          <View key={check.id} style={index < checks.length - 1 ? dividerStyles.item : undefined}>
+            <ProtectionRow
+              id={check.id}
+              title={check.title}
+              description={check.description}
+              active={check.active}
+              actionLabel={check.actionLabel}
+              onAction={() => void performCheckAction(check)}
+            />
+          </View>
+        ))}
+      </View>
       <Notice tone="danger" message={actionFailure} />
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  section: { gap: 4 },
+})
+
+const useDividerStyles = createThemedStyles((colors) => ({
+  item: { borderBottomWidth: 1, borderBottomColor: colors.line },
+}))

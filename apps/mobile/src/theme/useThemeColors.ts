@@ -1,6 +1,6 @@
-import { type ColorTokens, darkColors, lightColors } from '@block-apps/design'
 import { useColorScheme } from 'react-native'
+import { type AppThemeColors, darkAppColors, lightAppColors } from './appPalette'
 
-export function useThemeColors(): ColorTokens {
-  return useColorScheme() === 'dark' ? darkColors : lightColors
+export function useThemeColors(): AppThemeColors {
+  return useColorScheme() === 'dark' ? darkAppColors : lightAppColors
 }

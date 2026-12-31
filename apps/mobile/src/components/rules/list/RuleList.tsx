@@ -7,8 +7,8 @@ import { useScreenLayout } from '../../../theme/useScreenLayout'
 import { useTextStyles } from '../../../theme/useTextStyles'
 import { Notice } from '../../ui/Notice'
 import { EmptyRuleList } from './states/EmptyRuleList'
-import { RuleListSkeleton } from './states/RuleListSkeleton'
 import { RuleFailureNotice } from './states/RuleFailureNotice'
+import { RuleListSkeleton } from './states/RuleListSkeleton'
 
 const NOT_LOADED_TITLE = 'Não foi possível carregar seus bloqueios'
 const NOT_LOADED_HINT = 'As regras que já estão neste aparelho continuam valendo.'
@@ -22,13 +22,26 @@ type RuleListProps = {
   syncFailure: string | null
   emptyTitle: string
   emptyHint: string
+  sectionTitle?: string
+  itemGap?: number
   header: ReactNode
   cards: ReactNode
-  renderRule: (rule: BlockRule) => ReactElement
+  renderRule: (rule: BlockRule, index: number) => ReactElement
 }
 
 export function RuleList(props: RuleListProps) {
-  const { ruleList, rules, syncFailure, emptyTitle, emptyHint, header, cards, renderRule } = props
+  const {
+    ruleList,
+    rules,
+    syncFailure,
+    emptyTitle,
+    emptyHint,
+    sectionTitle = 'Seus bloqueios',
+    itemGap = spacing.md,
+    header,
+    cards,
+    renderRule,
+  } = props
   const { error, hasLoadedRules, reloadFailed, retrying, retryLoadingRules } = ruleList
   const layout = useScreenLayout()
   const textStyles = useTextStyles()
@@ -37,10 +50,10 @@ export function RuleList(props: RuleListProps) {
   return (
     <FlatList
       style={styles.list}
-      contentContainerStyle={[styles.content, layout.containerStyle]}
+      contentContainerStyle={[styles.content, { gap: itemGap }, layout.containerStyle]}
       data={rules}
       keyExtractor={(rule) => rule.id}
-      renderItem={({ item: rule }) => renderRule(rule)}
+      renderItem={({ item: rule, index }) => renderRule(rule, index)}
       ListHeaderComponent={
         <View style={styles.header}>
           {header}
@@ -53,7 +66,7 @@ export function RuleList(props: RuleListProps) {
           />
           {cards}
           <Text accessibilityRole="header" style={textStyles.sectionTitle}>
-            Seus bloqueios
+            {sectionTitle}
           </Text>
         </View>
       }
@@ -73,6 +86,6 @@ export function RuleList(props: RuleListProps) {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: spacing.md, paddingVertical: spacing.xl },
-  header: { gap: spacing.xl },
+  content: { paddingVertical: spacing.xl },
+  header: { gap: spacing.lg },
 })

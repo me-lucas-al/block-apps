@@ -1,4 +1,14 @@
 import 'react-native-url-polyfill/auto'
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+} from '@expo-google-fonts/inter'
+import {
+  PlusJakartaSans_600SemiBold,
+  PlusJakartaSans_700Bold,
+} from '@expo-google-fonts/plus-jakarta-sans'
+import { useFonts } from 'expo-font'
 import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
 import { ActivityIndicator } from 'react-native'
@@ -46,6 +56,13 @@ function Root() {
 }
 
 export default function App() {
+  useFonts({
+    PlusJakartaSans_600SemiBold,
+    PlusJakartaSans_700Bold,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  })
   const services = useMemo(() => createServices(), [])
   const colors = useThemeColors()
 

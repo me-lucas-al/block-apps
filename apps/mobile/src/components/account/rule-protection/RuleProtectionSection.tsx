@@ -1,26 +1,22 @@
 import { describeApiFailure } from '@block-apps/api'
 import { spacing } from '@block-apps/design'
 import { useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useRuleProtectionStatus } from '../../../hooks/useRuleProtection'
-import { useCardStyles } from '../../../theme/useCardStyles'
 import { useTextStyles } from '../../../theme/useTextStyles'
-import { Button } from '../../ui/button/Button'
-import { TextField } from '../../ui/fields/TextField'
+import { useThemeColors } from '../../../theme/useThemeColors'
 import { Notice } from '../../ui/Notice'
-import { EnableRuleProtectionForm } from './EnableRuleProtectionForm'
-import { RecoverRuleProtectionForm } from './RecoverRuleProtectionForm'
-
-type SectionMode = 'idle' | 'enable' | 'disable' | 'recover'
+import { SystemIcon } from '../../ui/SystemIcon'
+import { RuleProtectionBody, type RuleProtectionMode } from './RuleProtectionBody'
 
 export function RuleProtectionSection() {
   const { status, loading, error, ruleProtection } = useRuleProtectionStatus()
-  const [mode, setMode] = useState<SectionMode>('idle')
+  const [mode, setMode] = useState<RuleProtectionMode>('idle')
   const [password, setPassword] = useState('')
   const [actionError, setActionError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  const cardStyles = useCardStyles()
   const textStyles = useTextStyles()
+  const colors = useThemeColors()
 
   const handleDisable = async () => {
     if (submitting) return
@@ -37,57 +33,47 @@ export function RuleProtectionSection() {
     }
   }
 
+  const toggleOpen = () => {
+    if (loading || !status) return
+    setMode(mode !== 'idle' ? 'idle' : status.enabled ? 'actions' : 'enable')
+  }
+
+  const subtitle = loading ? 'Verificando…' : status?.enabled ? 'Ativa · exige senha para editar' : 'Desativada'
+
   return (
-    <View style={[cardStyles.card, styles.card]}>
-      <Text style={textStyles.itemTitle}>Proteção de regras por senha</Text>
-      <Text style={textStyles.muted}>
-        {loading
-          ? 'Verificando…'
-          : status?.enabled
-            ? 'Ativa: toda alteração de regra exige senha.'
-            : 'Desativada: ative para exigir senha ao mudar regras.'}
-      </Text>
+    <View style={styles.container}>
+      <Pressable accessibilityRole="button" onPress={toggleOpen} style={styles.row}>
+        <SystemIcon name="lock-outline" size={21} color={status?.enabled ? colors.primary : colors.mutedInk} />
+        <View style={styles.texts}>
+          <Text style={textStyles.itemTitle}>Senha para editar regras</Text>
+          <Text style={textStyles.muted}>{subtitle}</Text>
+        </View>
+        <SystemIcon name={mode === 'idle' ? 'chevron-right' : 'chevron-down'} size={18} color={colors.mutedInk} />
+      </Pressable>
       <Notice message={error ?? actionError} tone="danger" />
-      {!loading && status && !status.enabled && mode === 'idle' && (
-        <Button label="Ativar proteção por senha" variant="secondary" onPress={() => setMode('enable')} />
-      )}
-      {mode === 'enable' && (
-        <EnableRuleProtectionForm
-          onCancel={() => setMode('idle')}
-          onEnable={async (nextPassword, questions) => {
-            await ruleProtection.enable(nextPassword, questions)
-            setMode('idle')
-          }}
-        />
-      )}
-      {!loading && status?.enabled && mode === 'idle' && (
-        <View style={styles.actions}>
-          <Button label="Esqueci a senha" variant="secondary" onPress={() => setMode('recover')} />
-          <Button label="Desativar proteção" variant="danger" onPress={() => setMode('disable')} />
-        </View>
-      )}
-      {mode === 'recover' && status && (
-        <RecoverRuleProtectionForm
-          questions={status.questions}
-          onCancel={() => setMode('idle')}
-          onRecover={async (answers, newPassword) => {
-            await ruleProtection.recoverPassword(answers, newPassword)
-            setMode('idle')
-          }}
-        />
-      )}
-      {mode === 'disable' && (
-        <View style={styles.actions}>
-          <TextField label="Senha de proteção" secureTextEntry value={password} onChangeText={setPassword} />
-          <Button label={submitting ? 'Desativando…' : 'Confirmar desativação'} variant="danger" busy={submitting} onPress={() => void handleDisable()} />
-          <Button label="Cancelar" variant="secondary" disabled={submitting} onPress={() => setMode('idle')} />
-        </View>
-      )}
+      <RuleProtectionBody
+        mode={mode}
+        status={status}
+        password={password}
+        submitting={submitting}
+        onPasswordChange={setPassword}
+        onModeChange={setMode}
+        onEnable={async (nextPassword, questions) => {
+          await ruleProtection.enable(nextPassword, questions)
+          setMode('idle')
+        }}
+        onRecover={async (answers, newPassword) => {
+          await ruleProtection.recoverPassword(answers, newPassword)
+          setMode('idle')
+        }}
+        onDisable={() => void handleDisable()}
+      />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
-  actions: { gap: spacing.sm },
+  container: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 62, paddingVertical: 12 },
+  texts: { flex: 1, minWidth: 0, gap: 3 },
 })

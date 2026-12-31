@@ -1,36 +1,44 @@
-import { radius, spacing } from '@block-apps/design'
+import { spacing } from '@block-apps/design'
 import { Image, Pressable, Text, View } from 'react-native'
 import { MINIMUM_CONTROL_HEIGHT } from '../../theme/controlSizes'
 import { createThemedStyles } from '../../theme/createThemedStyles'
-import { useTextStyles } from '../../theme/useTextStyles'
+import { fontFamily } from '../../theme/fonts'
+import { useThemeColors } from '../../theme/useThemeColors'
 import { BrandMark } from '../ui/BrandMark'
+import { SystemIcon } from '../ui/SystemIcon'
 
 type HomeHeaderProps = {
   photoUrl?: string | null
-  onOpenAccount: () => void
+  onOpenAccount?: () => void
 }
 
 export function HomeHeader({ photoUrl, onOpenAccount }: HomeHeaderProps) {
-  const textStyles = useTextStyles()
   const styles = useHomeHeaderStyles()
+  const colors = useThemeColors()
 
   return (
     <View style={styles.header}>
       <View style={styles.brand}>
-        <BrandMark size={36} />
-        <Text accessibilityRole="header" style={textStyles.screenTitle}>
+        <BrandMark size={30} />
+        <Text accessibilityRole="header" style={styles.brandTitle}>
           Block Apps
         </Text>
       </View>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Perfil"
-        onPress={onOpenAccount}
-        style={({ pressed }) => [styles.profileButton, pressed && styles.profilePressed]}
-      >
-        {photoUrl && <Image source={{ uri: photoUrl }} style={styles.avatar} />}
-        <Text style={styles.profileLabel}>Perfil</Text>
-      </Pressable>
+      {onOpenAccount && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Perfil"
+          onPress={onOpenAccount}
+          style={({ pressed }) => [styles.profileButton, pressed && styles.profilePressed]}
+        >
+          {photoUrl ? (
+            <Image source={{ uri: photoUrl }} style={styles.avatar} />
+          ) : (
+            <SystemIcon name="account-circle-outline" size={22} color={colors.primary} />
+          )}
+          <Text style={styles.profileLabel}>Perfil</Text>
+        </Pressable>
+      )}
     </View>
   )
 }
@@ -38,24 +46,33 @@ export function HomeHeader({ photoUrl, onOpenAccount }: HomeHeaderProps) {
 const useHomeHeaderStyles = createThemedStyles((colors) => ({
   header: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: spacing.md,
+    minHeight: 46,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandTitle: {
+    fontFamily: fontFamily.heading,
+    fontSize: 20,
+    fontWeight: '700',
+    letterSpacing: -0.3,
+    color: colors.ink,
+  },
   profileButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: MINIMUM_CONTROL_HEIGHT,
-    paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.control,
-    borderWidth: 1,
-    borderColor: colors.controlLine,
+    borderRadius: 999,
+    backgroundColor: colors.sunken,
   },
-  profilePressed: { backgroundColor: colors.sunken },
-  avatar: { width: 28, height: 28, borderRadius: 14 },
-  profileLabel: { fontSize: 16, fontWeight: '600', color: colors.ink },
+  profilePressed: { opacity: 0.75 },
+  avatar: { width: 26, height: 26, borderRadius: 13 },
+  profileLabel: {
+    fontFamily: fontFamily.bodySemi,
+    fontSize: 13,
+    fontWeight: '600',
+    color: colors.ink,
+  },
 }))

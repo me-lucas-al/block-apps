@@ -25,8 +25,7 @@ export function AuthForm(props: AuthFormProps) {
   const textStyles = useTextStyles()
 
   return (
-    <FormScreen title={title} centered onBack={onBack}>
-      <BrandMark size={52} />
+    <FormScreen title={title} headerIcon={<BrandMark size={52} />} centered onBack={onBack}>
       {explanation && <Text style={textStyles.muted}>{explanation}</Text>}
       {children}
       <Notice tone="danger" message={error} />
@@ -44,5 +43,5 @@ export function AuthForm(props: AuthFormProps) {
 }
 
 const styles = StyleSheet.create({
-  actions: { gap: spacing.md },
+  actions: { gap: spacing.md, marginTop: spacing.xs },
 })

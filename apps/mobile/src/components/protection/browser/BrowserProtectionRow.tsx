@@ -1,13 +1,20 @@
 import {
-  BROWSER_PROTECTION_TEXTS,
+  ADULT_CONTENT_TARGET,
   type BrowserProtectionTarget,
   type ProtectionState,
 } from '@block-apps/core'
-import { Text, View } from 'react-native'
-import { useCardStyles } from '../../../theme/useCardStyles'
+import { Switch, Text, View } from 'react-native'
+import { createThemedStyles } from '../../../theme/createThemedStyles'
 import { useTextStyles } from '../../../theme/useTextStyles'
+import { useThemeColors } from '../../../theme/useThemeColors'
 import { Button } from '../../ui/button/Button'
+import { SystemIcon } from '../../ui/SystemIcon'
 import { BrowserProtectionBadge } from './BrowserProtectionBadge'
+
+const CLEAR_TITLES: Readonly<Record<BrowserProtectionTarget, string>> = {
+  'adult-content': 'Bloquear conteúdo adulto',
+  'private-browsing': 'Bloquear aba anônima',
+}
 
 type BrowserProtectionRowProps = {
   target: BrowserProtectionTarget
@@ -19,35 +26,52 @@ type BrowserProtectionRowProps = {
 
 export function BrowserProtectionRow(props: BrowserProtectionRowProps) {
   const { target, state, onTurnOn, onRequestTurnOff, onCancelTurnOff } = props
-  const { title } = BROWSER_PROTECTION_TEXTS[target]
-  const cardStyles = useCardStyles()
+  const title = CLEAR_TITLES[target]
+  const isAdult = target === ADULT_CONTENT_TARGET
+  const colors = useThemeColors()
+  const styles = useRowStyles()
   const textStyles = useTextStyles()
+  const isSwitchOn = state.status === 'on'
+  const iconColor = isSwitchOn ? colors.primary : colors.mutedInk
 
   return (
-    <View style={cardStyles.row}>
-      <View style={cardStyles.rowTexts}>
+    <View style={styles.row}>
+      <SystemIcon name={isAdult ? 'shield-alert-outline' : 'incognito'} size={21} color={iconColor} />
+      <View style={styles.texts}>
         <Text style={textStyles.itemTitle}>{title}</Text>
-        <BrowserProtectionBadge state={state} />
+        {state.status === 'turningOff' ? (
+          <BrowserProtectionBadge state={state} />
+        ) : (
+          <Text style={textStyles.muted}>{isSwitchOn ? 'Bloqueado' : 'Permitido'}</Text>
+        )}
       </View>
-      {state.status === 'off' && (
-        <Button label="Ligar" accessibilityLabel={`Ligar: ${title}`} onPress={onTurnOn} />
-      )}
-      {state.status === 'on' && (
+      {state.status === 'turningOff' ? (
         <Button
-          label="Desligar"
-          accessibilityLabel={`Desligar: ${title}`}
-          variant="secondary"
-          onPress={() => onRequestTurnOff(state.ruleId)}
-        />
-      )}
-      {state.status === 'turningOff' && (
-        <Button
-          label="Manter ligada"
-          accessibilityLabel={`Manter ligada: ${title}`}
+          label="Manter bloqueado"
+          accessibilityLabel={`Manter bloqueado: ${title}`}
           variant="secondary"
           onPress={() => onCancelTurnOff(state.ruleId)}
+        />
+      ) : (
+        <Switch
+          accessibilityLabel={`${isSwitchOn ? 'Desligar' : 'Ligar'}: ${title}`}
+          value={isSwitchOn}
+          trackColor={{ false: colors.switchOff, true: colors.primary }}
+          thumbColor={isSwitchOn ? colors.onPrimary : colors.switchThumb}
+          onValueChange={() => (isSwitchOn ? onRequestTurnOff(state.ruleId) : onTurnOn())}
         />
       )}
     </View>
   )
 }
+
+const useRowStyles = createThemedStyles(() => ({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    minHeight: 58,
+    paddingVertical: 12,
+  },
+  texts: { flex: 1, minWidth: 0, gap: 3 },
+}))

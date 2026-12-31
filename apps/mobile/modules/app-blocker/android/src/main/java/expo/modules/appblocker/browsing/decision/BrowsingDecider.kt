@@ -18,12 +18,21 @@ object BrowsingDecider {
 
     val address = page.addressText?.let(BrowserAddressParser::parse) ?: return null
     if (rules.blocksAdultContent && isAdult(address)) return BrowsingBlockReason.ADULT_CONTENT
+    if (isBlockedSite(address, rules)) return BrowsingBlockReason.BLOCKED_SITE
     if (isBlockedSearch(address, rules)) return BrowsingBlockReason.BLOCKED_SEARCH
     return null
   }
 
   private fun isAdult(address: BrowserAddress): Boolean =
     address.host != null && AdultHostMatcher.isAdult(address.host)
+
+  private fun isBlockedSite(address: BrowserAddress, rules: BrowsingRules): Boolean {
+    val host = address.host?.lowercase() ?: return false
+    return rules.blockedSites.any { site ->
+      val normalized = site.lowercase()
+      host == normalized || host.endsWith(".$normalized")
+    }
+  }
 
   private fun isBlockedSearch(address: BrowserAddress, rules: BrowsingRules): Boolean {
     val searchText = SearchTextReader.read(address) ?: return false

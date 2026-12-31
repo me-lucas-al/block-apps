@@ -15,6 +15,7 @@ export type ProtectionCheck = {
   readonly title: string
   readonly description: string
   readonly active: boolean
+  readonly optional?: boolean
   readonly actionLabel: string
   readonly disclosure?: ProtectionDisclosure
   readonly performAction: () => void | Promise<void>

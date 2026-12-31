@@ -19,7 +19,7 @@ type BrowserProtectionRowProps = {
 
 export function BrowserProtectionRow(props: BrowserProtectionRowProps) {
   const { target, state, onTurnOn, onRequestTurnOff, onCancelTurnOff } = props
-  const { title, description } = BROWSER_PROTECTION_TEXTS[target]
+  const { title } = BROWSER_PROTECTION_TEXTS[target]
   const cardStyles = useCardStyles()
   const textStyles = useTextStyles()
 
@@ -27,7 +27,6 @@ export function BrowserProtectionRow(props: BrowserProtectionRowProps) {
     <View style={cardStyles.row}>
       <View style={cardStyles.rowTexts}>
         <Text style={textStyles.itemTitle}>{title}</Text>
-        <Text style={textStyles.muted}>{description}</Text>
         <BrowserProtectionBadge state={state} />
       </View>
       {state.status === 'off' && (

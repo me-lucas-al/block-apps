@@ -46,7 +46,7 @@ export function AddRuleScreen({ installedApps, onSubmit, onCancel }: AddRuleScre
         busy={form.submitting}
         onPress={() => void form.submitRule()}
       />
-      <Button label="Cancelar" variant="secondary" disabled={form.submitting} onPress={onCancel} />
+      <Button label="Cancelar" variant="ghost" disabled={form.submitting} onPress={onCancel} />
     </FormScreen>
   )
 }

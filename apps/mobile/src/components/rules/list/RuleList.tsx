@@ -3,6 +3,7 @@ import { spacing } from '@block-apps/design'
 import type { ReactElement, ReactNode } from 'react'
 import { FlatList, StyleSheet, Text, View } from 'react-native'
 import type { BlockRulesState } from '../../../hooks/rules/useBlockRules'
+import { useScreenLayout } from '../../../theme/useScreenLayout'
 import { useTextStyles } from '../../../theme/useTextStyles'
 import { Notice } from '../../ui/Notice'
 import { EmptyRuleList } from './states/EmptyRuleList'
@@ -29,13 +30,14 @@ type RuleListProps = {
 export function RuleList(props: RuleListProps) {
   const { ruleList, rules, syncFailure, emptyTitle, emptyHint, header, cards, renderRule } = props
   const { error, hasLoadedRules, reloadFailed, retrying, retryLoadingRules } = ruleList
+  const layout = useScreenLayout()
   const textStyles = useTextStyles()
   const isWaitingForRules = !hasLoadedRules && !reloadFailed
 
   return (
     <FlatList
       style={styles.list}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, layout.containerStyle]}
       data={rules}
       keyExtractor={(rule) => rule.id}
       renderItem={({ item: rule }) => renderRule(rule)}
@@ -71,6 +73,6 @@ export function RuleList(props: RuleListProps) {
 
 const styles = StyleSheet.create({
   list: { flex: 1 },
-  content: { gap: spacing.md, padding: spacing.lg },
-  header: { gap: spacing.lg },
+  content: { gap: spacing.md, paddingVertical: spacing.xl },
+  header: { gap: spacing.xl },
 })

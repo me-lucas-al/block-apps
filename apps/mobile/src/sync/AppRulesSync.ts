@@ -1,4 +1,5 @@
 import type {
+  BlockGroupRepository,
   BlockRuleRepository,
   PendingRuleChangeRepository,
   ReleaseDeletedAccountRulesUseCase,
@@ -6,11 +7,16 @@ import type {
   ServerClock,
   UserSession,
 } from '@block-apps/api'
-import type { BlockRule, PendingRuleChange } from '@block-apps/core'
+import {
+  expandEnabledGroupsToRules,
+  type BlockRule,
+  type PendingRuleChange,
+} from '@block-apps/core'
 import type { BlockerPort } from '../ports/blocker/BlockerPort'
 
 export type AppRulesSyncDependencies = {
   readonly ruleRepository: Pick<BlockRuleRepository, 'list'>
+  readonly groupRepository?: Pick<BlockGroupRepository, 'listGroups'>
   readonly pendingRuleChanges: Pick<
     PendingRuleChangeRepository,
     'applyDueChanges' | 'listPendingChanges'
@@ -33,10 +39,12 @@ export class AppRulesSync {
     pendingChanges: readonly PendingRuleChange[],
     accountId: string,
   ): Promise<void> {
-    const { blocker, serverClock, userSession, rulesOwnerStore } = this.dependencies
+    const { blocker, serverClock, userSession, rulesOwnerStore, groupRepository } = this.dependencies
+    const groups = groupRepository ? await groupRepository.listGroups().catch(() => []) : []
+    const effectiveRules = [...rules, ...expandEnabledGroupsToRules(groups)]
     const accountEmail = await userSession.currentUserEmail().catch(() => null)
     await blocker.applyRules({
-      rules,
+      rules: effectiveRules,
       pendingChanges,
       accountId,
       legacyAccountId: accountEmail?.trim().toLowerCase() ?? null,

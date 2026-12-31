@@ -1,29 +1,38 @@
-import { type AppSuggestion, type KnownApp, searchApps } from '@block-apps/core'
+import { type AppSuggestion, searchApps } from '@block-apps/core'
 import { spacing } from '@block-apps/design'
 import { useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import type { InstalledApp } from '../../../../modules/app-blocker'
 import { useTextStyles } from '../../../theme/useTextStyles'
 import { TextField } from '../../ui/fields/TextField'
 import { AppOptionRow } from './AppOptionRow'
 
-const MAX_VISIBLE_OPTIONS = 20
+const MAX_VISIBLE_OPTIONS = 25
 
 type AppPickerProps = {
-  installedApps: readonly KnownApp[]
-  suggestions: readonly AppSuggestion[]
+  installedApps: readonly InstalledApp[]
+  suggestions?: readonly AppSuggestion[]
   labelFor: (packageName: string) => string
   selectedPackage: string | null
   onSelect: (packageName: string) => void
 }
 
 export function AppPicker(props: AppPickerProps) {
-  const { installedApps, suggestions, labelFor, selectedPackage, onSelect } = props
+  const { installedApps, labelFor, selectedPackage, onSelect } = props
   const textStyles = useTextStyles()
   const [query, setQuery] = useState('')
 
+  const iconByPackage = useMemo(
+    () => new Map(installedApps.map((app) => [app.packageName, app.iconUri])),
+    [installedApps],
+  )
+
   const matchingApps = useMemo(
-    () => searchApps({ installed: installedApps, suggestions, query }),
-    [installedApps, suggestions, query],
+    () =>
+      searchApps({ installed: installedApps, suggestions: [], query }).filter(
+        (option) => option.installed,
+      ),
+    [installedApps, query],
   )
   const visibleOptions = matchingApps.slice(0, MAX_VISIBLE_OPTIONS)
   const hiddenCount = matchingApps.length - visibleOptions.length
@@ -31,9 +40,8 @@ export function AppPicker(props: AppPickerProps) {
   return (
     <View style={styles.container}>
       <TextField
-        label="Buscar app"
-        hint="Você pode bloquear um app mesmo sem tê-lo instalado."
-        placeholder="Nome, pacote ou link da Play Store"
+        label="Buscar app instalado"
+        placeholder="Nome do app"
         autoCorrect={false}
         value={query}
         onChangeText={setQuery}
@@ -43,18 +51,21 @@ export function AppPicker(props: AppPickerProps) {
           {`Selecionado: ${labelFor(selectedPackage)}`}
         </Text>
       )}
-      {matchingApps.length === 0 && <Text style={textStyles.muted}>Nenhum app encontrado.</Text>}
+      {matchingApps.length === 0 && (
+        <Text style={textStyles.muted}>Nenhum app instalado encontrado.</Text>
+      )}
       {visibleOptions.map((option) => (
         <AppOptionRow
           key={option.packageName}
           option={option}
+          iconUri={iconByPackage.get(option.packageName)}
           selected={option.packageName === selectedPackage}
           onSelect={onSelect}
         />
       ))}
       {hiddenCount > 0 && (
         <Text style={textStyles.muted}>
-          {`Mais ${hiddenCount} resultados. Refine a busca para encontrar o app.`}
+          {`Mais ${hiddenCount} apps instalados. Digite para filtrar.`}
         </Text>
       )}
     </View>

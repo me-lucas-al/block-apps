@@ -49,7 +49,7 @@ describe('toNativeRulesJson', () => {
     expect(toNativeRulesJson([strictMode])).toBe('[]')
   })
 
-  it('leaves site rules out and keeps their ids for the ownership proof', () => {
+  it('sends app and site rules for enforcement on Android', () => {
     expect(JSON.parse(toNativeRulesJson([appRule, siteRule]))).toEqual([
       {
         id: 'rule-1',
@@ -58,10 +58,17 @@ describe('toNativeRulesJson', () => {
         mode: 'schedule',
         windows: [{ days: [1, 2], start: '18:00', end: '20:00' }],
       },
+      {
+        id: 'rule-2',
+        targetType: 'site',
+        target: 'example.com',
+        mode: 'always',
+        windows: [],
+      },
     ])
   })
 
   it('serializes no rules as an empty array', () => {
-    expect(toNativeRulesJson([siteRule])).toBe('[]')
+    expect(toNativeRulesJson([])).toBe('[]')
   })
 })

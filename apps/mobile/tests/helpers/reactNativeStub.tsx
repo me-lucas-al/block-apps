@@ -57,6 +57,37 @@ export function FlatList<Entry>(props: FlatListStubProps<Entry>) {
   )
 }
 
+export function Image(props: { source?: { uri?: string } | number; accessibilityLabel?: string }) {
+  const src = typeof props.source === 'object' ? props.source?.uri : String(props.source ?? '')
+  return <img src={src} alt={props.accessibilityLabel ?? ''} />
+}
+
+export function Switch(props: { value?: boolean; disabled?: boolean; accessibilityLabel?: string; onValueChange?: (value: boolean) => void }) {
+  return (
+    <input
+      type="checkbox"
+      role="switch"
+      aria-label={props.accessibilityLabel}
+      checked={Boolean(props.value)}
+      disabled={props.disabled}
+      onChange={(event) => props.onValueChange?.(event.target.checked)}
+    />
+  )
+}
+
+export function TextInput(props: { value?: string; placeholder?: string; accessibilityLabel?: string; onChangeText?: (value: string) => void }) {
+  return (
+    <input
+      aria-label={props.accessibilityLabel}
+      placeholder={props.placeholder}
+      value={props.value ?? ''}
+      onChange={(event) => props.onChangeText?.(event.target.value)}
+    />
+  )
+}
+
+export const Alert = { alert: () => undefined }
 export const StyleSheet = { create: <Styles,>(styles: Styles): Styles => styles }
 export const Platform = { OS: 'android' }
 export const useColorScheme = () => 'light'
+export const useWindowDimensions = () => ({ width: 390, height: 844, scale: 3, fontScale: 1 })

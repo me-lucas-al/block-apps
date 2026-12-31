@@ -21,7 +21,6 @@ export function LoginScreen() {
   return (
     <AuthForm
       title="Entrar"
-      explanation="Para criar uma conta, preencha os campos e toque em “Criar conta”."
       submitLabel="Entrar"
       submittingLabel="Aguarde…"
       submitting={submitting}
@@ -37,13 +36,13 @@ export function LoginScreen() {
           />
           <Button
             label="Criar conta"
-            variant="secondary"
+            variant="ghost"
             disabled={submitting}
             onPress={() => void loginFlow.startAccountSignUp()}
           />
           <Button
             label="Esqueci a senha"
-            variant="secondary"
+            variant="ghost"
             disabled={submitting}
             onPress={loginFlow.openPasswordReset}
           />

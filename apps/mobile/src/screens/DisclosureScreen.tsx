@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button/Button'
 import { Notice } from '../components/ui/Notice'
 import type { ProtectionDisclosure } from '../ports/protection/ProtectionPort'
 import { createThemedStyles } from '../theme/createThemedStyles'
+import { useScreenLayout } from '../theme/useScreenLayout'
 import { useTextStyles } from '../theme/useTextStyles'
 
 type DisclosureScreenProps = {
@@ -19,33 +20,36 @@ type DisclosureScreenProps = {
 export function DisclosureScreen(props: DisclosureScreenProps) {
   const { disclosure, accepting, failure, onAccept, onDecline } = props
   const styles = useDisclosureStyles()
+  const layout = useScreenLayout()
   const textStyles = useTextStyles()
   const insets = useSafeAreaInsets()
-  const safeAreaPadding = {
-    paddingTop: insets.top + spacing.xl,
-    paddingBottom: insets.bottom + spacing.xl,
-  }
+  const safeFrame = { paddingTop: insets.top, paddingBottom: insets.bottom }
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={[styles.content, safeAreaPadding]}>
-      <Text accessibilityRole="header" style={textStyles.screenTitle}>
-        {disclosure.title}
-      </Text>
-      <Text style={textStyles.body}>{disclosure.introduction}</Text>
-      {disclosure.sections.map((section) => (
-        <DisclosureSectionBlock key={section.heading} section={section} />
-      ))}
-      <Notice tone="danger" message={failure} />
-      <View style={styles.actions}>
-        <Button label="Concordar e continuar" disabled={accepting} onPress={onAccept} />
-        <Button label="Agora não" variant="secondary" disabled={accepting} onPress={onDecline} />
-      </View>
-    </ScrollView>
+    <View style={[styles.screen, safeFrame]}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={[styles.content, layout.containerStyle]}
+      >
+        <Text accessibilityRole="header" style={textStyles.screenTitle}>
+          {disclosure.title}
+        </Text>
+        <Text style={textStyles.body}>{disclosure.introduction}</Text>
+        {disclosure.sections.map((section) => (
+          <DisclosureSectionBlock key={section.heading} section={section} />
+        ))}
+        <Notice tone="danger" message={failure} />
+        <View style={styles.actions}>
+          <Button label="Concordar e continuar" disabled={accepting} onPress={onAccept} />
+          <Button label="Agora não" variant="ghost" disabled={accepting} onPress={onDecline} />
+        </View>
+      </ScrollView>
+    </View>
   )
 }
 
 const useDisclosureStyles = createThemedStyles((colors) => ({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  content: { gap: spacing.xl, paddingHorizontal: spacing.lg },
-  actions: { gap: spacing.md },
+  content: { gap: spacing.xl, paddingVertical: spacing.xl },
+  actions: { gap: spacing.sm },
 }))

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useTextStyles } from '../../theme/useTextStyles'
 import { FormScreen } from '../layout/FormScreen'
+import { BrandMark } from '../ui/BrandMark'
 import { Button } from '../ui/button/Button'
 import { Notice } from '../ui/Notice'
 
@@ -25,6 +26,7 @@ export function AuthForm(props: AuthFormProps) {
 
   return (
     <FormScreen title={title} centered onBack={onBack}>
+      <BrandMark size={52} />
       {explanation && <Text style={textStyles.muted}>{explanation}</Text>}
       {children}
       <Notice tone="danger" message={error} />

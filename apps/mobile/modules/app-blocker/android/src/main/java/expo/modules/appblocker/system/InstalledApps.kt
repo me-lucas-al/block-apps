@@ -4,19 +4,26 @@ import android.content.Context
 import android.content.Intent
 
 class InstalledApps(private val context: Context) {
+  private val iconCache = AppIconCache(context)
+
   fun listLaunchable(): List<Map<String, String>> {
     val packageManager = context.packageManager
     val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
 
     return packageManager.queryIntentActivities(launcherIntent, 0)
-      .map {
+      .distinctBy { it.activityInfo.packageName }
+      .filter { it.activityInfo.packageName != context.packageName }
+      .map { info ->
+        val packageName = info.activityInfo.packageName
+        val label = info.loadLabel(packageManager).toString()
+        val iconUri = runCatching { iconCache.uriFor(packageName, info.loadIcon(packageManager)) }
+          .getOrDefault("")
         mapOf(
-          "packageName" to it.activityInfo.packageName,
-          "label" to it.loadLabel(packageManager).toString(),
+          "packageName" to packageName,
+          "label" to label,
+          "iconUri" to iconUri,
         )
       }
-      .filter { it["packageName"] != context.packageName }
-      .distinctBy { it["packageName"] }
       .sortedBy { it["label"]?.lowercase() }
   }
 }

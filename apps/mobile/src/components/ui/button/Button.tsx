@@ -4,7 +4,7 @@ import { useButtonStyles } from './useButtonStyles'
 type ButtonProps = {
   label: string
   onPress: () => void
-  variant?: 'primary' | 'secondary' | 'danger'
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
   disabled?: boolean
   busy?: boolean
   accessibilityLabel?: string

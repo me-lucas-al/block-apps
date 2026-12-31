@@ -6,14 +6,9 @@ import {
   buildProtectionRule,
   readProtectionState,
 } from '@block-apps/core'
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 import { useCardStyles } from '../../../theme/useCardStyles'
-import { useTextStyles } from '../../../theme/useTextStyles'
 import { BrowserProtectionRow } from './BrowserProtectionRow'
-
-const BROWSER_NOTICE =
-  'Funciona no Google Chrome. O Samsung Internet aceita só o bloqueio de conteúdo adulto. ' +
-  'Navegadores sem suporte ficam bloqueados enquanto a proteção estiver ligada.'
 
 type BrowserProtectionsCardProps = {
   rules: readonly BlockRule[]
@@ -26,21 +21,20 @@ type BrowserProtectionsCardProps = {
 export function BrowserProtectionsCard(props: BrowserProtectionsCardProps) {
   const { rules, pendingChanges, onCreate, onRemove, onCancel } = props
   const cardStyles = useCardStyles()
-  const textStyles = useTextStyles()
 
   return (
     <View style={cardStyles.card}>
-      {BROWSER_PROTECTION_TARGETS.map((target) => (
-        <BrowserProtectionRow
-          key={target}
-          target={target}
-          state={readProtectionState(target, rules, pendingChanges)}
-          onTurnOn={() => onCreate(buildProtectionRule(target))}
-          onRequestTurnOff={onRemove}
-          onCancelTurnOff={onCancel}
-        />
+      {BROWSER_PROTECTION_TARGETS.map((target, index) => (
+        <View key={target} style={index > 0 ? cardStyles.divider : undefined}>
+          <BrowserProtectionRow
+            target={target}
+            state={readProtectionState(target, rules, pendingChanges)}
+            onTurnOn={() => onCreate(buildProtectionRule(target))}
+            onRequestTurnOff={onRemove}
+            onCancelTurnOff={onCancel}
+          />
+        </View>
       ))}
-      <Text style={textStyles.muted}>{BROWSER_NOTICE}</Text>
     </View>
   )
 }

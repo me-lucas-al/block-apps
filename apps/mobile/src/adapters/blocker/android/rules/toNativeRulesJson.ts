@@ -2,7 +2,7 @@ import { type BlockRule, isBrowserProtectionTarget } from '@block-apps/core'
 
 function isEnforcedOnAndroid(rule: BlockRule): boolean {
   if (rule.targetType === 'protection') return isBrowserProtectionTarget(rule.target)
-  return rule.targetType === 'app' || rule.targetType === 'keyword'
+  return rule.targetType === 'app' || rule.targetType === 'site' || rule.targetType === 'keyword'
 }
 
 export function toNativeRulesJson(rules: readonly BlockRule[]): string {

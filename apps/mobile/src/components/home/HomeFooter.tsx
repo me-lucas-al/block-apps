@@ -1,6 +1,7 @@
 import { spacing } from '@block-apps/design'
 import { View } from 'react-native'
 import { createThemedStyles } from '../../theme/createThemedStyles'
+import { useScreenLayout } from '../../theme/useScreenLayout'
 import { Button } from '../ui/button/Button'
 
 type HomeFooterProps = {
@@ -10,10 +11,13 @@ type HomeFooterProps = {
 
 export function HomeFooter({ addLabel, onAdd }: HomeFooterProps) {
   const styles = useHomeFooterStyles()
+  const layout = useScreenLayout()
 
   return (
     <View style={styles.footer}>
-      <Button label={addLabel} onPress={onAdd} />
+      <View style={layout.containerStyle}>
+        <Button label={addLabel} onPress={onAdd} />
+      </View>
     </View>
   )
 }
@@ -21,7 +25,6 @@ export function HomeFooter({ addLabel, onAdd }: HomeFooterProps) {
 const useHomeFooterStyles = createThemedStyles((colors) => ({
   footer: {
     paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
     borderTopWidth: 1,
     borderTopColor: colors.line,
   },

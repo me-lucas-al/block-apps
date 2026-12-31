@@ -7,7 +7,12 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
-    "plugins": ["@bacons/apple-targets", "expo-background-task"],
+    "plugins": [
+      "@bacons/apple-targets",
+      "expo-background-task",
+      "expo-image-picker",
+      "./plugins/withWorkManagerProguardRules"
+    ],
     "ios": {
       "bundleIdentifier": "com.blockapps.mobile",
       "supportsTablet": false,

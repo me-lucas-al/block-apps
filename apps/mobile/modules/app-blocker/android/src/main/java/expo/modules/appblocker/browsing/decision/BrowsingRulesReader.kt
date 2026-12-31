@@ -14,10 +14,12 @@ object BrowsingRulesReader {
     val rulesInForce = rules.filter { RuleEvaluator.isBlocked(it, now.dayOfWeek, now.minuteOfDay) }
     val protections = targetsOf(RuleTargetType.PROTECTION, rulesInForce)
     val chosenKeywords = targetsOf(RuleTargetType.KEYWORD, rulesInForce)
+    val chosenSites = targetsOf(RuleTargetType.SITE, rulesInForce)
     val blocksAdultContent = ADULT_CONTENT_TARGET in protections
     val adultKeywords = if (blocksAdultContent) AdultSearchKeywords.KEYWORDS else emptyList()
     return BrowsingRules(
       blockedKeywords = chosenKeywords + adultKeywords,
+      blockedSites = chosenSites,
       blocksAdultContent = blocksAdultContent,
       blocksPrivateBrowsing = PRIVATE_BROWSING_TARGET in protections,
     )

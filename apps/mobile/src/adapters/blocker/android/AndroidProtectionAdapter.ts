@@ -29,6 +29,7 @@ export class AndroidProtectionAdapter implements ProtectionPort {
         title: 'Proteção contra desinstalação',
         description: 'Exige desativar o administrador antes de desinstalar.',
         active: this.nativeModule.isDeviceAdminActive(),
+        optional: true,
         actionLabel: 'Ativar',
         performAction: () => this.nativeModule.requestDeviceAdmin(),
       },

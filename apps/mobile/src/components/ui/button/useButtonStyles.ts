@@ -18,10 +18,13 @@ export const useButtonStyles = createThemedStyles((colors) => ({
   primaryPressed: { backgroundColor: colors.primaryHover },
   secondary: { borderColor: colors.controlLine },
   secondaryPressed: { backgroundColor: colors.sunken },
+  ghost: { backgroundColor: 'transparent' },
+  ghostPressed: { backgroundColor: colors.sunken },
   danger: { backgroundColor: 'transparent' },
   dangerPressed: { backgroundColor: colors.dangerSoft },
   label: { fontSize: fontSize.body, fontWeight: '600', textAlign: 'center' },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.ink },
+  ghostLabel: { color: colors.mutedInk },
   dangerLabel: { color: colors.danger },
 }))

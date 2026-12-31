@@ -1,8 +1,10 @@
 import type {
   AccountGateway,
   Authenticator,
+  BlockGroupRepository,
   BlockRuleRepository,
   PendingRuleChangeRepository,
+  ProfilePhotoGateway,
   RuleProtectionCoordinator,
   UserSession,
 } from '@block-apps/api'
@@ -30,6 +32,8 @@ export type Services = {
   readonly authenticator: Authenticator
   readonly accountGateway: AccountGateway
   readonly ruleRepository: BlockRuleRepository
+  readonly groupRepository: BlockGroupRepository
+  readonly profilePhoto: ProfilePhotoGateway
   readonly pendingRuleChanges: PendingRuleChangeRepository
   readonly ruleProtection: RuleProtectionCoordinator
   readonly blocker: BlockerPort
@@ -63,6 +67,8 @@ export function createServices(): Services {
     authenticator: mobile.authenticator,
     accountGateway: mobile.accountGateway,
     ruleRepository: mobile.ruleRepository,
+    groupRepository: mobile.groupRepository,
+    profilePhoto: mobile.profilePhoto,
     pendingRuleChanges: mobile.pendingRuleChanges,
     ruleProtection: mobile.ruleProtection,
     blocker: adapters.blocker,

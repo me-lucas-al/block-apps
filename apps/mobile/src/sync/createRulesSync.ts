@@ -6,6 +6,7 @@ import { AppRulesSync } from './AppRulesSync'
 type RulesSyncServices = Pick<
   ReturnType<typeof createMobileServices>,
   | 'ruleRepository'
+  | 'groupRepository'
   | 'pendingRuleChanges'
   | 'session'
   | 'http'
@@ -20,6 +21,7 @@ export function createRulesSync(
 ): AppRulesSync {
   return new AppRulesSync({
     ruleRepository: mobile.ruleRepository,
+    groupRepository: mobile.groupRepository,
     pendingRuleChanges: mobile.pendingRuleChanges,
     userSession: mobile.session,
     serverClock: mobile.http.serverClock,

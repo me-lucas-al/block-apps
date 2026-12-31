@@ -1,6 +1,7 @@
 export type InstalledApp = {
   packageName: string
   label: string
+  iconUri?: string
 }
 
 export type SetRulesRequest = {

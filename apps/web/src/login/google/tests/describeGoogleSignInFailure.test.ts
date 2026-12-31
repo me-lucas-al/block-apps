@@ -1,3 +1,4 @@
+import { GoogleAccountLinkedError } from '@block-apps/api'
 import { describe, expect, it } from 'vitest'
 import {
   describeGoogleSignInFailure,
@@ -5,7 +6,6 @@ import {
   LINKED_ACCOUNT_FAILURE,
   MISSING_SIGN_IN_FAILURE,
 } from '../describeGoogleSignInFailure'
-import { GoogleAccountLinkedError } from '../GoogleAccountLinkedError'
 import { MissingPendingGoogleSignInError } from '../MissingPendingGoogleSignInError'
 
 describe('describeGoogleSignInFailure', () => {

@@ -13,6 +13,17 @@ export type LinkOutcome = {
   readonly autoConfirm: boolean
 }
 
+const CANONICAL_PROVIDER_NAMES: Readonly<Record<string, string>> = {
+  google: 'Google',
+  facebook: 'Facebook',
+  loginwithamazon: 'LoginWithAmazon',
+  signinwithapple: 'SignInWithApple',
+}
+
+function canonicalizeProviderName(rawProviderName: string): string {
+  return CANONICAL_PROVIDER_NAMES[rawProviderName.toLowerCase()] ?? rawProviderName
+}
+
 export class LinkFederatedUserUseCase {
   constructor(private readonly directory: UserDirectoryLookup) {}
 
@@ -27,11 +38,12 @@ export class LinkFederatedUserUseCase {
     if (splitIndex === -1) {
       return { linked: false, autoConfirm: true }
     }
-    const providerName = event.userName.slice(0, splitIndex)
+    const rawProviderName = event.userName.slice(0, splitIndex)
     const providerUserId = event.userName.slice(splitIndex + 1)
-    if (!providerName || !providerUserId) {
+    if (!rawProviderName || !providerUserId) {
       return { linked: false, autoConfirm: true }
     }
+    const providerName = canonicalizeProviderName(rawProviderName)
 
     const existingUser = await this.directory.findNativeUserByEmail(event.userPoolId, event.email)
     if (!existingUser) {

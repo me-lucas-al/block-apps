@@ -1,4 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
+import {
+  GOOGLE_ACCOUNT_LINKED_NOTICE,
+  GoogleAccountLinkedError,
+} from '../../src/auth/google/GoogleAccountLinkedError'
 import { signInWithGoogle } from '../../src/auth/google/signInWithGoogle'
 
 const redirectUri = 'https://app.test/callback'
@@ -46,4 +50,18 @@ describe('signInWithGoogle', () => {
     )
     expect(authenticator.exchangeOAuthCode).not.toHaveBeenCalled()
   })
+
+  it.each(['', '&state=state-1'])(
+    'throws GoogleAccountLinkedError when PreSignUp links an existing account with state "%s"',
+    async (stateQuery) => {
+      const authenticator = buildAuthenticator()
+      const linkedCallback = async () =>
+        `${redirectUri}?error=invalid_request&error_description=PreSignUp+failed+with+error+GOOGLE_ACCOUNT_LINKED_PLEASE_SIGN_IN.${stateQuery}`
+
+      const attempt = signInWithGoogle(authenticator, redirectUri, linkedCallback)
+      await expect(attempt).rejects.toThrow(GoogleAccountLinkedError)
+      await expect(attempt).rejects.toThrow(GOOGLE_ACCOUNT_LINKED_NOTICE)
+      expect(authenticator.exchangeOAuthCode).not.toHaveBeenCalled()
+    },
+  )
 })

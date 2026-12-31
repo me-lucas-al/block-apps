@@ -1,7 +1,10 @@
-import { readOAuthCallback, type Authenticator } from '@block-apps/api'
+import {
+  GoogleAccountLinkedError,
+  isLinkedAccountCallback,
+  readOAuthCallback,
+  type Authenticator,
+} from '@block-apps/api'
 import type { PendingGoogleSignInStore } from '../../ports/PendingGoogleSignInStore'
-import { GoogleAccountLinkedError } from './GoogleAccountLinkedError'
-import { isLinkedAccountCallback } from './isLinkedAccountCallback'
 import { MissingPendingGoogleSignInError } from './MissingPendingGoogleSignInError'
 
 export type CompleteGoogleSignInDependencies = {

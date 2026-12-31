@@ -1,4 +1,4 @@
-import { GoogleAccountLinkedError } from './GoogleAccountLinkedError'
+import { GoogleAccountLinkedError } from '@block-apps/api'
 import { MissingPendingGoogleSignInError } from './MissingPendingGoogleSignInError'
 
 export type GoogleSignInFailure = {

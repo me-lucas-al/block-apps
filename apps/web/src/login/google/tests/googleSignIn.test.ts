@@ -1,8 +1,8 @@
+import { GoogleAccountLinkedError } from '@block-apps/api'
 import { describe, expect, it, vi } from 'vitest'
 import { WebPendingGoogleSignInStore } from '../../../adapters/WebPendingGoogleSignInStore'
 import { FakeStorage } from '../../../tests/helpers/FakeStorage'
 import { CompleteGoogleSignInUseCase } from '../CompleteGoogleSignInUseCase'
-import { GoogleAccountLinkedError } from '../GoogleAccountLinkedError'
 import { MissingPendingGoogleSignInError } from '../MissingPendingGoogleSignInError'
 import { StartGoogleSignInUseCase } from '../StartGoogleSignInUseCase'
 

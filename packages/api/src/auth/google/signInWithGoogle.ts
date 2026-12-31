@@ -1,5 +1,7 @@
 import type { Authenticator } from '../Authenticator'
 import { readOAuthCallback } from '../cognito/readOAuthCallback'
+import { GoogleAccountLinkedError } from './GoogleAccountLinkedError'
+import { isLinkedAccountCallback } from './isLinkedAccountCallback'
 
 export type GoogleConsentWindow = (authorizeUrl: string) => Promise<string | null>
 
@@ -16,6 +18,7 @@ export async function signInWithGoogle(
   const authorization = await authenticator.beginGoogleSignIn(redirectUri)
   const callbackUrl = await openConsentWindow(authorization.url)
   if (!callbackUrl) return
+  if (isLinkedAccountCallback(callbackUrl)) throw new GoogleAccountLinkedError()
   const code = readOAuthCallback(callbackUrl, authorization.state)
   await authenticator.exchangeOAuthCode({ code, verifier: authorization.verifier, redirectUri })
 }

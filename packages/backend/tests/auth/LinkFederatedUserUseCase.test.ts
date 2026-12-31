@@ -34,6 +34,27 @@ describe('LinkFederatedUserUseCase', () => {
     })
   })
 
+  it('links Google user when Cognito sends lowercase google prefix', async () => {
+    const { directory, useCase } = makeHarness()
+    vi.mocked(directory.findNativeUserByEmail).mockResolvedValue({ username: 'native-user-id' })
+
+    const outcome = await useCase.link({
+      triggerSource: 'PreSignUp_ExternalProvider',
+      userPoolId: 'pool-1',
+      userName: 'google_123456789',
+      email: 'user@example.com',
+      emailVerified: true,
+    })
+
+    expect(outcome).toEqual({ linked: true, autoConfirm: false })
+    expect(directory.linkProvider).toHaveBeenCalledWith({
+      userPoolId: 'pool-1',
+      destinationUsername: 'native-user-id',
+      providerName: 'Google',
+      providerUserId: '123456789',
+    })
+  })
+
   it('auto-confirms new federated user when no native user exists', async () => {
     const { directory, useCase } = makeHarness()
     vi.mocked(directory.findNativeUserByEmail).mockResolvedValue(null)

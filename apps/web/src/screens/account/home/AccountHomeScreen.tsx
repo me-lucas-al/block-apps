@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { ChromeExtensionInstallCard } from '../../../components/extension/ChromeExtensionInstallCard'
 import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
 import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { PageLink } from '../../../components/layout/PageLink'
@@ -60,6 +61,7 @@ export function AccountHomeScreen({ onSessionLost }: AccountHomeScreenProps) {
         </PageLink>
       )}
       <DeviceWarnings deviceList={deviceList} onRetry={reloadKeepingFocus(reloadDevices)} />
+      <ChromeExtensionInstallCard />
     </div>
   )
 }

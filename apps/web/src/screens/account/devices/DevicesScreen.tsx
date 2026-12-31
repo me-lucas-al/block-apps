@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { ChromeExtensionInstallCard } from '../../../components/extension/ChromeExtensionInstallCard'
 import { ListSkeleton } from '../../../components/feedback/ListSkeleton'
 import { LoadFailure } from '../../../components/feedback/LoadFailure'
 import { useReportedDevices } from '../../../hooks/session/useReportedDevices'
@@ -39,6 +40,7 @@ export function DevicesScreen({ onSessionLost }: DevicesScreenProps) {
       {deviceList.status === 'loaded' && deviceList.devices.length > 0 && (
         <DeviceList devices={deviceList.devices} />
       )}
+      <ChromeExtensionInstallCard />
     </section>
   )
 }

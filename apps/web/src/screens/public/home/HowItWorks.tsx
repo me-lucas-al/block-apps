@@ -1,4 +1,5 @@
 import type { StoreLink } from '../../../adapters/readPublicLinks'
+import { ChromeExtensionInstallCard } from '../../../components/extension/ChromeExtensionInstallCard'
 import { StoreLinks } from './StoreLinks'
 
 type HowItWorksProps = {
@@ -18,8 +19,10 @@ const FIRST_STEPS = [
 ]
 
 export function HowItWorks({ stores }: HowItWorksProps) {
+  const chromeStoreUrl = stores.find(({ storeName }) => storeName === 'Chrome Web Store')?.url ?? null
+
   return (
-    <section className="home__section">
+    <section className="home__section stack">
       <h2>Como começar</h2>
       <ol className="steps">
         {FIRST_STEPS.map(({ title, explanation }) => (
@@ -30,6 +33,7 @@ export function HowItWorks({ stores }: HowItWorksProps) {
         ))}
       </ol>
       <StoreLinks stores={stores} />
+      <ChromeExtensionInstallCard chromeStoreUrl={chromeStoreUrl} />
     </section>
   )
 }

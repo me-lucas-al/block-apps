@@ -106,6 +106,10 @@ jobs:
           VITE_EDGE_STORE_URL: ${{ vars.EDGE_STORE_URL }}
           VITE_FIREFOX_STORE_URL: ${{ vars.FIREFOX_STORE_URL }}
           VITE_PLAY_STORE_URL: ${{ vars.PLAY_STORE_URL }}
+      - name: Include Chrome extension download in web site
+        run: |
+          mkdir -p apps/web/dist/downloads
+          cp block-apps-extension.zip apps/web/dist/downloads/block-apps-extension.zip
       - name: Upload web site artifact
         uses: actions/upload-artifact@v4
         with:

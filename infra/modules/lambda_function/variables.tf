@@ -43,8 +43,9 @@ variable "environment" {
 }
 
 variable "permissions_policy_json" {
-  description = "Política IAM (JSON) com as permissões desta função além dos logs."
+  description = "Política IAM (JSON) com as permissões desta função além dos logs. Vazio não cria política."
   type        = string
+  default     = null
 }
 
 variable "log_retention_days" {

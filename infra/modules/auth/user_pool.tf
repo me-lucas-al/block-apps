@@ -58,6 +58,8 @@ resource "aws_cognito_user_pool" "users" {
 
   tags = var.tags
 
+  depends_on = [aws_lambda_permission.cognito_custom_message]
+
   lifecycle {
     prevent_destroy = true
   }

@@ -1,7 +1,7 @@
+import { GoogleAccountLinkedError } from '@block-apps/api'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GOOGLE_START_FAILURE } from '../../../../../login/google/describeGoogleSignInFailure'
-import { GoogleAccountLinkedError } from '../../../../../login/google/GoogleAccountLinkedError'
 import type { Services } from '../../../../../services/createServices'
 import { ServicesProvider } from '../../../../../services/ServicesContext'
 import { GoogleCallbackScreen } from '../GoogleCallbackScreen'

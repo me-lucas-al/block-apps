@@ -2,6 +2,7 @@ const CHANGELESS_ACTIONS = new Set(['no-op', 'read'])
 
 async function readStandardInput() {
   let receivedText = ''
+  process.stdin.setEncoding('utf8')
   for await (const chunk of process.stdin) receivedText += chunk
   return receivedText
 }
@@ -14,9 +15,12 @@ function parsePlan(planText) {
   }
 }
 
-function listChangedAttributes({ before, after }) {
-  const attributeNames = Object.keys(after ?? {})
-  return attributeNames.filter((name) => JSON.stringify(before?.[name]) !== JSON.stringify(after[name]))
+function listChangedAttributes({ before, after, after_unknown: afterUnknown }) {
+  const knownChanges = Object.keys(after ?? {}).filter(
+    (name) => JSON.stringify(before?.[name]) !== JSON.stringify(after[name]),
+  )
+  const unknownUntilApply = Object.keys(afterUnknown ?? {}).filter((name) => afterUnknown[name] === true)
+  return [...new Set([...knownChanges, ...unknownUntilApply])]
 }
 
 function describeChange({ address, change }) {

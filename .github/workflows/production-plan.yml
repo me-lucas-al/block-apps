@@ -61,10 +61,18 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: sa-east-1
+          mask-aws-account-id: true
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.11.0
           terraform_wrapper: false
+      - name: Require production secrets
+        env:
+          TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          for variable_name in TF_STATE_BUCKET CLOUDFLARE_API_TOKEN TF_VAR_cloudflare_zone_id TF_VAR_root_domain TF_VAR_initial_admin_email TF_VAR_alarm_email TF_VAR_hosted_domain_prefix; do
+            test -n "${!variable_name}" || { echo "Missing production setting: $variable_name"; exit 1; }
+          done
       - name: Terraform init
         env:
           TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
@@ -75,7 +83,7 @@ jobs:
             -backend-config="key=block-apps/production/terraform.tfstate" \
             -backend-config="use_lockfile=true"
       - name: Terraform plan
-        run: terraform -chdir=infra/environments/production plan -input=false -no-color -out=preview.tfplan > /dev/null
+        run: terraform -chdir=infra/environments/production plan -input=false -lock=false -no-color -out=preview.tfplan > /dev/null
       - name: List planned changes without values
         run: |
           set -o pipefail

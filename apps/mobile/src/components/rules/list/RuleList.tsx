@@ -65,7 +65,7 @@ export function RuleList(props: RuleListProps) {
             onRetry={() => void retryLoadingRules()}
           />
           {cards}
-          <Text accessibilityRole="header" style={textStyles.sectionTitle}>
+          <Text accessibilityRole="header" style={[textStyles.sectionTitle, styles.sectionHeading]}>
             {sectionTitle}
           </Text>
         </View>
@@ -87,5 +87,6 @@ export function RuleList(props: RuleListProps) {
 const styles = StyleSheet.create({
   list: { flex: 1 },
   content: { paddingVertical: spacing.xl },
-  header: { gap: spacing.lg },
+  header: { gap: spacing.lg, paddingBottom: spacing.md },
+  sectionHeading: { marginTop: spacing.xs },
 })

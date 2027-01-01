@@ -79,7 +79,7 @@ const useTimelineStyles = createThemedStyles((colors) => ({
   tickText: {
     fontFamily: fontFamily.bodyMedium,
     fontSize: 11.5,
-    fontWeight: '500',
+    includeFontPadding: false,
     color: colors.mutedInk,
   },
 }))

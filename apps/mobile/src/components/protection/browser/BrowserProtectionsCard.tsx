@@ -46,7 +46,7 @@ export function BrowserProtectionsCard(props: BrowserProtectionsCardProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 4 },
+  section: { gap: 8, marginTop: 4 },
 })
 
 const useDividerStyles = createThemedStyles((colors) => ({

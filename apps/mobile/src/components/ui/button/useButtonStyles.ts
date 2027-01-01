@@ -27,11 +27,11 @@ export const useButtonStyles = createThemedStyles((colors) => ({
   label: {
     fontFamily: fontFamily.heading,
     fontSize: 15.5,
-    fontWeight: '700',
+    includeFontPadding: false,
     textAlign: 'center',
   },
   primaryLabel: { color: colors.onPrimary },
   secondaryLabel: { color: colors.ink },
-  ghostLabel: { fontFamily: fontFamily.bodySemi, fontWeight: '600', color: colors.mutedInk },
-  dangerLabel: { fontFamily: fontFamily.bodySemi, fontWeight: '600', color: colors.danger },
+  ghostLabel: { fontFamily: fontFamily.bodySemi, color: colors.mutedInk },
+  dangerLabel: { fontFamily: fontFamily.bodySemi, color: colors.danger },
 }))

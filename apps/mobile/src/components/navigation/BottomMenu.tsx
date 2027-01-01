@@ -79,10 +79,11 @@ const useBottomMenuStyles = createThemedStyles((colors) => ({
   label: {
     fontFamily: fontFamily.bodyMedium,
     fontSize: 12,
-    fontWeight: '500',
+    includeFontPadding: false,
+    textAlign: 'center',
+    width: '100%',
   },
   activeLabel: {
     fontFamily: fontFamily.bodySemi,
-    fontWeight: '600',
   },
 }))

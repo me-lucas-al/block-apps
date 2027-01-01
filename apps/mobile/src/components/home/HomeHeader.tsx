@@ -50,12 +50,13 @@ const useHomeHeaderStyles = createThemedStyles((colors) => ({
     justifyContent: 'space-between',
     minHeight: 46,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brand: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10 },
   brandTitle: {
     fontFamily: fontFamily.heading,
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 21,
+    lineHeight: 26,
     letterSpacing: -0.3,
+    includeFontPadding: false,
     color: colors.ink,
   },
   profileButton: {

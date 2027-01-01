@@ -11,7 +11,7 @@ import {
 import { useFonts } from 'expo-font'
 import { StatusBar } from 'expo-status-bar'
 import { useMemo } from 'react'
-import { ActivityIndicator } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, initialWindowMetrics } from 'react-native-safe-area-context'
 import { RuleProtectionPromptModal } from './src/components/account/rule-protection/RuleProtectionPromptModal'
 import { DisclosureGate } from './src/components/disclosure/DisclosureGate'
@@ -56,7 +56,7 @@ function Root() {
 }
 
 export default function App() {
-  useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_600SemiBold,
     PlusJakartaSans_700Bold,
     Inter_400Regular,
@@ -65,6 +65,10 @@ export default function App() {
   })
   const services = useMemo(() => createServices(), [])
   const colors = useThemeColors()
+
+  if (!fontsLoaded && !fontError) {
+    return <View style={{ flex: 1, backgroundColor: colors.canvas }} />
+  }
 
   return (
     <ServicesProvider services={services}>

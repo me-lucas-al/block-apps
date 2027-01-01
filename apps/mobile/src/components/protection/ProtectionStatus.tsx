@@ -68,7 +68,7 @@ export function ProtectionStatus({ scope = 'required' }: ProtectionStatusProps) 
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 4 },
+  section: { gap: 8, marginTop: 4 },
 })
 
 const useDividerStyles = createThemedStyles((colors) => ({
